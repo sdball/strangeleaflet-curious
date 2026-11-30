@@ -813,12 +813,13 @@ if (!saved.days || typeof saved.days !== "object") saved.days = {};
 function save() { try { localStorage.setItem("departures", JSON.stringify(saved)); } catch (e) {} }
 const ridden = (key) => (saved.days[key] && Array.isArray(saved.days[key].routes) ? saved.days[key].routes : []);
 const arrivedOn = (key) => !!saved.days[key] && (saved.days[key].stops != null || ridden(key).length > 0);
-// found once any route you've finished is as short as the timetable's
+// found once any route you've finished is as short as the timetable's, counting every stop you made
 function found(key, par) {
   const rec = saved.days[key];
-  return !!rec && ((rec.stops ?? Infinity) <= par || ridden(key).some((r) => r.stops.length - 1 <= par));
+  return !!rec && (rec.stops ?? Infinity) <= par;
 }
-// a route that came back to a stop keeps only the line, not the loop
+// a route with the loops taken out, where it came back to a stop it had made before.
+// the map lays its line out along this and draws the loops off it
 function unloop(route) {
   const out = [];
   for (const w of route) {
@@ -828,13 +829,13 @@ function unloop(route) {
   }
   return out;
 }
-// file the route just finished under its day, once however often it's ridden
+// file the route just finished under its day, loops and all, once however often it's ridden
 function record() {
   const rec = saved.days[game.date] || (saved.days[game.date] = {});
   rec.par = game.par;
   rec.stops = Math.min(rec.stops ?? Infinity, stops());
   if (!Array.isArray(rec.routes)) rec.routes = [];
-  const route = unloop(game.route), id = route.join(" ");
+  const route = game.route.slice(), id = route.join(" ");
   const same = rec.routes.find((r) => r.stops.join(" ") === id);
   if (same) same.hints = Math.min(same.hints, game.hints);
   else rec.routes.push({ stops: route, hints: game.hints });
@@ -1141,22 +1142,23 @@ async function copyTicket() {
 
 // ---------- Route map ----------
 // each finished route is a coloured line from the departure on the left to the destination on
-// the right. stops two routes share become one interchange. the timetable's shortest route runs
-// dotted along the middle until you find one as short, with any stop you haven't made blacked out
+// the right. stops two routes share become one interchange, and a detour that came back to a stop
+// bulges off the line and returns to it. the timetable's shortest route runs dotted along the
+// middle until you find one as short, with any stop you haven't made blacked out
 const LINE_COLORS = ["#b3342a", "#1f5f9e", "#2f7a3d", "#8a4fa0", "#c06a12", "#24807e"];
 const MAP_LINES = 6;
 const COLW = 68, LANEH = 58, SLOT = 6.5, PADX = 32, PADY = 34;
 // lanes fan out from the middle: the first line runs straight through, then one below, one above
 const LANES = [0, 1, -1, 2, -2, 3, -3];
 function mapLines(key, j, ride) {
-  const all = ridden(key).map((r, i) => ({ words: r.stops, hints: r.hints, color: LINE_COLORS[i % LINE_COLORS.length], ride: r.stops.join(" ") === ride }));
+  const all = ridden(key).map((r, i) => ({ ridden: r.stops, words: unloop(r.stops), hints: r.hints, color: LINE_COLORS[i % LINE_COLORS.length], ride: r.stops.join(" ") === ride }));
   // the shortest routes first, so the best one runs straight through the middle
-  const byLength = all.slice().sort((a, b) => a.words.length - b.words.length);
+  const byLength = all.slice().sort((a, b) => a.ridden.length - b.ridden.length);
   const lines = byLength.slice(0, MAP_LINES);
   const mine = all.find((r) => r.ride);
   if (mine && !lines.includes(mine)) lines[lines.length - 1] = mine;
   const shown = found(key, j.par);
-  if (!shown) lines.unshift({ words: j.parRoute, timetable: true });
+  if (!shown) lines.unshift({ ridden: j.parRoute, words: j.parRoute, timetable: true });
   return { lines, more: all.length - lines.filter((l) => !l.timetable).length, shown };
 }
 function layout(lines) {
@@ -1185,29 +1187,65 @@ function layout(lines) {
   }
   // each stop's column is the longest run of stops before it, so every line only heads right
   for (let k = 0; k < nodes.length; k++) for (const u of nodes) for (const v of u.out) v.col = Math.max(v.col, u.col + 1);
+  // the loops: a run of stops off every line, ridden out from one stop and back to it (or on to
+  // another), sits in a lane of its own beside the line, centred between where it leaves and rejoins
+  const taken = new Set(lines.map((l) => l.lane)), spans = new Map();
+  const loopLane = (from, lo, hi) => {
+    const tries = from > 0 ? [1, 2, 3, 4, 5, 6].map((d) => from + d)
+      : from < 0 ? [1, 2, 3, 4, 5, 6].map((d) => from - d)
+      : [1, -1, 2, -2, 3, -3, 4, -4];
+    for (const lane of tries) {
+      if (taken.has(lane)) continue;
+      const used = spans.get(lane) || [];
+      if (used.some(([a, b]) => lo < b && a < hi)) continue;
+      spans.set(lane, [...used, [lo, hi]]);
+      return lane;
+    }
+    return tries[tries.length - 1];
+  };
+  for (const ln of lines) {
+    const seq = ln.ridden;
+    ln.path = [];
+    for (let i = 0; i < seq.length;) {
+      if (byWord.has(seq[i])) { ln.path.push(byWord.get(seq[i])); i++; continue; }
+      let k = i;
+      while (k < seq.length && !byWord.has(seq[k])) k++;
+      // a route always ends at a placed stop, its destination, so the run has somewhere to rejoin
+      const fresh = [...new Set(seq.slice(i, k))], P = ln.path[ln.path.length - 1], Q = byWord.get(seq[k]);
+      const mid = (P.col + Q.col) / 2, first = mid - (fresh.length - 1) / 2;
+      const lane = loopLane(P.lane, first - 0.5, first + fresh.length - 0.5);
+      fresh.forEach((w, t) => { const n = { w, lane, out: new Set(), lines: [], col: first + t }; byWord.set(w, n); nodes.push(n); });
+      for (; i < k; i++) ln.path.push(byWord.get(seq[i]));
+    }
+    for (const n of new Set(ln.path)) if (!n.lines.includes(ln)) n.lines.push(ln);
+  }
   // lines through one stop sit side by side, the uppermost lane on top
   for (const n of nodes) n.lines.sort((a, b) => a.lane - b.lane);
   return nodes;
 }
 // a stretch of track: level, then a 45° run between lanes in the middle, then level again.
 // a step of a slot or two, where lines bunch up at a shared stop, happens beside that stop instead
+// a loop's way back runs right to left, so the runs go whichever way the track does
 function track(x1, y1, x2, y2, lean = 0) {
-  const dx = x2 - x1, dy = Math.abs(y2 - y1);
-  if (dy < 0.5 || Math.abs(dx) <= dy) return `M${x1} ${y1}L${x2} ${y2}`;
+  const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1), dir = Math.sign(x2 - x1);
+  if (dy < 0.5 || dx <= dy) return `M${x1} ${y1}L${x2} ${y2}`;
   const run = dy < LANEH / 2 && lean ? (lean < 0 ? 0 : dx - dy) : (dx - dy) / 2;
-  return `M${x1} ${y1}H${x1 + run}L${x1 + run + dy} ${y2}H${x2}`;
+  return `M${x1} ${y1}H${x1 + dir * run}L${x1 + dir * (run + dy)} ${y2}H${x2}`;
 }
 function drawMap(host, keyList, ride) {
   const key = game.date, j = game;
   const { lines, more, shown } = mapLines(key, j, ride);
   const peek = game.timetable;
   const nodes = layout(lines);
-  const cols = Math.max(...nodes.map((n) => n.col)) + 1;
-  const lanes = lines.map((l) => l.lane), top = Math.min(...lanes), bottom = Math.max(...lanes);
+  // a loop off the first or last stop can reach past the ends of the line
+  const left = Math.min(...nodes.map((n) => n.col)), right = Math.max(...nodes.map((n) => n.col));
+  const cols = right - left + 1;
+  const lanes = nodes.map((n) => n.lane), top = Math.min(...lanes), bottom = Math.max(...lanes);
   const W = PADX * 2 + (cols - 1) * COLW, H = PADY * 2 + (bottom - top) * LANEH + 8;
+  const xOf = (n) => PADX + (n.col - left) * COLW;
   const at = (n, ln) => {
     const slot = n.lines.indexOf(ln), k = n.lines.length;
-    return [PADX + n.col * COLW, PADY + 4 + (n.lane - top) * LANEH + (slot - (k - 1) / 2) * SLOT];
+    return [xOf(n), PADY + 4 + (n.lane - top) * LANEH + (slot - (k - 1) / 2) * SLOT];
   };
   const svg = svgEl("svg", { class: "map", viewBox: `0 0 ${W} ${H}`, role: "img" });
   // wide enough to read on a phone, scrolling sideways if it must, and never blown up past its size
@@ -1217,8 +1255,8 @@ function drawMap(host, keyList, ride) {
   host.closest(".placard").style.width = `min(100%, ${Math.min(820, Math.max(520, W + 64))}px)`;
   // the dotted line under the others, then the coloured ones from the outside in
   [...lines].reverse().forEach((ln) => {
-    const d = ln.nodes.slice(1).map((v, i) => {
-      const u = ln.nodes[i], [x1, y1] = at(u, ln), [x2, y2] = at(v, ln);
+    const d = ln.path.slice(1).map((v, i) => {
+      const u = ln.path[i], [x1, y1] = at(u, ln), [x2, y2] = at(v, ln);
       return track(x1, y1, x2, y2, Math.sign(v.lines.length - u.lines.length));
     }).join("");
     svg.append(svgEl("path", { d, class: "track" + (ln.timetable ? " hidden" : ""), stroke: ln.color || "none" }));
@@ -1226,7 +1264,7 @@ function drawMap(host, keyList, ride) {
   const ends = new Set([j.from, j.to]);
   for (const n of nodes) {
     const end = ends.has(n.w), only = n.lines.every((l) => l.timetable);
-    const ys = n.lines.map((l) => at(n, l)[1]), x = PADX + n.col * COLW;
+    const ys = n.lines.map((l) => at(n, l)[1]), x = xOf(n);
     const r = end ? 7 : 5, y0 = Math.min(...ys) - r, h = Math.max(...ys) - Math.min(...ys) + r * 2;
     svg.append(svgEl("rect", { x: x - r, y: y0, width: r * 2, height: h, rx: r, class: "stn" + (end ? " end" : "") + (only ? " hidden" : "") }));
     // names sit above the stops in the middle and upper lanes, below them in the lower ones
@@ -1240,7 +1278,7 @@ function drawMap(host, keyList, ride) {
   // the picture is described in words for screen readers, line by line
   const said = lines.map((ln) => ln.timetable
     ? (peek ? `The timetable's shortest route, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.` : `The shortest route, ${nStops(ln.words.length - 1)}, not found yet.`)
-    : `${ln.ride ? "This ride" : "A route"}, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.`);
+    : `${ln.ride ? "This ride" : "A route"}, ${nStops(ln.ridden.length - 1)}: ${ln.ridden.map(up).join(", ")}.`);
   svg.setAttribute("aria-label", `Route map from ${up(j.from)} to ${up(j.to)}. ` + said.join(" "));
   host.replaceChildren(svg);
   keyList.replaceChildren(...lines.map((ln) => {
@@ -1249,7 +1287,7 @@ function drawMap(host, keyList, ride) {
     if (ln.color) sw.style.setProperty("--c", ln.color);
     if (ln.timetable) t.textContent = `Shortest, ${nStops(ln.words.length - 1)}` + (peek ? ", from the timetable" : ", not found yet");
     else {
-      t.textContent = nStops(ln.words.length - 1) + (ln.hints ? `, ${ln.hints === 1 ? "one hint" : ln.hints + " hints"}` : "");
+      t.textContent = nStops(ln.ridden.length - 1) + (ln.hints ? `, ${ln.hints === 1 ? "one hint" : ln.hints + " hints"}` : "");
       if (ln.ride) { const m = document.createElement("span"); m.className = "this"; m.textContent = " · this ride"; t.append(m); }
     }
     li.append(sw, t);
