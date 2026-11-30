@@ -133,6 +133,8 @@ button { font: inherit; color: inherit; }
 .chev.up { top: 7px; border-bottom: 7px solid var(--glyph); border-top: 0; }
 .chev.dn { bottom: 7px; border-top: 7px solid var(--glyph); border-bottom: 0; }
 .flap:hover .chev, .flap:focus-visible .chev { opacity: 0.75; }
+/* only the picked flap turns when pressed, so only it shows which way */
+.mod:not(.sel) .chev { opacity: 0; }
 .mod.sel .flap { box-shadow: 0 0 0 2px var(--brass), 0 3px 0 #000, 0 6px 14px rgba(0, 0, 0, 0.6); }
 .mod.pend .flap { box-shadow: 0 0 0 3px var(--amber), 0 0 18px rgba(243, 173, 62, 0.45), 0 6px 12px rgba(0, 0, 0, 0.6); }
 .mod.sel .flap:focus-visible, .mod .flap:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
@@ -480,7 +482,7 @@ body.keys .chev { display: none; }
     <p>The lamp under a flap lights when it reads the destination's letter.</p>
     <ul>
       <li>With the <b>Typewriter</b> out (it starts out on touch screens, and Options puts it away or brings it back), tap a flap or use its arrow keys to pick a flap, then tap a letter. The flap turns to it the short way round.</li>
-      <li>With it away, tap the top half of a flap to turn it up a letter, or the bottom half to turn it down. Hold to keep it spinning.</li>
+      <li>With it away, click or tap a flap to pick it, then type a letter. Once a flap is picked, pressing its top half turns it up a letter and its bottom half turns it down. Hold to keep it spinning.</li>
       <li>On a keyboard, pick a flap with <kbd>1</kbd> to <kbd>4</kbd> or <kbd>←</kbd> <kbd>→</kbd>, then type the letter you want, or turn it with <kbd>↑</kbd> and <kbd>↓</kbd>.</li>
       <li><b>Depart</b> (<kbd>Enter</kbd>) stops at the word on the board. <b>Back</b> (<kbd>Backspace</kbd>) undoes a turn or a stop.</li>
       <li>The board won't tell you whether a word is a station until you depart for it.</li>
@@ -1423,11 +1425,14 @@ function wireFlap(f, c) {
     // a second finger landing mid-hold used to start a second timer and lose the first,
     // which then spun the flap forever. one press at a time per flap
     stop();
+    // asked before focus, since focusing a flap picks it
+    const picked = game.sel === c;
     f.btn.focus();
     game.sel = c;
-    // with the typewriter out, a tap only picks the flap; the keys turn it
-    if (keysOn()) { paint(); return; }
-    // the top half turns it up a letter, the bottom half down, and holding keeps it spinning
+    // the first press on a flap only picks it, ready for a typed letter. with the typewriter
+    // out, a tap never does more; the keys turn it
+    if (!picked || keysOn()) { paint(); return; }
+    // on the picked flap, the top half turns it up a letter, the bottom half down, and holding keeps it spinning
     const r = f.btn.getBoundingClientRect();
     const dir = e.clientY < r.top + r.height / 2 ? 1 : -1;
     nudge(c, dir);
