@@ -71,10 +71,10 @@ button { font: inherit; color: inherit; }
 .service .when-btn:hover { color: var(--cream); }
 /* an earlier day's train reads in amber, so it's plain you aren't on today's */
 .service.past .when-btn { color: var(--amber); }
-.service .step { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: var(--brass); }
-.service .step:hover { color: var(--brass-hi); }
-.service .step svg { width: 9px; height: auto; fill: currentColor; }
-.service .step:disabled { opacity: 0.22; cursor: default; }
+.step { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: var(--brass); }
+.step:hover { color: var(--brass-hi); }
+.step svg { width: 9px; height: auto; fill: currentColor; }
+.step:disabled { opacity: 0.22; cursor: default; }
 
 /* ---------- the board ---------- */
 .board {
@@ -289,24 +289,36 @@ button { font: inherit; color: inherit; }
 .placard.dark h2 { color: var(--amber); }
 .placard.dark .close { color: var(--cream); }
 .placard.dark .fine { color: var(--muted); border-top-color: #2b2c2a; }
-.placard .days { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.placard .days li { margin: 0; }
-.day-row {
-  width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 4px; cursor: pointer;
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; text-align: left;
-  background: #161716; font: 500 16px/1.2 var(--flapfont); letter-spacing: 0.08em; text-transform: uppercase; color: var(--glyph);
+/* a month of days, each a little flap with a lamp under its number */
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin: -4px -8px 6px; }
+.cal-month { margin: 0; font: 500 18px/1 var(--flapfont); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream); }
+.placard .cal-head .cal-month { margin: 0; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cal .wd { padding-bottom: 2px; text-align: center; font: 500 13px/1 var(--flapfont); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cal-day {
+  position: relative; height: 46px; padding: 0 0 7px; border: 0; border-radius: 4px; cursor: pointer;
+  font: 600 20px/1 var(--flapfont); color: var(--glyph);
+  background: linear-gradient(var(--flap-top) 0 calc(50% - 1px), #000 calc(50% - 1px) calc(50% + 1px), var(--flap-bot) calc(50% + 1px));
 }
-.day-row:hover { background: #20211f; }
-.day-row[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--brass); }
-.day-row .d-when { color: var(--amber); min-width: 6.2em; }
-.day-row .d-ends { white-space: nowrap; }
-.day-row .d-res { font-size: 14px; color: var(--muted); text-align: right; }
-.day-row .d-res.best { color: var(--green); }
+.cal-day:not(:disabled):hover { color: var(--amber); }
+.cal-day:disabled { background: none; color: #2e2f2c; cursor: default; }
+.cal-day::after {
+  content: ""; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
+  background: #262725;
+}
+.cal-day:disabled::after { display: none; }
+/* amber once you've arrived, green once you've matched the shortest route */
+.cal-day.rode::after { background: var(--amber); }
+.cal-day.best::after { background: var(--green); box-shadow: 0 0 6px rgba(143, 214, 154, 0.7); }
+.cal-day.today { color: var(--amber); }
+.cal-day[aria-current="date"] { box-shadow: 0 0 0 2px var(--brass); }
+.cal-note { min-height: 3em; margin: 12px 0 0; text-align: center; font: 500 16px/1.4 var(--flapfont); letter-spacing: 0.08em; text-transform: uppercase; color: var(--glyph); }
+.placard .cal-note { margin: 12px 0 0; }
+.cal-note .when { color: var(--amber); }
+.cal-note .res { display: block; font: italic 15px/1.4 var(--serif); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.cal-note .res.best { color: var(--green); }
 @media (max-width: 480px) {
   .placard.dark { padding: 22px 16px 18px; }
-  .day-row { gap: 8px; padding: 6px 8px; font-size: 15px; letter-spacing: 0.05em; }
-  .day-row .d-when { min-width: 0; }
-  .day-row .d-res { font-size: 13px; }
 }
 
 /* ---------- the typewriter ---------- */
@@ -474,7 +486,7 @@ body.keys .chev { display: none; }
       <li>The board won't tell you whether a word is a station until you depart for it.</li>
       <li><b>Options</b> (<kbd>Esc</kbd>) has a <b>Hint</b>, which turns a flap to a good next stop. Once you've arrived, its <b>Timetable</b> shows a shortest route.</li>
     </ul>
-    <p>A new train leaves every day. The arrows beside the date (<kbd>[</kbd> and <kbd>]</kbd>) board earlier trains, back to the first on 25 November, and the date itself lists them all. A ticket's link boards its train for anyone who opens it.</p>
+    <p>A new train leaves every day. The arrows beside the date (<kbd>[</kbd> and <kbd>]</kbd>) board earlier trains, back to the first on 25 November, and the date opens a calendar of them all. A ticket's link boards its train for anyone who opens it.</p>
     <p class="fine">Lewis Carroll published this puzzle in 1879 and called it Doublets: join two words with a chain of words, each one letter different from the last. <br>
     Source: Lewis Carroll, <i>Doublets: A Word-Puzzle</i> (London: Macmillan, 1879).<br>
     Words from <a href="http://wordlist.aspell.net/">SCOWL</a>, © 2000–2018 Kevin Atkinson, used under its permissive license.</p>
@@ -495,8 +507,14 @@ body.keys .chev { display: none; }
   <div class="placard dark" role="dialog" aria-modal="true" aria-labelledby="days-h">
     <button class="close" type="button" data-close aria-label="Close">×</button>
     <h2 id="days-h">Earlier trains</h2>
-    <ul class="days" id="days-list"></ul>
-    <p class="fine">Your results stay in this browser.</p>
+    <div class="cal-head">
+      <button class="step" id="cal-prev" type="button" aria-label="The month before" aria-keyshortcuts="PageUp"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 1 1 8l7 7 1.4-1.4L3.8 8l5.6-5.6z"/></svg></button>
+      <p class="cal-month" id="cal-month" aria-live="polite"></p>
+      <button class="step" id="cal-next" type="button" aria-label="The month after" aria-keyshortcuts="PageDown"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 1l7 7-7 7-1.4-1.4L6.2 8 .6 2.4z"/></svg></button>
+    </div>
+    <div class="cal" id="cal" role="group" aria-labelledby="cal-month"></div>
+    <p class="cal-note" id="cal-note"></p>
+    <p class="fine">Pick a day to board its train. The lamp under a day lights amber once you've arrived, and green once you've matched the shortest route. Your results stay in this browser.</p>
   </div>
 </div>
 
@@ -1249,32 +1267,112 @@ function showMap() {
 }
 
 // ---------- Earlier trains ----------
-function showDays() {
-  const today = todayKey(), rows = [];
-  for (let key = today; key >= FIRST; key = shiftDay(key, -1)) {
-    const e = endsFor(key), rec = saved.days[key];
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "day-row";
-    if (key === game.date) b.setAttribute("aria-current", "true");
-    const when = document.createElement("span"), ends = document.createElement("span"), res = document.createElement("span");
-    when.className = "d-when"; when.textContent = key === today ? "Today" : shortDate(dateOf(key));
-    ends.className = "d-ends"; ends.textContent = `${up(e.from)} → ${up(e.to)}`;
-    ends.setAttribute("aria-label", `${up(e.from)} to ${up(e.to)}`);
-    res.className = "d-res";
-    if (rec && rec.stops != null) {
-      res.textContent = nStops(rec.stops);
-      res.classList.toggle("best", found(key, e.par));
-    } else res.textContent = "·";
-    if (!(rec && rec.stops != null)) res.setAttribute("aria-label", "not ridden yet");
-    b.append(when, ends, res);
-    b.addEventListener("click", () => start(key));
-    const li = document.createElement("li");
-    li.append(b);
-    rows.push(li);
+// a calendar a month at a time, each day a little flap. pick one to board its train
+let calMonth = "", calFocus = "";
+const monthOf = (key) => key.slice(0, 7);
+function shiftMonth(month, n) { const d = dateOf(month + "-01"); d.setMonth(d.getMonth() + n); return monthOf(todayKey(d)); }
+// weeks start where the visitor's own calendar starts them, Sunday if the browser won't say
+const WEEK_START = (() => {
+  try { const l = new Intl.Locale(navigator.language), w = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; return w ? w.firstDay % 7 : 0; }
+  catch (e) { return 0; }
+})();
+const clampDay = (key) => (key < FIRST ? FIRST : key > todayKey() ? todayKey() : key);
+function dayResult(key) {
+  const rec = saved.days[key];
+  if (!rec || rec.stops == null) return { text: "Not ridden yet", best: false };
+  const best = found(key, rec.par ?? endsFor(key).par);
+  return { text: nStops(rec.stops) + (best ? ", the shortest route found" : ""), best };
+}
+function noteDay(key) {
+  const e = endsFor(key), r = dayResult(key);
+  const when = document.createElement("span"), res = document.createElement("span");
+  when.className = "when";
+  when.textContent = key === todayKey() ? "Today" : shortDate(dateOf(key));
+  res.className = "res" + (r.best ? " best" : "");
+  res.textContent = r.text;
+  $("cal-note").replaceChildren(when, ` · ${up(e.from)} → ${up(e.to)}`, res);
+}
+function paintCal() {
+  const today = todayKey();
+  // the day the keys are on stays in the month on show, and between the first train and today
+  if (monthOf(calFocus) !== calMonth) {
+    const [y, m] = calMonth.split("-").map(Number), last = new Date(y, m, 0, 12).getDate();
+    calFocus = clampDay(`${calMonth}-${pad(Math.min(+calFocus.slice(8), last))}`);
   }
-  $("days-list").replaceChildren(...rows);
-  open("days", ".day-row[aria-current]");
+  const [y, m] = calMonth.split("-").map(Number), first = new Date(y, m - 1, 1, 12), days = new Date(y, m, 0, 12).getDate();
+  $("cal-month").textContent = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  $("cal-prev").disabled = calMonth <= monthOf(FIRST);
+  $("cal-next").disabled = calMonth >= monthOf(today);
+  const cells = [];
+  // 1 November 2026 was a Sunday, so its week names the days
+  for (let i = 0; i < 7; i++) {
+    const wd = document.createElement("span");
+    wd.className = "wd";
+    wd.setAttribute("aria-hidden", "true");
+    wd.textContent = new Date(2026, 10, 1 + ((WEEK_START + i) % 7), 12).toLocaleDateString(undefined, { weekday: "narrow" });
+    cells.push(wd);
+  }
+  for (let i = (first.getDay() - WEEK_START + 7) % 7; i > 0; i--) cells.push(document.createElement("span"));
+  for (let d = 1; d <= days; d++) {
+    const key = `${calMonth}-${pad(d)}`, b = document.createElement("button");
+    b.type = "button";
+    b.className = "cal-day";
+    b.textContent = d;
+    b.dataset.key = key;
+    if (key < FIRST || key > today) { b.disabled = true; cells.push(b); continue; }
+    const e = endsFor(key), r = dayResult(key), rec = saved.days[key];
+    if (rec && rec.stops != null) b.classList.add(r.best ? "best" : "rode");
+    b.classList.toggle("today", key === today);
+    if (key === game.date) b.setAttribute("aria-current", "date");
+    b.tabIndex = key === calFocus ? 0 : -1;
+    b.setAttribute("aria-label", `${longDate(dateOf(key))}${key === today ? ", today" : ""}: ${up(e.from)} to ${up(e.to)}. ${r.text}.`);
+    b.addEventListener("click", () => start(key));
+    b.addEventListener("focus", () => {
+      calFocus = key;
+      $("cal").querySelectorAll(".cal-day").forEach((c) => { if (!c.disabled) c.tabIndex = c === b ? 0 : -1; });
+      noteDay(key);
+    });
+    b.addEventListener("pointerenter", () => noteDay(key));
+    b.addEventListener("pointerleave", () => noteDay(calFocus));
+    cells.push(b);
+  }
+  $("cal").replaceChildren(...cells);
+  noteDay(calFocus);
+}
+// arrows walk the days and weeks, Page Up and Page Down the months, as in most date pickers
+function calTo(key) {
+  calFocus = clampDay(key);
+  calMonth = monthOf(calFocus);
+  paintCal();
+  $("cal").querySelector(`[data-key="${calFocus}"]`).focus();
+}
+$("cal").addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (step) { e.preventDefault(); calTo(shiftDay(calFocus, step)); }
+  else if (e.key === "PageUp" || e.key === "PageDown") {
+    e.preventDefault();
+    const d = dateOf(calFocus);
+    d.setMonth(d.getMonth() + (e.key === "PageUp" ? -1 : 1));
+    // 31 March back a month lands on 31 February, which Date rolls into March; take the month's last day
+    if (todayKey(d).slice(8) !== calFocus.slice(8)) d.setDate(0);
+    calTo(todayKey(d));
+  }
+});
+function stepMonth(n) {
+  calMonth = shiftMonth(calMonth, n);
+  paintCal();
+  // a step to the end of the range takes its arrow away, so focus moves to the other one
+  const btn = $(n < 0 ? "cal-prev" : "cal-next");
+  if (btn.disabled) $(n < 0 ? "cal-next" : "cal-prev").focus();
+}
+$("cal-prev").addEventListener("click", () => stepMonth(-1));
+$("cal-next").addEventListener("click", () => stepMonth(1));
+function showDays() {
+  calFocus = game.date;
+  calMonth = monthOf(game.date);
+  paintCal();
+  open("days", ".cal-day[tabindex='0']");
 }
 
 // ---------- Placards ----------
