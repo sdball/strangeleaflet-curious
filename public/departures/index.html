@@ -479,7 +479,7 @@ body.keys .chev { display: none; }
     <h2 id="card-h">How to ride</h2>
     <p>Get from the <b>From</b> word to the <b>To</b> word by changing one letter at a time. Every board you stop at has to be a real word.</p>
     <p>Take as many stops as you like. When you arrive, your ticket counts them, and stamps it if you matched the shortest route through everyday words or beat it. Rarer words are stations too, and now and then one of them makes a shortcut.</p>
-    <p>Every route you finish goes on that day's <b>route map</b>, so ride a train again to add another line to it. Until you find a shortest route, its stops stay blacked out on the map, except any you've stopped at yourself.</p>
+    <p>Every route you finish goes on that day's <b>route map</b>, so ride a train again to add another line to it. Until you find a shortest route, its stops stay blacked out on the map, except any you've stopped at yourself. Once you match the timetable, a shorter route through a rarer word, if the day has one, takes its place.</p>
     <p>The lamp under a flap lights when it reads the destination's letter.</p>
     <ul>
       <li>With the <b>Typewriter</b> out (it starts out on touch screens, and Options puts it away or brings it back), tap a flap or use its arrow keys to pick a flap, then tap a letter. The flap turns to it the short way round.</li>
@@ -529,7 +529,7 @@ body.keys .chev { display: none; }
     <hr>
     <p class="verdict" id="t-verdict"></p>
     <p class="stamp" id="t-stamp" hidden></p>
-    <p id="t-still" hidden>A rarer word makes it shorter still.</p>
+    <p id="t-still" hidden></p>
     <p id="t-detail" hidden></p>
     <div class="map-wrap" id="t-map"></div>
     <ul class="map-key" id="t-key"></ul>
@@ -747,6 +747,22 @@ function parRoute(from, dist) {
   return route;
 }
 
+// a shortest route through rare words too. among ties it keeps to stops you've made, then to
+// everyday words, then alphabetical, so the map only blacks out the stops that make the difference
+function shortcut(j, made = new Set()) {
+  const rank = (v) => (made.has(WORDS[v]) ? 0 : COMMONSET.has(WORDS[v]) ? 1 : 2);
+  const route = [INDEX.get(j.from)];
+  for (let u = route[0]; j.open[u] !== 0;) {
+    let best = -1;
+    for (const v of LINKS[u]) {
+      if (j.open[v] !== j.open[u] - 1 || (j.open[v] !== 0 && QUIETSET.has(WORDS[v]))) continue;
+      if (best < 0 || rank(v) < rank(best)) best = v;
+    }
+    route.push(u = best);
+  }
+  return route.map((i) => WORDS[i]);
+}
+
 // ---------- Trains ----------
 // a seeded generator, so everyone gets the same train on the same day
 function seeded(text) {
@@ -773,6 +789,10 @@ function journey(from, to, check) {
   j.any = distancesTo(t);
   if (check && !check(j)) return null;
   j.parRoute = parRoute(f, dist).map((i) => WORDS[i]);
+  // how far every word is from the destination through any word the board would offer, rare
+  // ones included, and one shortest route that way
+  j.open = distancesTo(t, (v) => !QUIETSET.has(WORDS[v]));
+  j.shortRoute = shortcut(j);
   return j;
 }
 // a fair train: three to seven stops at par, and no rare shortcut of fewer than three
@@ -857,7 +877,7 @@ function start(key, again = false) {
   game = {
     ...j, date: key, ride: "",
     route: kept ? kept.route : [j.from], pend: null, sel: 0, hints: kept ? kept.hints : 0,
-    timetable: false, arrived: false, reached: arrivedOn(key),
+    timetable: false, shortcut: false, arrived: false, reached: arrivedOn(key),
   };
   closeAll();
   // today's train needs no date in the link; an earlier one does
@@ -882,14 +902,13 @@ const nStops = (n) => (n === 1 ? "one stop" : `${n} stops`);
 const shortest = () => stops() <= game.par;
 // what the ticket's stamp says. par is the shortest route through everyday words, and a rare
 // word can beat it, so a route at par only counts as the fastest when no rarer one runs shorter.
-// otherwise it kept to the timetable, and the line under the stamp says a shortcut exists.
-// quiet words don't count for that: the board never points anyone at one
+// otherwise it kept to the timetable, and the line under the stamp says how short the shortcut
+// runs. quiet words don't count for that: the board never points anyone at one
 function fastest(n = stops()) {
-  if (n < game.par) return { stamp: "Ahead of the timetable", still: false };
+  if (n < game.par) return { stamp: "Ahead of the timetable", still: "" };
   if (n > game.par) return null;
-  const t = INDEX.get(game.to);
-  const rare = distancesTo(t, (v) => v === t || !QUIETSET.has(WORDS[v]))[INDEX.get(game.from)];
-  return rare < n ? { stamp: "On the timetable", still: true } : { stamp: "Fastest route", still: false };
+  const rare = game.shortRoute.length - 1;
+  return rare < n ? { stamp: "On the timetable", still: `A rarer word gets there in ${nStops(rare)}.` } : { stamp: "Fastest route", still: "" };
 }
 const hintWords = (n = game.hints) => (n ? (n === 1 ? "one hint" : `${n} hints`) : "");
 const up = (w) => w.toUpperCase();
@@ -1022,7 +1041,7 @@ function arrive() {
   play("arrive");
   paint();
   const fast = fastest();
-  say(`Arrived at ${up(game.to)} in ${nStops(stops())}.` + (fast ? ` ${fast.stamp}.` : "") + (fast && fast.still ? " " + $("t-still").textContent : ""));
+  say(`Arrived at ${up(game.to)} in ${nStops(stops())}.` + (fast ? ` ${fast.stamp}.` : "") + (fast && fast.still ? " " + fast.still : ""));
   game.ride = record();
   setTimeout(showTicket, reduced.matches ? 0 : 900);
 }
@@ -1143,11 +1162,12 @@ function showTicket() {
   $("t-stamp").hidden = !fast;
   $("t-stamp").textContent = fast ? fast.stamp : "";
   $("t-still").hidden = !(fast && fast.still);
+  $("t-still").textContent = fast ? fast.still : "";
   $("t-detail").hidden = !game.hints;
   $("t-detail").textContent = game.hints ? `With ${hintWords()}.` : "";
-  drawMap($("t-map"), $("t-key"), game.ride);
-  // until a route as short as the timetable's turns up, its stops stay blacked out unless asked for
-  $("t-reveal").hidden = found(game.date, game.par) || game.timetable;
+  // until the map's dotted line is ridden, its stops stay blacked out unless asked for
+  const dotted = drawMap($("t-map"), $("t-key"), game.ride);
+  $("t-reveal").hidden = !dotted || peeking(dotted);
   // a longer route leads with another go at the same train, a short one with sharing it
   $("t-retry").classList.toggle("main", !best);
   $("t-copy").classList.toggle("main", best);
@@ -1164,7 +1184,8 @@ async function copyTicket(btn, ride) {
 // each finished route is a coloured line from the departure on the left to the destination on
 // the right. stops two routes share become one interchange, and a detour that came back to a stop
 // bulges off the line and returns to it. the timetable's shortest route runs dotted along the
-// middle until you find one as short, with any stop you haven't made blacked out
+// middle until you find one as short, with any stop you haven't made blacked out. then, if a rare
+// word makes a shorter route, that one runs dotted instead until you ride one as short
 const LINE_COLORS = ["#b3342a", "#1f5f9e", "#2f7a3d", "#8a4fa0", "#c06a12", "#24807e"];
 const MAP_LINES = 6;
 const COLW = 68, LANEH = 58, SLOT = 6.5, PADX = 32, PADY = 34;
@@ -1177,10 +1198,16 @@ function mapLines(key, j, ride) {
   const lines = byLength.slice(0, MAP_LINES);
   const mine = all.find((r) => r.ride);
   if (mine && !lines.includes(mine)) lines[lines.length - 1] = mine;
-  const shown = found(key, j.par);
-  if (!shown) lines.unshift({ ridden: j.parRoute, words: j.parRoute, timetable: true });
-  return { lines, more: all.length - lines.filter((l) => !l.timetable).length, shown };
+  const best = saved.days[key] ? saved.days[key].stops ?? Infinity : Infinity;
+  if (!found(key, j.par)) lines.unshift({ ridden: j.parRoute, words: j.parRoute, timetable: true });
+  else if (best > j.shortRoute.length - 1) {
+    const route = shortcut(j, new Set(all.flatMap((r) => r.ridden)));
+    lines.unshift({ ridden: route, words: route, timetable: true, shortcut: true });
+  }
+  return { lines, more: all.length - lines.filter((l) => !l.timetable).length };
 }
+// the timetable fills in its own dotted line; the shortcut's waits for Show a shorter route
+const peeking = (ln) => (ln.shortcut ? game.shortcut : game.timetable);
 function layout(lines) {
   const byWord = new Map(), nodes = [];
   lines.forEach((ln, i) => {
@@ -1254,8 +1281,8 @@ function track(x1, y1, x2, y2, lean = 0) {
 }
 function drawMap(host, keyList, ride) {
   const key = game.date, j = game;
-  const { lines, more, shown } = mapLines(key, j, ride);
-  const peek = game.timetable;
+  const { lines, more } = mapLines(key, j, ride);
+  const dotted = lines.find((l) => l.timetable), peek = !!dotted && peeking(dotted);
   const nodes = layout(lines);
   // a loop off the first or last stop can reach past the ends of the line
   const left = Math.min(...nodes.map((n) => n.col)), right = Math.max(...nodes.map((n) => n.col));
@@ -1297,7 +1324,9 @@ function drawMap(host, keyList, ride) {
   }
   // the picture is described in words for screen readers, line by line
   const said = lines.map((ln) => ln.timetable
-    ? (peek ? `The timetable's shortest route, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.` : `The shortest route, ${nStops(ln.words.length - 1)}, not found yet.`)
+    ? (ln.shortcut
+      ? (peek ? `A shorter route through a rarer word, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.` : `A shorter route through a rarer word, ${nStops(ln.words.length - 1)}, not found yet.`)
+      : peek ? `The timetable's shortest route, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.` : `The shortest route, ${nStops(ln.words.length - 1)}, not found yet.`)
     : `${ln.ride ? "This ride" : "A route"}, ${nStops(ln.ridden.length - 1)}: ${ln.ridden.map(up).join(", ")}.`);
   svg.setAttribute("aria-label", `Route map from ${up(j.from)} to ${up(j.to)}. ` + said.join(" "));
   host.replaceChildren(svg);
@@ -1305,7 +1334,8 @@ function drawMap(host, keyList, ride) {
     const li = document.createElement("li"), sw = document.createElement("span"), t = document.createElement("span");
     sw.className = "sw" + (ln.timetable ? " hidden" : "");
     if (ln.color) sw.style.setProperty("--c", ln.color);
-    if (ln.timetable) t.textContent = `Shortest, ${nStops(ln.words.length - 1)}` + (peek ? ", from the timetable" : ", not found yet");
+    if (ln.shortcut) t.textContent = `Shorter still, ${nStops(ln.words.length - 1)}` + (peek ? ", through a rarer word" : ", not found yet");
+    else if (ln.timetable) t.textContent = `Shortest, ${nStops(ln.words.length - 1)}` + (peek ? ", from the timetable" : ", not found yet");
     else {
       t.textContent = nStops(ln.ridden.length - 1) + (ln.hints ? `, ${ln.hints === 1 ? "one hint" : ln.hints + " hints"}` : "");
       if (ln.ride) { const m = document.createElement("span"); m.className = "this"; m.textContent = " · this ride"; t.append(m); }
@@ -1318,7 +1348,7 @@ function drawMap(host, keyList, ride) {
     li.textContent = `and ${more === 1 ? "one longer route" : more + " longer routes"}`;
     keyList.append(li);
   }
-  return shown;
+  return dotted;
 }
 function showMap() {
   $("map-when").textContent = `${up(game.from)} to ${up(game.to)}, ${longDate(dateOf(game.date))}`;
@@ -1539,11 +1569,16 @@ $("hint").addEventListener("click", () => { closeAll(); hint(); });
 $("timetable").addEventListener("click", () => { closeAll(); toggleTimetable(); });
 // the same train from the first stop, to add another line to the day's map
 $("t-retry").addEventListener("click", () => start(game.date, true));
-// showing the shorter route opens the timetable, and the map fills in its blacked-out stops
+// showing the shorter route fills in the map's blacked-out stops. the timetable's opens the
+// timetable too; a rare shortcut isn't on it, so that one only shows on the map
 $("t-reveal").addEventListener("click", () => {
-  game.timetable = true;
-  $("timetable").setAttribute("aria-pressed", "true");
-  paint();
+  const dotted = mapLines(game.date, game, game.ride).lines.find((l) => l.timetable);
+  if (dotted && dotted.shortcut) game.shortcut = true;
+  else {
+    game.timetable = true;
+    $("timetable").setAttribute("aria-pressed", "true");
+    paint();
+  }
   drawMap($("t-map"), $("t-key"), game.ride);
   $("t-reveal").hidden = true;
   $("t-retry").focus();
