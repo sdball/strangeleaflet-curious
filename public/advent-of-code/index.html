@@ -1731,8 +1731,8 @@ function readLetters(dots, w, h) {
 const ORIGAMI = {
   id: "2021-13", year: 2021, day: 13, title: "Transparent Origami", picture: "📄",
   code: "lib/aoc/y2021/day13.ex",
-  speeds: { small: [1, 1], large: [1, 1] },
-  tween: true,
+  speeds: { small: [0, 0], large: [0, 0] },
+  tween: 1800,
   generate(r, size) {
     const words = size === "small" ? SHORT_WORDS : LONG_WORDS;
     const word = words[between(r, 0, words.length - 1)];
@@ -1778,7 +1778,18 @@ const ORIGAMI = {
       const moved = prev.dots.map(([x, y]) => axis === "x" ? [line - Math.abs(x - line), y] : [x, line - Math.abs(y - line)]);
       const seen = new Set(moved.map(([x, y]) => `${x},${y}`));
       const unique = [...seen].map((k) => k.split(",").map(Number));
-      frames.push({ k: frames.length, axis, line, dots: unique, w: axis === "x" ? line : prev.w, h: axis === "y" ? line : prev.h, from: prev, landed: moved.length - unique.length });
+      // where a dot from the flap lands on a dot already there
+      const taken = new Set(), hits = [];
+      moved.forEach(([x, y], i) => {
+        const key = `${x},${y}`, onFlap = (axis === "x" ? prev.dots[i][0] : prev.dots[i][1]) > line;
+        if (!onFlap) taken.add(key);
+      });
+      moved.forEach(([x, y], i) => {
+        const key = `${x},${y}`, onFlap = (axis === "x" ? prev.dots[i][0] : prev.dots[i][1]) > line;
+        if (!onFlap) return;
+        if (taken.has(key)) hits.push([x, y]); else taken.add(key);
+      });
+      frames.push({ k: frames.length, axis, line, dots: unique, w: axis === "x" ? line : prev.w, h: axis === "y" ? line : prev.h, from: prev, landed: moved.length - unique.length, hits });
     }
     const final = frames[frames.length - 1];
     return { frames, word: readLetters(final.dots, final.w, final.h) };
@@ -1791,59 +1802,93 @@ const ORIGAMI = {
     return listRun(frames, {
       aspect: 3 / 2,
       draw(f, t) {
-        // mid-fold, the flap swings over the line: its distance from the line shrinks by cos(πt), then flips
-        const folding = f.from && t < 1, p = f.from || f;
-        const cos = Math.cos(Math.PI * (f.from ? t : 1));
-        const sx = (x) => folding && f.axis === "x" && x > f.line ? f.line + (x - f.line) * cos : x;
-        const sy = (y) => folding && f.axis === "y" && y > f.line ? f.line + (y - f.line) * cos : y;
-        // the view holds the whole sheet, closing in as the flap passes upright
-        let vw = f.w, vh = f.h;
-        if (folding) {
-          vw = p.w; vh = p.h;
-          if (f.axis === "x") vw = Math.max(f.w, f.line + (p.w - f.line) * Math.max(0, cos)); else vh = Math.max(f.h, f.line + (p.h - f.line) * Math.max(0, cos));
-        }
+        // a fold plays in three beats: the flap lifts, swings over the line like a page, then settles
+        const folding = !!f.from && t < 1, p = folding ? f.from : f;
+        const beat = (a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+        const lift = folding ? beat(0, .15) : 0;
+        const swing = folding ? ease(beat(.15, .75)) : 0;
+        const settle = folding ? ease(beat(.75, 1)) : 1;
+        const cos = Math.cos(Math.PI * swing);
+        const up = Math.sin(Math.PI * swing);          // 1 when the flap stands upright
+        const ax = f.from && f.axis === "x", line = f.from ? f.line : 0;
+        // the view holds the old sheet through the swing, then closes in on the new one
+        const vw = folding ? p.w + (f.w - p.w) * settle : f.w;
+        const vh = folding ? p.h + (f.h - p.h) * settle : f.h;
         const pad = 14;
         const s = Math.min((W - pad * 2) / vw, (H - pad * 2) / vh);
         const ox = (W - s * vw) / 2, oy = (H - s * vh) / 2;
         const X = (x) => ox + (x + .5) * s, Y = (y) => oy + (y + .5) * s;
-        // the sheet, and the flap's back once it has turned over
+        const r = Math.max(1.2, s * .42);
+        const dot = (px, py, rr = r) => { if (rr < 2.5) g.rect(px - rr, py - rr, rr * 2, rr * 2); else { g.moveTo(px + rr, py); g.arc(px, py, rr, 0, 7); } };
+        const onFlap = ([x, y]) => folding && (ax ? x : y) > line;
+
+        // the half that stays put
+        const keepW = folding && swing > 0 && ax ? line + .5 : p.w;
+        const keepH = folding && swing > 0 && !ax ? line + .5 : p.h;
         g.fillStyle = C.paper; g.strokeStyle = C.edge; g.lineWidth = 1;
-        const keepW = folding ? (f.axis === "x" ? f.line : p.w) : f.w;
-        const keepH = folding ? (f.axis === "y" ? f.line : p.h) : f.h;
         g.fillRect(ox, oy, keepW * s, keepH * s);
         g.strokeRect(ox, oy, keepW * s, keepH * s);
-        if (folding) {
-          g.fillStyle = cos < 0 ? C.flap : C.paper;
-          g.globalAlpha = .85;
-          if (f.axis === "x") {
-            const a = X(f.line) - s / 2, b = ox + (f.line + (p.w - f.line) * cos) * s;
-            g.fillRect(Math.min(a, b), oy, Math.abs(b - a), p.h * s);
-            g.strokeRect(Math.min(a, b), oy, Math.abs(b - a), p.h * s);
-          } else {
-            const a = Y(f.line) - s / 2, b = oy + (f.line + (p.h - f.line) * cos) * s;
-            g.fillRect(ox, Math.min(a, b), p.w * s, Math.abs(b - a));
-            g.strokeRect(ox, Math.min(a, b), p.w * s, Math.abs(b - a));
-          }
-          g.globalAlpha = 1;
-        }
+        g.fillStyle = C.ink;
+        g.beginPath();
+        for (const d of folding ? p.dots : f.dots) if (!onFlap(d)) dot(X(d[0]), Y(d[1]));
+        g.fill();
+
         // the fold being made, or the next one, dashed
         const after = frames[frames.indexOf(f) + 1];
-        const fold = folding ? [f.axis, f.line] : after && [after.axis, after.line];
+        const fold = folding ? (settle < 1 && swing < 1 ? [f.axis, f.line] : null) : after && [after.axis, after.line];
         if (fold) {
           g.strokeStyle = C.accent; g.lineWidth = 1.5; g.setLineDash([6, 5]);
           g.beginPath();
-          if (fold[0] === "x") { g.moveTo(X(fold[1]), oy - 6); g.lineTo(X(fold[1]), oy + vh * s + 6); }
-          else { g.moveTo(ox - 6, Y(fold[1])); g.lineTo(ox + vw * s + 6, Y(fold[1])); }
+          if (fold[0] === "x") { g.moveTo(X(fold[1]), oy - 6); g.lineTo(X(fold[1]), oy + p.h * s + 6); }
+          else { g.moveTo(ox - 6, Y(fold[1])); g.lineTo(ox + p.w * s + 6, Y(fold[1])); }
           g.stroke(); g.setLineDash([]);
         }
-        const r = Math.max(1.2, s * .42);
-        g.fillStyle = C.ink;
-        g.beginPath();
-        for (const [x, y] of folding ? p.dots : f.dots) {
-          const px = X(sx(x)), py = Y(sy(y));
-          if (r < 2.5) g.rect(px - r, py - r, r * 2, r * 2); else { g.moveTo(px + r, py); g.arc(px, py, r, 0, 7); }
+        if (!folding) return;
+
+        if (swing < 1) {
+          // the flap: distance from the line shrinks by cos as it turns, and it grows a little as it rises toward you
+          const grow = 1 + .07 * up;
+          const fx = (x) => ax ? line + (x - line) * cos : x;
+          const fy = (y) => ax ? y : line + (y - line) * cos;
+          const mid = ax ? p.h / 2 : p.w / 2;
+          const across = (v) => mid + (v - mid) * grow;
+          const P = ([x, y]) => ax ? [X(fx(x)), Y(across(y))] : [X(across(x)), Y(fy(y))];
+          const corners = (ax ? [[line, -.5], [p.w - .5, -.5], [line, p.h - .5], [p.w - .5, p.h - .5]] : [[-.5, line], [p.w - .5, line], [-.5, p.h - .5], [p.w - .5, p.h - .5]]).map(P);
+          const xs = corners.map((c) => c[0]), ys = corners.map((c) => c[1]);
+          const rect = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+          g.save();
+          g.shadowColor = "rgba(0, 0, 0, .28)";
+          g.shadowBlur = 18 * up;
+          g.shadowOffsetY = 6 * up;
+          // the paper is transparent, so once turned over the dots beneath show through its back
+          g.fillStyle = cos < 0 ? C.flap : mix(C.paper, C.accent, .1 * lift);
+          g.globalAlpha = cos < 0 ? .55 : .92;
+          g.fillRect(...rect);
+          g.restore();
+          g.strokeStyle = C.edge; g.lineWidth = 1;
+          g.strokeRect(...rect);
+          // the flap's dots ride along, red so you can follow them; seen through the back once it turns over
+          g.fillStyle = mix(C.ink, C.accent, lift);
+          g.globalAlpha = cos < 0 ? .75 : 1;
+          g.beginPath();
+          for (const d of p.dots) if (onFlap(d)) { const [px, py] = P(d); dot(px, py, r * grow); }
+          g.fill();
+          g.globalAlpha = 1;
+        } else {
+          // landed: the flap's dots in their new places, fading from red to ink
+          g.fillStyle = mix(C.accent, C.ink, settle);
+          g.beginPath();
+          for (const d of p.dots) if (onFlap(d)) { const m = ax ? [2 * line - d[0], d[1]] : [d[0], 2 * line - d[1]]; dot(X(m[0]), Y(m[1])); }
+          g.fill();
+          // and a gold ring where two dots became one
+          g.strokeStyle = C.gold; g.lineWidth = 2;
+          g.globalAlpha = 1 - settle * .85;
+          g.beginPath();
+          const ring = Math.max(4, r * 2.2);
+          for (const [x, y] of f.hits) { g.moveTo(X(x) + ring, Y(y)); g.arc(X(x), Y(y), ring, 0, 7); }
+          g.stroke();
+          g.globalAlpha = 1;
         }
-        g.fill();
       },
       say(f) {
         if (!f.from) return `${plural(f.dots.length, "dot")} on a sheet ${fmt(f.w)} wide and ${fmt(f.h)} tall. ` + (part === 1 ? "The dashed line is the first fold." : `${plural(folds, "fold")} to make, starting at the dashed line.`);
@@ -2325,7 +2370,7 @@ function forward() {
 // ---------- Playing ----------
 
 let playing = false, raf = 0, last = 0, carry = 0, anim = null;
-const TWEEN_MS = 700;
+
 
 function setPlaying(on) {
   playing = on && !!run;
@@ -2339,7 +2384,8 @@ function setPlaying(on) {
 
 function schedule() { if (!raf) raf = requestAnimationFrame(tick); }
 
-const tweens = () => run.tween && !reduceMotion.matches;
+// a door with tween set animates each step over that many milliseconds, when it's stepped by hand or played slowly
+const tweens = () => !!door.tween && !reduceMotion.matches;
 
 function tick(now) {
   raf = 0;
@@ -2352,7 +2398,7 @@ function tick(now) {
       carry -= 1;
       if (!forward()) { setPlaying(false); break; }
       moved = true;
-      if (tweens() && rate <= 2) { anim = { start: now, dur: Math.min(TWEEN_MS, 900 / rate) }; break; }
+      if (tweens() && rate <= 2) { anim = { start: now, dur: door.tween / rate }; break; }
     }
   }
   if (anim) {
@@ -2367,7 +2413,7 @@ const ease = (t) => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 
 function step() {
   if (!forward()) return;
-  if (tweens()) { anim = { start: performance.now(), dur: TWEEN_MS }; schedule(); }
+  if (tweens()) { anim = { start: performance.now(), dur: door.tween }; schedule(); }
   else paint();
 }
 function back() { if (at > 0) { anim = null; at--; paint(); } }
