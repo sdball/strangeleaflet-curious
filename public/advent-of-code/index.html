@@ -1,0 +1,2497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Advent of Code, Drawn — The Cabinet of Curios</title>
+<meta name="description" content="Open a door on an advent calendar of Advent of Code puzzles, read the idea behind each one, and watch a solution work through it step by step.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Figtree:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Page: a card advent calendar on kraft paper, cranberry and pine */
+  --bg: #EFE6D6;
+  --paper: #FBF7EF;
+  --sheet: #FFFDF8;
+  --ink: #2B1E18;
+  --muted: #6E5D51;
+  --edge: #D9C8B0;
+  --accent: #A8262F;
+  --accent-ink: #FFF6EE;
+  --pine: #22604A;
+  --gold: #B07A1E;
+  --focus: #1D5FB4;
+  --speck: rgba(168, 38, 47, .07);
+  --cal: #A8262F;
+  --cal-ink: #FFF6EE;
+
+  /* the boards */
+  --cell0: #E7DCCB;
+  --cell9: #34477E;
+  --glow: #F2B233;
+  --wall: #4A3A30;
+  --flap: #E3CFB2;
+
+  --serif: "Fraunces", Georgia, serif;
+  --text: "Figtree", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121620; --paper: #191E2A; --sheet: #1E2432; --ink: #EDE5D8; --muted: #A59B8E; --edge: #2F3647;
+    --accent: #F07178; --accent-ink: #1A0E10; --pine: #5CC49B; --gold: #E9BC5C; --focus: #7DB4FF;
+    --speck: rgba(240, 113, 120, .06);
+    --cal: #6E1C26; --cal-ink: #FBE9E2;
+    --cell0: #222838; --cell9: #8FA6EC; --glow: #FFD25A; --wall: #CDBDA8; --flap: #3A3328;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121620; --paper: #191E2A; --sheet: #1E2432; --ink: #EDE5D8; --muted: #A59B8E; --edge: #2F3647;
+  --accent: #F07178; --accent-ink: #1A0E10; --pine: #5CC49B; --gold: #E9BC5C; --focus: #7DB4FF;
+  --speck: rgba(240, 113, 120, .06);
+  --cal: #6E1C26; --cal-ink: #FBE9E2;
+  --cell0: #222838; --cell9: #8FA6EC; --glow: #FFD25A; --wall: #CDBDA8; --flap: #3A3328;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--speck) 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+/* up to 1240px on a wide screen, so the board can grow; the prose keeps its own reading width */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+kbd { font: 500 .85em var(--mono); border: 1px solid var(--edge); border-radius: 4px; padding: 0 .3em; background: var(--paper); }
+code { font: .9em var(--mono); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.back { display: inline-block; color: var(--muted); font-size: .95rem; margin-bottom: 1rem; }
+h1 { font: 600 clamp(2.3rem, 7.5vw, 3.6rem)/1.05 var(--serif); margin: 0 0 .7rem; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: var(--accent); }
+.lede { margin: 0 0 .7rem; max-width: 62ch; }
+.howto { margin: 0 0 1.4rem; color: var(--muted); font-size: .95rem; max-width: 62ch; }
+h2 { font: 600 1.7rem/1.2 var(--serif); margin: 0 0 .75rem; }
+
+/* ---------- Top: the intro beside the calendar ---------- */
+.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 1rem 2.5rem; align-items: start; }
+@media (max-width: 820px) { .top { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Calendar ---------- */
+.calendar {
+  background: var(--cal);
+  border-radius: 10px;
+  padding: .7rem .7rem .8rem;
+  margin-bottom: 1.6rem;
+  box-shadow: 0 18px 32px -24px rgba(60, 10, 15, .7);
+}
+.calendar h2 { font-size: 1.15rem; color: var(--cal-ink); margin: .1rem .2rem .55rem; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+#cal-count { font: 400 .85rem var(--text); opacity: .9; }
+.years { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .6rem; }
+.years button {
+  font: 600 .9rem var(--mono);
+  min-height: 40px;
+  padding: 0 .75rem;
+  color: var(--cal-ink);
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--cal-ink) 55%, transparent);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.years button[aria-pressed="true"] { background: var(--cal-ink); color: var(--cal); border-color: var(--cal-ink); }
+.years button:focus-visible, .door:focus-visible { outline-color: var(--cal-ink); outline-width: 3px; }
+.doors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
+.doors li { aspect-ratio: 1; min-width: 0; }
+.shut {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 1.5px dashed color-mix(in srgb, var(--cal-ink) 40%, transparent);
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--cal-ink) 60%, transparent);
+  font: 400 1.05rem var(--serif);
+}
+.door {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bg);
+  perspective: 300px;
+  cursor: pointer;
+  color: var(--ink);
+}
+/* behind the door: the puzzle's little picture */
+.door .inside { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; border-radius: 6px; box-shadow: inset 0 2px 6px rgba(0,0,0,.35); }
+/* the door itself swings open on its left hinge */
+.door .leaf {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--sheet);
+  border-radius: 6px;
+  border: 1.5px solid var(--edge);
+  font: 600 1.25rem var(--serif);
+  transform-origin: left center;
+  transition: transform .45s cubic-bezier(.3, .7, .3, 1);
+  backface-visibility: hidden;
+}
+.door .leaf::after { content: "★"; position: absolute; top: 2px; right: 5px; font-size: .7rem; color: var(--gold); }
+.door:hover .leaf { transform: rotateY(-28deg); }
+.door[aria-pressed="true"] .leaf { transform: rotateY(-112deg); }
+.cal-note { margin: .6rem .2rem 0; color: var(--cal-ink); font-size: .85rem; opacity: .9; }
+
+/* ---------- Panels ---------- */
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-top: 4px solid var(--accent);
+  border-radius: 4px 4px 10px 10px;
+  padding: 1.1rem 1.2rem 1.25rem;
+  margin-bottom: 1.6rem;
+  box-shadow: 0 16px 30px -26px rgba(50, 20, 10, .6);
+}
+.station { font: 600 .78rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 .1rem; }
+.panel-head h2 { margin: 0; }
+.links { margin: .3rem 0 0; font-size: .92rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
+.door-text { max-width: 70ch; margin-top: .7rem; }
+.door-text p { margin: 0 0 .7rem; }
+.door-text i { font-family: var(--serif); }
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, clamp(420px, 56%, 680px)) minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+@media (max-width: 820px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; }
+
+#board {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ar, 1);
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+
+.lbl { font: 600 .74rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 .35rem; }
+.btns { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.btn {
+  font: 600 .95rem var(--text);
+  min-height: 44px;
+  padding: 0 .9rem;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.btn:hover { border-color: var(--muted); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn kbd { margin-left: .45rem; font-size: .72rem; background: transparent; color: inherit; border-color: currentColor; opacity: .75; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; background: var(--sheet); }
+.seg button {
+  font: 600 .9rem var(--text);
+  min-height: 44px;
+  padding: 0 .85rem;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--edge); }
+.seg button[aria-pressed="true"] { background: var(--pine); color: var(--sheet); }
+
+.speed { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: center; }
+.speed input { width: 100%; min-height: 40px; accent-color: var(--accent); }
+.speed output { font: .85rem var(--mono); color: var(--muted); grid-column: 1 / -1; margin-top: -.4rem; }
+
+.own { display: grid; gap: .5rem; }
+.own[hidden] { display: none; }
+.own textarea {
+  width: 100%;
+  min-height: 9rem;
+  font: 16px/1.35 var(--mono);
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: .5rem .6rem;
+  resize: vertical;
+}
+.err { color: var(--accent); font-size: .92rem; margin: 0; }
+.err:empty { display: none; }
+
+.tally { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem 1rem; font-size: .95rem; }
+.tally dt { color: var(--muted); }
+.tally dd { margin: 0; font: 600 .95rem var(--mono); overflow-wrap: anywhere; }
+.tally dd.ans { color: var(--pine); }
+.caption { margin: 0; min-height: 3.2em; font-size: .97rem; }
+.caption b { color: var(--accent); }
+
+details.input summary { cursor: pointer; color: var(--muted); font-size: .92rem; min-height: 40px; display: flex; align-items: center; }
+details.input pre {
+  margin: .3rem 0 0;
+  max-height: 16rem;
+  overflow: auto;
+  font: .78rem/1.3 var(--mono);
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: .5rem .6rem;
+}
+
+/* ---------- Parts ---------- */
+.parts { margin: .9rem 0 0; }
+.parts .seg button { min-width: 7.5rem; font-size: 1rem; }
+.parts .seg button kbd { margin-left: .45rem; font-size: .72rem; background: transparent; color: inherit; border-color: currentColor; opacity: .75; }
+.part-text { max-width: 70ch; margin-top: .8rem; padding-left: .9rem; border-left: 3px solid var(--pine); }
+.part-text p { margin: 0 0 .7rem; }
+.part-text i { font-family: var(--serif); }
+
+/* ---------- Bigger board ---------- */
+.board-box { display: grid; gap: .4rem; min-width: 0; }
+.grow { display: none; }
+@media (min-width: 821px) {
+  .grow {
+    display: grid;
+    place-items: center;
+    justify-self: end;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--muted);
+    background: var(--paper);
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .grow:hover { color: var(--ink); border-color: var(--accent); }
+  .grow[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  .grow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .grow .in, .grow[aria-pressed="true"] .out { display: none; }
+  .grow[aria-pressed="true"] .in { display: inline; }
+  /* the board stays in view while the controls and readouts beside it scroll past */
+  .split > .board-box { position: sticky; top: 1rem; }
+  /* enlarged, the door spreads past the page's column to nearly the whole window */
+  .panel:has(> .split.big) { --bw: min(1640px, 100vw - 2rem); width: var(--bw); margin-left: calc((100% - var(--bw)) / 2); }
+  .split.big { grid-template-columns: minmax(0, calc((100dvh - 5.5rem) * var(--ar))) minmax(18rem, 26rem); justify-content: center; }
+}
+
+/* ---------- Notes ---------- */
+.notes, .sources { max-width: 72ch; margin-top: 2rem; }
+.notes ul, .sources ul { padding-left: 1.2rem; margin: 0; }
+.notes li, .sources li { margin-bottom: .7rem; }
+.notes b { color: var(--accent); }
+.sources { font-size: .95rem; color: var(--muted); }
+.foot { margin-top: 2rem; font-size: .9rem; color: var(--muted); max-width: 72ch; }
+
+@media (max-width: 480px) {
+  .panel { padding: 1rem .85rem 1.1rem; }
+  .calendar { padding: .6rem .55rem .7rem; }
+  .doors { gap: .3rem; }
+  .door .inside { font-size: 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door .leaf { transition: none; }
+}
+</style>
+<script>
+  // Count the page once someone moves a pointer, touches, wheels, or types.
+  // Scrapers run pages in a real Chrome, so GoatCounter can't tell them from
+  // people, but they load a page and leave without doing any of that.
+  // Not scroll, since a page can scroll itself.
+  window.goatcounter = {
+    no_onload: true,
+    path: function(p) { return location.host + p }
+  }
+  ;(function() {
+    var events = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"]
+    function count() { if (window.goatcounter.count) window.goatcounter.count() }
+    function human() {
+      events.forEach(function(type) { removeEventListener(type, human, true) })
+      if (window.goatcounter.count || document.readyState === "complete") count()
+      else addEventListener("load", count, { once: true })
+    }
+    events.forEach(function(type) { addEventListener(type, human, { capture: true, passive: true }) })
+  })()
+</script>
+<script data-goatcounter="https://sdball.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">The Cabinet of Curios</a>
+
+  <div class="top">
+    <header>
+      <h1>Advent of Code, <em>Drawn</em></h1>
+      <!-- md: text.md#intro -->
+      <p class="lede"><a href="https://adventofcode.com">Advent of Code</a> is a calendar of programming puzzles, one a day from December 1st. Many of them have a picture hiding inside: a cave of flashing octopuses, a sheet of paper folding up into letters, a guard pacing a room. Open a door on the calendar to read the idea behind a puzzle in a few sentences and watch a solution work through it, one step at a time.</p>
+      <p class="howto">Every puzzle comes in two parts, and the second often needs a new idea. Switch parts with the buttons or <kbd>1</kbd> and <kbd>2</kbd>. Press Step or <kbd>N</kbd> to move forward and Back or <kbd>B</kbd> to go back. <kbd>P</kbd> plays and pauses, <kbd>R</kbd> rewinds, <kbd>E</kbd> runs to the end, and <kbd>S</kbd> deals a new input. On a wide screen, the button under the board spreads the door across the window.</p>
+      <!-- /md -->
+    </header>
+
+    <section class="calendar" aria-labelledby="cal-h">
+      <h2 id="cal-h">The calendar <span id="cal-count"></span></h2>
+      <div class="years" id="years" role="group" aria-label="Year"></div>
+      <ol class="doors" id="doors"></ol>
+      <p class="cal-note">A door with a star has a drawing behind it.</p>
+    </section>
+  </div>
+
+  <section class="panel" id="door" aria-labelledby="door-h">
+    <div class="panel-head">
+      <p class="station" id="door-when"></p>
+      <h2 id="door-h"></h2>
+      <p class="links"><a id="door-puzzle" href="https://adventofcode.com">Read the puzzle</a><a id="door-code" href="https://github.com/sdball/advent-of-code">See the Elixir solution</a></p>
+    </div>
+
+    <div class="door-text" data-door="2017-03" hidden>
+      <!-- md: text.md#2017-03 -->
+      <p>Squares are numbered in a spiral out from 1, and your input names one square.</p>
+      <!-- /md -->
+    </div>
+    <div class="door-text" data-door="2021-05" hidden>
+      <!-- md: text.md#2021-05 -->
+      <p>The ocean floor is lined with hydrothermal vents, given as lines from one point to another, like <code>0,9 -&gt; 5,9</code>. Every line runs across, down, or at exactly 45 degrees. <b>Count the points where at least two lines overlap.</b></p>
+      <!-- /md -->
+    </div>
+    <div class="door-text" data-door="2021-06" hidden>
+      <!-- md: text.md#2021-06 -->
+      <p>Every lanternfish carries a countdown timer. Each day the timer drops by 1. A fish whose timer is at 0 resets to 6 and makes a new fish with its timer at 8.</p>
+      <!-- /md -->
+    </div>
+    <div class="door-text" data-door="2021-09" hidden>
+      <!-- md: text.md#2021-09 -->
+      <p>A map of the cave floor gives the height of each square, from 0 to 9. Smoke flows downhill and collects in the low spots.</p>
+      <!-- /md -->
+    </div>
+    <div class="door-text" data-door="2021-11" hidden>
+      <!-- md: text.md#2021-11 -->
+      <p>A cave holds a grid of octopuses, each with an energy level from 0 to 9. Each step, every octopus gains 1 energy. One that goes above 9 flashes and gives 1 energy to each of its eight neighbors, which can push them over 9 so they flash too. An octopus flashes at most once a step, and every one that flashed ends the step back at 0.</p>
+      <!-- /md -->
+    </div>
+    <div class="door-text" data-door="2021-12" hidden>
+      <!-- md: text.md#2021-12 -->
+      <p>A map lists the passages between caves, like <code>start-A</code> and <code>A-end</code>. Big caves, written in capitals, can be visited any number of times. Small caves, in lowercase, are more limited. Every path runs from start to end.</p>
+      <!-- /md -->
+    </div>
+    <div class="door-text" data-door="2021-13" hidden>
+      <!-- md: text.md#2021-13 -->
+      <p>A sheet of transparent paper has dots on it, given as x,y positions, and a list of lines to fold along. Folding along <i>x</i> = <i>n</i> flips everything right of the line over onto the left, so a dot at <i>x</i> lands at <i>n</i> − |<i>x</i> − <i>n</i>|. Folding along <i>y</i> = <i>n</i> flips the bottom up the same way. Dots that land on each other become one dot.</p>
+      <!-- /md -->
+    </div>
+    <div class="door-text" data-door="2021-15" hidden>
+      <!-- md: text.md#2021-15 -->
+      <p>The cave walls are covered in chitons, and a map gives the risk of entering each square, from 1 to 9. You start in the top left, moving up, down, left, or right, and need to reach the bottom right. <b>Find the path with the lowest total risk.</b></p>
+      <!-- /md -->
+    </div>
+    <div class="door-text" data-door="2024-06" hidden>
+      <!-- md: text.md#2024-06 -->
+      <p>A guard walks a map from the <code>^</code>, moving forward until something blocks the way, then turning right. Sooner or later the guard walks off an edge.</p>
+      <!-- /md -->
+    </div>
+
+    <div class="parts">
+      <div class="seg" role="group" aria-label="Part">
+        <button type="button" id="part-1" aria-pressed="true" aria-keyshortcuts="1">Part 1<kbd>1</kbd></button>
+        <button type="button" id="part-2" aria-pressed="false" aria-keyshortcuts="2">Part 2<kbd>2</kbd></button>
+      </div>
+    </div>
+
+    <div class="part-text" data-door="2017-03" data-part="1" hidden>
+      <!-- md: text.md#2017-03-part-1 -->
+      <p><b>How many steps is it from your square back to square 1?</b> Data moves one square at a time: up, down, left, or right. Every ring of the spiral ends at an odd square: 1, 9, 25, 49. Ring <i>k</i> is <i>k</i> steps from the middle of each of its sides and 2<i>k</i> from its corners, so the walk from any square is <i>k</i> plus how far it sits from the nearest middle. Step out ring by ring to find yours. A big input sits a few hundred rings out, and you never need to number the squares in between.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2017-03" data-part="2" hidden>
+      <!-- md: text.md#2017-03-part-2 -->
+      <p><b>The spiral is filled in again, and each square gets the sum of the filled squares touching it. What's the first value larger than your input?</b> Each new square adds up the neighbors that already have a value, up to eight of them. The sums grow so fast that this part never leaves the first few rings, even for an input in the hundreds of thousands.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-05" data-part="1" hidden>
+      <!-- md: text.md#2021-05-part-1 -->
+      <p>Part 1 counts only the lines that run straight across or straight down. Each line adds 1 to every point it covers. Points covered once are drawn faint, twice in red, and three or more times in gold, and the answer is how many points have 2 or more.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-05" data-part="2" hidden>
+      <!-- md: text.md#2021-05-part-2 -->
+      <p>Part 2 adds the diagonal lines. A diagonal steps one across and one up or down at a time, so it covers whole points just like the straight lines, and the same counting works. Watch the new overlaps appear where the diagonals cross the straight lines and each other.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-06" data-part="1" hidden>
+      <!-- md: text.md#2021-06-part-1 -->
+      <p><b>How many fish are there after 80 days?</b> The top of the board keeps a list with one entry per fish, the way the puzzle tells it. The bottom keeps nine numbers instead: how many fish have timer 0, how many have timer 1, and so on up to 8. <b>A day is one turn of those nine numbers.</b> Every count moves down one place, and the fish at 0 join the 6s and add as many 8s. For 80 days a list of every fish still fits in a computer, though it soon outgrows the board.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-06" data-part="2" hidden>
+      <!-- md: text.md#2021-06-part-2 -->
+      <p><b>How many fish are there after 256 days?</b> The list roughly doubles every week, so it outgrows the board in a few weeks and any computer's memory long before day 256. The nine numbers never grow in number, only in size. Press End and 256 days take 256 small turns, though the answer has more than ten digits.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-09" data-part="1" hidden>
+      <!-- md: text.md#2021-09-part-1 -->
+      <p><b>Find the low points, the squares lower than all four of their neighbors: up, down, left, and right.</b> A low point's risk level is its height plus 1, and the answer is the sum of them all. The scan checks each square against its neighbors. Squares on an edge or in a corner have fewer neighbors to beat.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-09" data-part="2" hidden>
+      <!-- md: text.md#2021-09-part-2 -->
+      <p><b>A basin is every square that flows down to one low point, and 9s belong to no basin. Multiply the sizes of the three largest basins.</b> The fill starts from every low point at once and spreads one square further each step until it meets the 9s, which wall the basins off from each other. Then the three largest light up.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-11" data-part="1" hidden>
+      <!-- md: text.md#2021-11-part-1 -->
+      <p><b>How many flashes are there in 100 steps?</b> Each press of Step shows one stage of a step: the gain, then each wave of new flashes, then the reset. A flash only gives energy to neighbors that haven't flashed yet, so every chain dies out within the step.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-11" data-part="2" hidden>
+      <!-- md: text.md#2021-11-part-2 -->
+      <p><b>What's the first step where every octopus flashes at once?</b> Keep going past step 100 and watch the octopuses that reset together. <b>They climb together and flash together</b>, and the group grows until it takes in the whole grid.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-12" data-part="1" hidden>
+      <!-- md: text.md#2021-12-part-1 -->
+      <p><b>How many paths visit each small cave at most once?</b> The search walks one path at a time, depth first. It goes as deep as it can, counts a path when it reaches end, then backs up and tries the next passage. In a puzzle input no two big caves are joined, and that's what stops the search from bouncing between two of them forever.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-12" data-part="2" hidden>
+      <!-- md: text.md#2021-12-part-2 -->
+      <p><b>Now one small cave per path may be visited twice</b>, though start and end still only once. The search carries one more fact along each path: whether it has spent its second visit yet. That one fact multiplies the number of paths many times over. The cave visited twice is ringed in gold.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-13" data-part="1" hidden>
+      <!-- md: text.md#2021-13-part-1 -->
+      <p><b>How many dots are left after the first fold?</b> Press Step to make it. The flap swings over the line, and every dot on it lands at its mirror image. Count the dots once, even where two landed together.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-13" data-part="2" hidden>
+      <!-- md: text.md#2021-13-part-2 -->
+      <p><b>Make every fold. What capital letters do the dots spell?</b> Each fold is the same small formula applied to every dot, so the solution keeps a list of positions and never needs a grid for the paper. The view closes in on the smaller sheet after each fold until the letters appear.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-15" data-part="1" hidden>
+      <!-- md: text.md#2021-15-part-1 -->
+      <p>The search is Dijkstra's algorithm. It settles squares in order of how cheaply they can be reached, so once a square is settled, its cost is final. Each step of the board settles every square that costs exactly one more than the last. The settled region spreads out faster where the risks are low, until it reaches the far corner. Then the path is traced back.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2021-15" data-part="2" hidden>
+      <!-- md: text.md#2021-15-part-2 -->
+      <p><b>The full map is five times bigger each way.</b> Tile the map 5 × 5, adding 1 to every risk for each tile to the right or down, with 10 wrapping back around to 1. The same search works, now on 25 times as many squares.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2024-06" data-part="1" hidden>
+      <!-- md: text.md#2024-06-part-1 -->
+      <p><b>How many squares does the guard visit?</b> Step along the walk. Each square counts once, however many times the guard crosses it.</p>
+      <!-- /md -->
+    </div>
+    <div class="part-text" data-door="2024-06" data-part="2" hidden>
+      <!-- md: text.md#2024-06-part-2 -->
+      <p><b>In how many places would one new obstacle trap the guard in a loop?</b> Only squares on the guard's walk are worth trying, since an obstacle anywhere else would never be met. Two shortcuts keep the trials quick. <b>A trial starts where the guard first reaches the new obstacle</b>, because the walk up to there is the same as before. <b>A loop always repeats a turn</b>, so a trial remembers only its turns and stops when it makes one a second time. Red trails are loops. Faded ones walk off the map.</p>
+      <!-- /md -->
+    </div>
+
+    <div class="split">
+      <canvas class="board" id="board" role="img" aria-label="The puzzle board" aria-describedby="caption"></canvas>
+
+      <div class="side">
+        <div>
+          <p class="lbl" id="input-l">Input</p>
+          <div class="btns">
+            <div class="seg" role="group" aria-labelledby="input-l">
+              <button type="button" id="size-small" aria-pressed="true">Small</button>
+              <button type="button" id="size-large" aria-pressed="false">Puzzle-sized</button>
+              <button type="button" id="size-own" aria-pressed="false">Yours</button>
+            </div>
+            <button type="button" class="btn" id="shuffle" aria-keyshortcuts="S">New input<kbd>S</kbd></button>
+          </div>
+        </div>
+
+        <div class="own" id="own" hidden>
+          <label class="lbl" for="own-text">Paste your puzzle input</label>
+          <textarea id="own-text" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          <div class="btns"><button type="button" class="btn go" id="own-run">Use this input</button></div>
+          <p class="err" id="own-err" role="alert"></p>
+        </div>
+
+        <div>
+          <p class="lbl">Steps</p>
+          <div class="btns">
+            <button type="button" class="btn" id="back" aria-keyshortcuts="B">Back<kbd>B</kbd></button>
+            <button type="button" class="btn go" id="step" aria-keyshortcuts="N">Step<kbd>N</kbd></button>
+            <button type="button" class="btn" id="play" aria-pressed="false" aria-keyshortcuts="P">Play<kbd>P</kbd></button>
+            <button type="button" class="btn" id="rewind" aria-keyshortcuts="R">Rewind<kbd>R</kbd></button>
+            <button type="button" class="btn" id="end" aria-keyshortcuts="E">End<kbd>E</kbd></button>
+          </div>
+        </div>
+
+        <div class="speed">
+          <label class="lbl" for="speed" style="margin:0">Speed</label>
+          <input type="range" id="speed" min="0" max="7" step="1" value="3" aria-describedby="speed-out">
+          <output id="speed-out" for="speed"></output>
+        </div>
+
+        <dl class="tally" id="tally"></dl>
+        <p class="caption" id="caption" aria-live="polite"></p>
+
+        <details class="input">
+          <summary>See the input</summary>
+          <pre id="input-text"></pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-labelledby="notes-h">
+    <h2 id="notes-h">Things to notice</h2>
+    <!-- md: text.md#notes -->
+    <ul>
+      <li><b>The trick is often a smaller state.</b> The lanternfish trade a list of every fish for nine numbers. The origami keeps a list of dots and never draws the paper. The guard's trials remember turns rather than every step. Each door shows the bigger version next to the smaller one where it can.</li>
+      <li><b>Part 2 is where the puzzle bites.</b> Part 1 can often be solved the way the puzzle tells it. Part 2 makes the input bigger, the run longer, or the rules looser, until that way stops working and you need the idea behind it.</li>
+      <li><b>Small inputs explain, puzzle-sized ones convince.</b> A small input is about the size of a puzzle's worked example, so you can follow every square. A puzzle-sized input matches the size of a real one, so you can see why the shortcut matters.</li>
+      <li><b>These inputs are made up.</b> Advent of Code asks people not to share their puzzle inputs, so every door deals its own, shaped like the real thing. Press New input for another. Some have to be built with care. The guard's maps are laid out from the walk, because scattered obstacles almost always let the guard out in a few dozen steps. The smoke basins grow outward from their low points, so each basin has exactly one, as the puzzle promises.</li>
+      <li><b>Bring your own.</b> Choose Yours and paste your real input. The script on this page reads it in your browser, and it isn't saved or sent anywhere.</li>
+      <li><b>The drawings follow real solutions.</b> Each door links to the Elixir solution its drawing follows. The page redoes the work in JavaScript one step at a time, so there's something to watch between the input and the answer.</li>
+    </ul>
+    <!-- /md -->
+  </section>
+
+  <section class="sources" aria-labelledby="sources-h">
+    <h2 id="sources-h">Sources</h2>
+    <!-- md: text.md#sources -->
+    <ul>
+      <li>Eric Wastl, <a href="https://adventofcode.com">Advent of Code</a>: 2017 Day 3, "Spiral Memory"; 2021 Day 5, "Hydrothermal Venture"; 2021 Day 6, "Lanternfish"; 2021 Day 9, "Smoke Basin"; 2021 Day 11, "Dumbo Octopus"; 2021 Day 12, "Passage Pathing"; 2021 Day 13, "Transparent Origami"; 2021 Day 15, "Chiton"; 2024 Day 6, "Guard Gallivant". Linked from each door.</li>
+      <li>Eric Wastl, <a href="https://adventofcode.com/about">About Advent of Code</a>, for the request not to copy or redistribute puzzle inputs or text.</li>
+      <li><a href="https://github.com/sdball/advent-of-code">sdball/advent-of-code</a>, the Elixir solutions these drawings follow.</li>
+    </ul>
+    <!-- /md -->
+  </section>
+
+  <p class="foot">An unofficial companion to Advent of Code, which is made by Eric Wastl. The address bar keeps the door, the part, the input size, and the input's seed, so the link brings back what you're looking at. An input you paste stays out of the link.</p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const fmt = (n) => n.toLocaleString("en-US");
+const plural = (n, one, many = one + "s") => `${fmt(n)} ${n === 1 ? one : many}`;
+
+// ---------- Random numbers ----------
+
+// a small seeded generator, so a seed in the link deals the same input again
+function mulberry(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const between = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+const newSeed = () => between(Math.random, 1, 999999);
+
+// ---------- Colors ----------
+
+const C = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ["ink", "muted", "paper", "sheet", "edge", "accent", "pine", "gold", "cell0", "cell9", "glow", "wall", "flap"]) {
+    C[k] = cs.getPropertyValue("--" + k).trim();
+  }
+}
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+// mixes two #rrggbb colors, t from 0 to 1
+function mixRGB(a, b, t) {
+  const p = rgb(a), q = rgb(b);
+  return p.map((v, i) => Math.round(v + (q[i] - v) * t));
+}
+const mix = (a, b, t) => `rgb(${mixRGB(a, b, t).join(",")})`;
+const darkTheme = () => (rgb(C.sheet).reduce((a, b) => a + b, 0) / 765) < .5;
+
+// dark or light ink, whichever reads on a fill
+function inkOn(color) {
+  const c = color.startsWith("#") ? rgb(color) : color.match(/\d+/g).map(Number);
+  const lum = (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) / 255;
+  return lum > .55 ? "#1E1612" : "#FFF8EE";
+}
+
+// ---------- Board ----------
+
+const canvas = $("board");
+const g = canvas.getContext("2d");
+let W = 300, H = 300;
+
+function sizeBoard() {
+  const r = canvas.getBoundingClientRect();
+  const dpr = devicePixelRatio || 1;
+  W = Math.max(1, r.width);
+  H = Math.max(1, r.height);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function text(s, x, y, { size = 14, color = C.ink, align = "center", base = "middle", font = "mono", weight = 400 } = {}) {
+  g.font = `${weight} ${size}px ${font === "mono" ? '"JetBrains Mono", monospace' : '"Figtree", sans-serif'}`;
+  g.fillStyle = color;
+  g.textAlign = align;
+  g.textBaseline = base;
+  g.fillText(s, x, y);
+}
+
+// fits a w × h grid of cells into the board with a margin; returns cell size and offsets
+function fitGrid(w, h, pad = 12) {
+  const cell = Math.min((W - pad * 2) / w, (H - pad * 2) / h);
+  return { cell, x0: (W - cell * w) / 2, y0: (H - cell * h) / 2 };
+}
+
+// an offscreen image with one pixel per grid square, for boards too big to draw square by square
+function pixelImage(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const x = c.getContext("2d");
+  const img = x.createImageData(w, h);
+  return { c, data: img.data, put: () => x.putImageData(img, 0, 0) };
+}
+function setPixel(data, k, col) {
+  const o = k * 4;
+  if (!col) { data[o + 3] = 0; return; }
+  data[o] = col[0]; data[o + 1] = col[1]; data[o + 2] = col[2]; data[o + 3] = 255;
+}
+function blit(pic, x0, y0, w, h, cell) {
+  // smooth when shrinking, so thin lines fade instead of vanishing; crisp when growing
+  g.imageSmoothingEnabled = cell * (devicePixelRatio || 1) < 1;
+  g.drawImage(pic.c, x0, y0, w * cell, h * cell);
+  g.imageSmoothingEnabled = true;
+}
+
+// ---------- Grids ----------
+
+const N4 = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+const N8 = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+
+// rows of digits, all one length
+function digitGrid(input, { lo = 0, hi = 9, max = 200, what }) {
+  const rows = input.trim().split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const re = new RegExp(`^[${lo}-${hi}]+$`);
+  if (!rows.length || rows.some((l) => l.length !== rows[0].length || !re.test(l))) throw new Error(`This door needs rows of digits from ${lo} to ${hi}, all the same length.`);
+  if (rows.length > max || rows[0].length > max) throw new Error(`That map is bigger than this door can draw. ${what}`);
+  const w = rows[0].length, h = rows.length;
+  return { w, h, cells: Uint8Array.from(rows.join(""), Number) };
+}
+
+// ---------- Runs ----------
+
+// a run over frames worked out ahead of time
+function listRun(list, rest) {
+  const run = Object.assign({
+    frames: [list[0]],
+    more: () => run.frames.length < list.length,
+    next: () => list[run.frames.length],
+  }, rest);
+  return run;
+}
+
+// ---------- 2017 Day 3: Spiral Memory ----------
+
+// where square n sits, with square 1 at 0,0 and y growing downward
+function spiralAt(n) {
+  if (n === 1) return [0, 0];
+  const k = Math.ceil((Math.sqrt(n) - 1) / 2);   // its ring
+  const side = 2 * k, last = (2 * k + 1) ** 2;
+  let off = last - n;
+  if (off < side) return [k - off, k];            // bottom row, walking left from the corner
+  off -= side;
+  if (off < side) return [-k, k - off];           // left column, walking up
+  off -= side;
+  if (off < side) return [-k + off, -k];          // top row, walking right
+  off -= side;
+  return [k, -k + off];                           // right column, walking down
+}
+const ringOf = (n) => Math.ceil((Math.sqrt(n) - 1) / 2);
+
+const SPIRAL = {
+  id: "2017-03", year: 2017, day: 3, title: "Spiral Memory", picture: "🌀",
+  code: "lib/aoc/y2017/day03.ex",
+  speeds: { small: [2, 2], large: [4, 2] },
+  generate: (r, size) => String(size === "small" ? between(r, 12, 80) : between(r, 250000, 400000)),
+  parse(input) {
+    const target = Number(input.trim());
+    if (!Number.isInteger(target) || target < 2) throw new Error("This door needs one whole number bigger than 1.");
+    if (target > 1e9) throw new Error("That number is bigger than this door can draw. Try one under a billion.");
+    const [tx, ty] = spiralAt(target);
+    // part 2's sums, filled in square by square until one passes the target
+    const sums = [0, 1], square = new Map([["0,0", 1]]);
+    while (sums[sums.length - 1] <= target) {
+      const n = sums.length, [x, y] = spiralAt(n);
+      let s = 0;
+      for (const [dx, dy] of N8) { const m = square.get(`${x + dx},${y + dy}`); if (m) s += sums[m]; }
+      sums.push(s);
+      square.set(`${x},${y}`, n);
+    }
+    return { target, K: ringOf(target), tx, ty, dist: Math.abs(tx) + Math.abs(ty), sums, square, lastSum: sums.length - 1 };
+  },
+  start: (d, part) => part === 1 ? spiralWalk(d) : spiralSums(d),
+};
+
+function spiralWalk({ target, K, tx, ty, dist }) {
+  const list = [];
+  for (let k = 0; k <= K; k++) list.push({ kind: "ring", k });
+  list.push({ kind: "walk" });
+  return listRun(list, {
+    aspect: 1,
+    draw(f) {
+      const k = f.kind === "ring" ? f.k : K;
+      const span = 2 * Math.max(k, 1) + 1;
+      const { cell, x0, y0 } = fitGrid(span, span, 16);
+      const cx = x0 + cell * span / 2, cy = y0 + cell * span / 2;
+      const px = (x) => cx + x * cell, py = (y) => cy + y * cell;
+      const numbered = cell >= 22;
+      if (numbered) {
+        const top = (2 * k + 1) ** 2;
+        for (let n = 1; n <= top; n++) {
+          const [x, y] = spiralAt(n), j = ringOf(n);
+          g.fillStyle = j === k && f.kind === "ring" ? mix(C.sheet, C.gold, .25) : C.sheet;
+          g.fillRect(px(x) - cell / 2 + 1, py(y) - cell / 2 + 1, cell - 2, cell - 2);
+          g.strokeStyle = C.edge; g.lineWidth = 1;
+          g.strokeRect(px(x) - cell / 2 + 1, py(y) - cell / 2 + 1, cell - 2, cell - 2);
+          const odd = Number.isInteger(Math.sqrt(n)) && n % 2;
+          text(String(n), px(x), py(y), { size: Math.min(cell * .38, 18), color: odd ? C.accent : n > target && f.kind === "walk" ? C.muted : C.ink, weight: odd || n === target ? 600 : 400 });
+        }
+      } else {
+        // too many squares to number: draw each ring as an outline and mark a few odd squares
+        for (let j = 0; j <= k; j++) {
+          const last = j === k && f.kind === "ring";
+          g.strokeStyle = last ? C.accent : C.edge;
+          g.lineWidth = last ? 2 : 1;
+          g.strokeRect(px(-j) - cell / 2, py(-j) - cell / 2, cell * (2 * j + 1), cell * (2 * j + 1));
+        }
+        for (let j = 1; j <= k; j++) {
+          if (j % Math.ceil(k / 6) && j !== k) continue;
+          g.fillStyle = C.accent;
+          g.beginPath(); g.arc(px(j), py(j), Math.max(2, cell * .5), 0, 7); g.fill();
+        }
+        text(fmt((2 * k + 1) ** 2), Math.min(px(k), W - 8), Math.min(py(k) + 14, H - 6), { size: 12, color: C.accent, align: "right", weight: 600 });
+        g.fillStyle = C.ink;
+        g.beginPath(); g.arc(cx, cy, Math.max(2.5, cell * .6), 0, 7); g.fill();
+      }
+      if (f.kind !== "walk") return;
+      // the walk home: across, then up or down, with the ring's middles ringed
+      for (const [mx, my] of [[K, 0], [-K, 0], [0, K], [0, -K]]) {
+        g.strokeStyle = C.pine; g.lineWidth = 2;
+        g.beginPath(); g.arc(px(mx), py(my), Math.max(4, cell * .42), 0, 7); g.stroke();
+      }
+      g.strokeStyle = C.accent; g.lineWidth = Math.max(2.5, Math.min(5, cell * .15)); g.lineCap = "round";
+      g.globalAlpha = numbered ? .45 : 1;
+      g.beginPath(); g.moveTo(px(tx), py(ty)); g.lineTo(px(0), py(ty)); g.lineTo(px(0), py(0)); g.stroke();
+      g.globalAlpha = 1;
+      g.lineWidth = 3;
+      g.beginPath(); g.arc(px(tx), py(ty), Math.max(6, cell * .44), 0, 7); g.stroke();
+      if (!numbered) text(fmt(target), px(tx), py(ty) + (ty > 0 ? -16 : 16), { size: 13, color: C.accent, weight: 600, align: tx > 0 ? "right" : "left" });
+    },
+    say(f) {
+      if (f.kind === "ring") {
+        if (f.k === 0) return `Square 1 sits in the middle, ring 0. Your square is <b>${fmt(target)}</b>.`;
+        const odd = 2 * f.k + 1;
+        return `Ring ${f.k} ends at ${fmt(odd * odd)}, which is ${odd} × ${odd}. Its corners are ${f.k} across and ${f.k} up or down from 1, so ${2 * f.k} steps away.` +
+          (f.k === K ? ` <b>${fmt(target)} is on this ring.</b>` : "");
+      }
+      const off = dist - K;
+      return `${fmt(target)} is on ring ${K}, ${plural(off, "square")} from the nearest middle of a side (ringed in green). <b>That's ${K} + ${off} = ${fmt(dist)} steps to square 1.</b>`;
+    },
+    tally(f) {
+      const done = f.kind === "walk";
+      return [
+        ["Your square", fmt(target)],
+        ["Ring", f.kind === "ring" ? `${f.k} of ${K}` : String(K)],
+        ["Part 1, steps to square 1", done ? fmt(dist) : "…", done],
+      ];
+    },
+  });
+}
+
+function spiralSums({ target, sums, square, lastSum }) {
+  const ring = ringOf(lastSum), span = 2 * ring + 1;
+  const list = [];
+  for (let n = 1; n <= lastSum; n++) list.push({ n });
+  return listRun(list, {
+    aspect: 1,
+    draw({ n }) {
+      const { cell, x0, y0 } = fitGrid(span, span, 16);
+      const cx = x0 + cell * span / 2, cy = y0 + cell * span / 2;
+      const [hx, hy] = spiralAt(n);
+      const touching = new Set(N8.map(([dx, dy]) => `${hx + dx},${hy + dy}`));
+      const digits = String(sums[lastSum]).length;
+      for (let m = 1; m <= span * span; m++) {
+        const [x, y] = spiralAt(m);
+        const X = cx + x * cell - cell / 2 + 2, Y = cy + y * cell - cell / 2 + 2, S = cell - 4;
+        const filled = m <= n;
+        const near = filled && m < n && touching.has(`${x},${y}`);
+        const fill = m === n ? C.accent : near ? mix(C.sheet, C.gold, .45) : C.sheet;
+        if (filled) { g.fillStyle = fill; g.fillRect(X, Y, S, S); }
+        g.strokeStyle = filled ? C.edge : mix(C.sheet, C.edge, .5);
+        g.lineWidth = 1;
+        g.strokeRect(X, Y, S, S);
+        if (filled) text(fmt(sums[m]), X + S / 2, Y + S / 2, { size: Math.min(S * .32, S * 1.5 / Math.max(3, digits + 1)), color: inkOn(fill), weight: m === n ? 600 : 400 });
+      }
+    },
+    say({ n }) {
+      if (n === 1) return "Square 1 holds 1. Each new square gets the sum of the filled squares touching it.";
+      const [x, y] = spiralAt(n);
+      const parts = [];
+      for (const [dx, dy] of N8) {
+        const m = square.get(`${x + dx},${y + dy}`);
+        if (m && m < n) parts.push(fmt(sums[m]));
+      }
+      return `Square ${n} gets ${parts.join(" + ")} = ${fmt(sums[n])}.` + (n === lastSum ? ` <b>That's the first value larger than ${fmt(target)}.</b>` : "");
+    },
+    tally({ n }) {
+      const done = n === lastSum;
+      return [
+        ["Your input", fmt(target)],
+        ["Square", String(n)],
+        ["Value", fmt(sums[n])],
+        ["Part 2, first value larger", done ? fmt(sums[n]) : "…", done],
+      ];
+    },
+  });
+}
+
+// ---------- 2021 Day 5: Hydrothermal Venture ----------
+
+const VENTS = {
+  id: "2021-05", year: 2021, day: 5, title: "Hydrothermal Venture", picture: "♨️",
+  code: "lib/aoc/y2021/day05.ex",
+  speeds: { small: [2, 2], large: [5, 5] },
+  generate(r, size) {
+    const n = size === "small" ? 10 : 990, count = size === "small" ? 10 : 500;
+    const lines = [];
+    while (lines.length < count) {
+      const x1 = between(r, 0, n - 1), y1 = between(r, 0, n - 1);
+      let x2 = x1, y2 = y1;
+      const roll = r();
+      if (roll < .35) x2 = between(r, 0, n - 1);
+      else if (roll < .7) y2 = between(r, 0, n - 1);
+      else {
+        const dx = r() < .5 ? -1 : 1, dy = r() < .5 ? -1 : 1;
+        const room = Math.min(dx > 0 ? n - 1 - x1 : x1, dy > 0 ? n - 1 - y1 : y1);
+        if (room < 1) continue;
+        const len = between(r, 1, room);
+        x2 = x1 + dx * len; y2 = y1 + dy * len;
+      }
+      if (x1 === x2 && y1 === y2) continue;
+      lines.push(`${x1},${y1} -> ${x2},${y2}`);
+    }
+    return lines.join("\n");
+  },
+  parse(input) {
+    const lines = [];
+    for (const raw of input.trim().split(/\r?\n/)) {
+      if (!raw.trim()) continue;
+      const m = raw.match(/^\s*(\d+),(\d+)\s*->\s*(\d+),(\d+)\s*$/);
+      if (!m) throw new Error("Every line should look like 0,9 -> 5,9.");
+      const [x1, y1, x2, y2] = m.slice(1).map(Number);
+      if (x1 !== x2 && y1 !== y2 && Math.abs(x1 - x2) !== Math.abs(y1 - y2)) throw new Error(`${raw.trim()} doesn't run across, down, or at 45 degrees.`);
+      lines.push([x1, y1, x2, y2]);
+    }
+    if (!lines.length) throw new Error("This door needs lines like 0,9 -> 5,9.");
+    const w = Math.max(...lines.map((l) => Math.max(l[0], l[2]))) + 1;
+    const h = Math.max(...lines.map((l) => Math.max(l[1], l[3]))) + 1;
+    if (w * h > 4e6) throw new Error("That floor is bigger than this door can draw. A puzzle input fits in 1,000 by 1,000.");
+    return { lines, w, h };
+  },
+  start({ lines: all, w, h }, part) {
+    const straight = (l) => l[0] === l[2] || l[1] === l[3];
+    const lines = part === 1 ? all.filter(straight) : all;
+    const skipped = all.length - lines.length;
+    const pointsOf = ([x1, y1, x2, y2]) => {
+      const dx = Math.sign(x2 - x1), dy = Math.sign(y2 - y1), n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+      const out = new Int32Array(n + 1);
+      for (let i = 0; i <= n; i++) out[i] = (y1 + dy * i) * w + x1 + dx * i;
+      return out;
+    };
+    // the answers after each line, worked out once
+    const counts = new Uint16Array(w * h), overlapsAfter = [0], coveredAfter = [0];
+    let overlaps = 0, covered = 0;
+    for (const l of lines) {
+      for (const k of pointsOf(l)) { const c = ++counts[k]; if (c === 1) covered++; if (c === 2) overlaps++; }
+      overlapsAfter.push(overlaps);
+      coveredAfter.push(covered);
+    }
+    // the board keeps its own counts, moved a line at a time to whichever frame is showing
+    const shown = new Uint16Array(w * h);
+    let shownAt = 0;
+    function syncTo(i) {
+      while (shownAt < i) { for (const k of pointsOf(lines[shownAt])) shown[k]++; shownAt++; }
+      while (shownAt > i) { shownAt--; for (const k of pointsOf(lines[shownAt])) shown[k]--; }
+    }
+    // a big floor shrinks to the screen's pixels, each pixel showing the highest count it covers,
+    // so a lone overlap still shows when a thousand squares share six hundred pixels
+    const big = w > 48 || h > 48;
+    let pic = null;
+    function floorImage(cell) {
+      const dpr = devicePixelRatio || 1;
+      const pw = Math.min(w, Math.ceil(w * cell * dpr)), ph = Math.min(h, Math.ceil(h * cell * dpr));
+      if (!pic || pic.c.width !== pw || pic.c.height !== ph) pic = pixelImage(pw, ph);
+      const most = new Uint8Array(pw * ph);
+      for (let k = 0; k < w * h; k++) {
+        const c = shown[k];
+        if (!c) continue;
+        const p = Math.floor(Math.floor(k / w) * ph / h) * pw + Math.floor((k % w) * pw / w);
+        if (c > most[p]) most[p] = Math.min(c, 3);
+      }
+      const pal = [null, mixRGB(C.sheet, C.ink, .55), rgb(C.accent), rgb(C.gold)];
+      for (let p = 0; p < pw * ph; p++) setPixel(pic.data, p, pal[most[p]]);
+      pic.put();
+      return pic;
+    }
+    const list = Array.from({ length: lines.length + 1 }, (_, i) => ({ i }));
+    const dir = ([x1, y1, x2, y2]) => y1 === y2 ? "across" : x1 === x2 ? "down" : "diagonally";
+    return listRun(list, {
+      aspect: w / h,
+      draw({ i }) {
+        syncTo(i);
+        const { cell, x0, y0 } = fitGrid(w, h, 10);
+        const cx = (x) => x0 + (x + .5) * cell, cy = (y) => y0 + (y + .5) * cell;
+        if (big) {
+          g.imageSmoothingEnabled = false;
+          g.drawImage(floorImage(cell).c, x0, y0, w * cell, h * cell);
+          g.imageSmoothingEnabled = true;
+        } else {
+          for (let k = 0; k < w * h; k++) {
+            const c = shown[k], x = k % w, y = Math.floor(k / w);
+            const fill = c >= 3 ? C.gold : c === 2 ? C.accent : c === 1 ? mix(C.sheet, C.ink, .12) : C.sheet;
+            g.fillStyle = fill;
+            g.fillRect(x0 + x * cell + 1, y0 + y * cell + 1, cell - 2, cell - 2);
+            text(c ? String(c) : "·", cx(x), cy(y), { size: cell * .4, color: c ? inkOn(fill) : C.muted, weight: c >= 2 ? 600 : 400 });
+          }
+          // in part 1 the diagonals wait their turn, dashed and faint
+          if (part === 1) {
+            g.strokeStyle = C.muted; g.lineWidth = 1.5; g.setLineDash([4, 5]);
+            for (const l of all) if (!straight(l)) { g.beginPath(); g.moveTo(cx(l[0]), cy(l[1])); g.lineTo(cx(l[2]), cy(l[3])); g.stroke(); }
+            g.setLineDash([]);
+          }
+        }
+        if (i > 0) {
+          const [x1, y1, x2, y2] = lines[i - 1];
+          g.strokeStyle = C.pine; g.lineWidth = big ? 2 : Math.max(2, cell * .12); g.lineCap = "round";
+          g.globalAlpha = big ? .8 : .6;
+          g.beginPath(); g.moveTo(cx(x1), cy(y1)); g.lineTo(cx(x2), cy(y2)); g.stroke();
+          g.globalAlpha = 1;
+          g.fillStyle = C.pine;
+          for (const [x, y] of [[x1, y1], [x2, y2]]) { g.beginPath(); g.arc(cx(x), cy(y), big ? 3 : Math.max(3, cell * .12), 0, 7); g.fill(); }
+        }
+      },
+      say({ i }) {
+        if (i === 0) return part === 1 ? `${plural(lines.length, "straight line")} to lay. ${skipped === 1 ? "The one diagonal line waits" : `The ${fmt(skipped)} diagonal lines wait`} for part 2.` : `All ${plural(lines.length, "line")} this time, diagonals included.`;
+        const l = lines[i - 1], added = overlapsAfter[i] - overlapsAfter[i - 1];
+        const len = Math.max(Math.abs(l[2] - l[0]), Math.abs(l[3] - l[1])) + 1;
+        let s = `Line ${fmt(i)}: ${l[0]},${l[1]} -> ${l[2]},${l[3]} runs ${dir(l)}, covering ${plural(len, "point")}. ` +
+          (added ? `${plural(added, "more point")} now ${added === 1 ? "has" : "have"} two lines.` : "No new overlaps.");
+        if (i === lines.length) s += ` <b>${fmt(overlapsAfter[i])} points have two or more lines.</b>`;
+        return s;
+      },
+      tally({ i }) {
+        const done = i === lines.length;
+        return [
+          [part === 1 ? "Straight lines" : "Lines", `${fmt(i)} of ${fmt(lines.length)}`],
+          ["Points covered", fmt(coveredAfter[i])],
+          [`Part ${part}, points with 2 or more`, done ? fmt(overlapsAfter[i]) : `${fmt(overlapsAfter[i])} so far`, done],
+        ];
+      },
+    });
+  },
+};
+
+// ---------- 2021 Day 6: Lanternfish ----------
+
+const SCHOOL_MAX = 2400;   // past this many fish, the list stops being drawn one by one
+const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
+const LANTERNFISH = {
+  id: "2021-06", year: 2021, day: 6, title: "Lanternfish", picture: "🐟",
+  code: "lib/aoc/y2021/day06.ex",
+  speeds: { small: [3, 4], large: [3, 4] },
+  generate(r, size) {
+    const n = size === "small" ? between(r, 5, 8) : 300;
+    return Array.from({ length: n }, () => between(r, 1, 5)).join(",");
+  },
+  parse(input) {
+    const timers = (input.match(/-?\d+/g) || []).map(Number);
+    if (!timers.length) throw new Error("This door needs a list of timers, like 3,4,3,1,2.");
+    if (timers.some((t) => t < 0 || t > 8)) throw new Error("Every timer should be between 0 and 8.");
+    if (timers.length > 5000) throw new Error("That's more fish than this door expects. A puzzle input has a few hundred.");
+    return { timers };
+  },
+  start({ timers }, part) {
+    const days = part === 1 ? 80 : 256;
+    const counts = Array(9).fill(0);
+    timers.forEach((t) => counts[t]++);
+    const sum = (f) => f.counts.reduce((a, b) => a + b, 0);
+    const run = {
+      frames: [{ day: 0, counts, school: timers.length <= SCHOOL_MAX ? Uint8Array.from(timers) : null, born: 0 }],
+      aspect: 4 / 3,
+      more: () => run.frames[run.frames.length - 1].day < days,
+      next() {
+        const f = run.frames[run.frames.length - 1];
+        const c = f.counts;
+        // every count moves down one place; the zeros join the sixes and add as many eights
+        const counts = [c[1], c[2], c[3], c[4], c[5], c[6], c[7] + c[0], c[8], c[0]];
+        const total = counts.reduce((a, b) => a + b, 0);
+        let school = null;
+        if (f.school && total <= SCHOOL_MAX) {
+          school = new Uint8Array(total);
+          let born = f.school.length;
+          f.school.forEach((t, i) => {
+            if (t === 0) { school[i] = 6; school[born++] = 8; } else school[i] = t - 1;
+          });
+        }
+        return { day: f.day + 1, counts, school, born: c[0], dropped: !!f.school && !school };
+      },
+      draw(f) {
+        const total = sum(f);
+        const split = H * .56, pad = 14;
+        // top: the school, one fish per dot, colored by timer
+        text(`One fish at a time · day ${f.day}`, pad, 16, { size: 12, color: C.muted, align: "left", font: "text", weight: 600 });
+        const color = (t) => t === 0 ? C.accent : t >= 7 ? C.gold : mix(C.cell9, C.cell0, (t - 1) / 7 * .7);
+        if (f.school) {
+          const areaW = W - pad * 2, areaH = split - 40;
+          const n = Math.max(f.school.length, 40);
+          let cell = Math.sqrt(areaW * areaH / n);
+          let cols = Math.floor(areaW / cell);
+          while (cols * Math.floor(areaH / cell) < n) { cell *= .96; cols = Math.floor(areaW / cell); }
+          const rad = Math.max(1, cell * .38);
+          f.school.forEach((t, i) => {
+            const x = pad + (i % cols) * cell + cell / 2, y = 30 + Math.floor(i / cols) * cell + cell / 2;
+            g.fillStyle = color(t);
+            g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+            if (cell >= 22) text(String(t), x, y + .5, { size: cell * .36, color: inkOn(color(t)), weight: 600 });
+          });
+        } else {
+          g.fillStyle = mix(C.sheet, C.accent, .07);
+          g.fillRect(pad, 30, W - pad * 2, split - 40);
+          text(`${fmt(total)} fish`, W / 2, split / 2, { size: Math.min(34, W / 14), color: C.accent, weight: 600 });
+          text("too many to keep one by one", W / 2, split / 2 + 28, { size: 13, color: C.muted, font: "text" });
+        }
+        // bottom: nine buckets, one per timer value
+        g.strokeStyle = C.edge; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(pad, split); g.lineTo(W - pad, split); g.stroke();
+        text("Nine counts", pad, split + 16, { size: 12, color: C.muted, align: "left", font: "text", weight: 600 });
+        const max = Math.max(...f.counts, 1);
+        const bw = (W - pad * 2) / 9, base = H - 22, top = split + 74, hMax = base - top;
+        f.counts.forEach((c, t) => {
+          const x = pad + t * bw;
+          const h = c ? Math.max(2, hMax * c / max) : 0;
+          g.fillStyle = color(t);
+          g.fillRect(x + bw * .15, base - h, bw * .7, h);
+          text(String(t), x + bw / 2, base + 11, { size: 12, color: C.muted });
+          const label = c >= 1e5 ? COMPACT.format(c) : fmt(c);
+          text(label, x + bw / 2, base - h - 9, { size: Math.min(12, bw / Math.max(4, label.length) * 1.6), color: C.ink, weight: 600 });
+        });
+        // the arrow from 0 to 6 and 8: the one place fish change more than by one
+        const ax = pad + bw / 2, ay = split + 44;
+        g.strokeStyle = C.accent; g.lineWidth = 1.5;
+        for (const to of [6, 8]) {
+          const bx = pad + to * bw + bw / 2;
+          g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2, ay - (to === 8 ? 26 : 14), bx, ay); g.stroke();
+          g.beginPath(); g.moveTo(bx - 5, ay - 4); g.lineTo(bx, ay); g.lineTo(bx - 3, ay - 7); g.stroke();
+        }
+        text("the 0s reset to 6 and make new 8s", W - pad, split + 16, { size: 12, color: C.accent, align: "right", font: "text" });
+      },
+      say(f) {
+        const total = sum(f);
+        if (f.day === 0) return `${plural(total, "fish", "fish")} to start. Press Step to run a day.`;
+        let s = `Day ${f.day}: ${plural(f.born, "fish", "fish")} reached 0, reset to 6, and made as many new fish at 8. ${fmt(total)} fish in all.`;
+        if (f.dropped) s += " The list is too long to draw now, and the nine counts carry on.";
+        if (f.day === days) s += ` <b>That's part ${part}'s answer.</b>`;
+        else if (part === 2 && f.day === 80) s += " Part 1 stops here.";
+        return s;
+      },
+      tally(f) {
+        const done = f.day === days;
+        const rows = [["Day", `${f.day} of ${days}`], ["Fish", fmt(sum(f))]];
+        if (part === 2) rows.push(["After 80 days (part 1)", f.day >= 80 ? fmt(sum(run.frames[80])) : "…"]);
+        rows.push([`Part ${part}, fish after ${days} days`, done ? fmt(sum(f)) : "…", done]);
+        return rows;
+      },
+    };
+    return run;
+  },
+};
+
+// ---------- 2021 Day 9: Smoke Basin ----------
+
+const SMOKE = {
+  id: "2021-09", year: 2021, day: 9, title: "Smoke Basin", picture: "🕳️",
+  code: "lib/aoc/y2021/day09.ex",
+  speeds: { small: [3, 1], large: [5, 2] },
+  generate(r, size) {
+    const [w, h, seeds] = size === "small" ? [10, 5, 4] : [100, 100, 190];
+    const sx = [], sy = [];
+    for (let i = 0; i < seeds; i++) { sx.push(between(r, 0, w - 1)); sy.push(between(r, 0, h - 1)); }
+    // each square joins its nearest seed, give or take a little, so the borders wander
+    const region = new Int32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let best = 0, bd = Infinity;
+      for (let i = 0; i < seeds; i++) {
+        const d = (x - sx[i]) ** 2 + (y - sy[i]) ** 2 + r() * 2.5;
+        if (d < bd) { bd = d; best = i; }
+      }
+      region[y * w + x] = best;
+    }
+    // a square whose right or lower neighbor is in another region becomes a 9, so regions never touch
+    const height = new Uint8Array(w * h).fill(9);
+    const wall = (k) => { const x = k % w; return (x + 1 < w && region[k + 1] !== region[k]) || (k + w < w * h && region[k + w] !== region[k]); };
+    // each region's low point is its square nearest the seed that isn't a wall
+    const start = new Int32Array(seeds).fill(-1), best = new Float64Array(seeds).fill(Infinity);
+    for (let k = 0; k < w * h; k++) {
+      if (wall(k)) continue;
+      const i = region[k], d = (k % w - sx[i]) ** 2 + (Math.floor(k / w) - sy[i]) ** 2;
+      if (d < best[i]) { best[i] = d; start[i] = k; }
+    }
+    // height grows with steps from the low point, so each basin has exactly one
+    for (let i = 0; i < seeds; i++) {
+      const s0 = start[i];
+      if (s0 < 0) continue;
+      const scale = .5 + r();
+      const dist = new Map([[s0, 0]]), q = [s0];
+      while (q.length) {
+        const k = q.shift(), d = dist.get(k);
+        height[k] = d === 0 ? 0 : Math.min(8, 1 + Math.floor((d - 1) * scale));
+        const x = k % w, y = Math.floor(k / w);
+        for (const [dy, dx] of N4) {
+          const nx = x + dx, ny = y + dy, nk = ny * w + nx;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h || dist.has(nk) || region[nk] !== i || wall(nk)) continue;
+          dist.set(nk, d + 1);
+          q.push(nk);
+        }
+      }
+    }
+    const rows = [];
+    for (let y = 0; y < h; y++) rows.push(Array.from(height.subarray(y * w, y * w + w)).join(""));
+    return rows.join("\n");
+  },
+  parse(input) {
+    const { w, h, cells } = digitGrid(input, { max: 300, what: "A puzzle input is 100 by 100." });
+    const lows = [];
+    for (let k = 0; k < w * h; k++) {
+      const x = k % w, y = Math.floor(k / w);
+      if (N4.every(([dy, dx]) => { const nx = x + dx, ny = y + dy; return nx < 0 || ny < 0 || nx >= w || ny >= h || cells[ny * w + nx] > cells[k]; })) lows.push(k);
+    }
+    // basins fill from every low point at once, a ring of squares per wave
+    const basin = new Int32Array(w * h).fill(-1), wave = new Int32Array(w * h).fill(-1);
+    let q = lows.slice();
+    lows.forEach((k, i) => { basin[k] = i; wave[k] = 0; });
+    let waves = 0;
+    while (q.length) {
+      const next = [];
+      for (const k of q) {
+        const x = k % w, y = Math.floor(k / w);
+        for (const [dy, dx] of N4) {
+          const nx = x + dx, ny = y + dy, nk = ny * w + nx;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h || basin[nk] >= 0 || cells[nk] === 9) continue;
+          basin[nk] = basin[k]; wave[nk] = waves + 1;
+          next.push(nk);
+        }
+      }
+      if (next.length) waves++;
+      q = next;
+    }
+    const sizes = lows.map(() => 0);
+    basin.forEach((b) => { if (b >= 0) sizes[b]++; });
+    const top = sizes.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]).slice(0, 3);
+    return { w, h, cells, lows, basin, wave, waves, sizes, top };
+  },
+  start(d, part) { return part === 1 ? smokeLows(d) : smokeBasins(d); },
+};
+
+const heightFill = (v) => v === 9 ? C.wall : mix(C.cell9, C.cell0, v / 8);
+
+function smokeLows({ w, h, cells, lows }) {
+  const total = w * h, chunk = total <= 200 ? 1 : w;
+  const list = [];
+  for (let upTo = 0; ; upTo = Math.min(total, upTo + chunk)) { list.push({ upTo }); if (upTo === total) break; }
+  const lowSet = new Set(lows);
+  // low points and risk found by the time each square has been checked
+  const foundBy = new Int32Array(total + 1), riskBy = new Int32Array(total + 1);
+  for (let k = 0; k < total; k++) {
+    foundBy[k + 1] = foundBy[k] + (lowSet.has(k) ? 1 : 0);
+    riskBy[k + 1] = riskBy[k] + (lowSet.has(k) ? cells[k] + 1 : 0);
+  }
+  return listRun(list, {
+    aspect: w / h,
+    draw({ upTo }) {
+      const { cell, x0, y0 } = fitGrid(w, h, 10);
+      for (let k = 0; k < total; k++) {
+        const x = x0 + (k % w) * cell, y = y0 + Math.floor(k / w) * cell;
+        const fill = heightFill(cells[k]);
+        g.globalAlpha = k < upTo ? 1 : .4;
+        g.fillStyle = fill;
+        g.fillRect(x, y, cell - (cell > 6 ? 1 : 0), cell - (cell > 6 ? 1 : 0));
+        if (cell >= 18) text(String(cells[k]), x + cell / 2, y + cell / 2, { size: cell * .42, color: inkOn(fill), weight: 600 });
+        g.globalAlpha = 1;
+      }
+      g.fillStyle = C.accent; g.strokeStyle = C.sheet; g.lineWidth = 1.5;
+      for (const k of lows) {
+        if (k >= upTo) break;
+        g.beginPath(); g.arc(x0 + (k % w + .5) * cell, y0 + (Math.floor(k / w) + .5) * cell, Math.max(2, cell * (cell >= 18 ? .18 : .4)), 0, 7);
+        if (cell >= 18) { g.strokeStyle = C.accent; g.lineWidth = 3; g.stroke(); } else g.fill();
+      }
+      // the square being checked, and the neighbors it has to beat
+      if (chunk === 1 && upTo > 0) {
+        const k = upTo - 1, cx = k % w, cy = Math.floor(k / w);
+        g.strokeStyle = C.gold; g.lineWidth = 2;
+        for (const [dy, dx] of N4) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          g.strokeRect(x0 + nx * cell + 2, y0 + ny * cell + 2, cell - 5, cell - 5);
+        }
+        g.strokeStyle = C.ink; g.lineWidth = 3;
+        g.strokeRect(x0 + cx * cell + 1.5, y0 + cy * cell + 1.5, cell - 4, cell - 4);
+      }
+    },
+    say({ upTo }) {
+      if (upTo === 0) return "Each square is shaded by height, darkest at 0. The 9s are the walls.";
+      if (chunk === 1) {
+        const k = upTo - 1, x = k % w, y = Math.floor(k / w), v = cells[k];
+        const nbs = N4.map(([dy, dx]) => [x + dx, y + dy]).filter(([nx, ny]) => nx >= 0 && ny >= 0 && nx < w && ny < h).map(([nx, ny]) => cells[ny * w + nx]);
+        const low = lowSet.has(k);
+        let s = `Row ${y + 1}, column ${x + 1} has height ${v}. Its neighbors are ${nbs.join(", ")}. ` +
+          (low ? `<b>It's lower than all of them: a low point, with risk ${v + 1}.</b>` : `Not a low point: a neighbor is ${v === Math.min(...nbs) ? "just as low" : "lower"}.`);
+        if (upTo === total) s += ` That's every square: risk total ${fmt(riskBy[total])}.`;
+        return s;
+      }
+      const row = upTo / w;
+      return `Row ${row} checked. ${plural(foundBy[upTo], "low point")} so far, with risk levels adding up to ${fmt(riskBy[upTo])}.` + (upTo === total ? " <b>That's every row.</b>" : "");
+    },
+    tally({ upTo }) {
+      const done = upTo === total;
+      return [
+        ["Squares checked", `${fmt(upTo)} of ${fmt(total)}`],
+        ["Low points", fmt(foundBy[upTo])],
+        ["Part 1, total risk", done ? fmt(riskBy[upTo]) : `${fmt(riskBy[upTo])} so far`, done],
+      ];
+    },
+  });
+}
+
+function smokeBasins({ w, h, cells, lows, basin, wave, waves, sizes, top }) {
+  const list = [];
+  for (let k = 0; k <= waves; k++) list.push({ wave: k });
+  list.push({ wave: waves, top: true });
+  const filledBy = new Int32Array(waves + 1);
+  wave.forEach((v) => { if (v >= 0) filledBy[v]++; });
+  for (let k = 1; k <= waves; k++) filledBy[k] += filledBy[k - 1];
+  const topIds = top.map(([, i]) => i);
+  const product = top.reduce((a, [s]) => a * s, 1);
+  return listRun(list, {
+    aspect: w / h,
+    draw(f) {
+      const { cell, x0, y0 } = fitGrid(w, h, 10);
+      const dark = darkTheme();
+      const topColors = [C.accent, C.gold, C.pine];
+      for (let k = 0; k < w * h; k++) {
+        const x = x0 + (k % w) * cell, y = y0 + Math.floor(k / w) * cell;
+        let fill = heightFill(cells[k]);
+        const b = basin[k];
+        if (b >= 0 && wave[k] <= f.wave) {
+          if (f.top) {
+            const t = topIds.indexOf(b);
+            fill = t >= 0 ? topColors[t] : `hsl(${(b * 137.508) % 360}, ${dark ? 14 : 22}%, ${dark ? 24 : 86}%)`;
+          } else {
+            fill = `hsl(${(b * 137.508) % 360}, ${dark ? 40 : 50}%, ${dark ? 42 : 66}%)`;
+          }
+        }
+        g.fillStyle = fill;
+        g.fillRect(x, y, cell - (cell > 6 ? 1 : 0), cell - (cell > 6 ? 1 : 0));
+        if (cell >= 18) text(String(cells[k]), x + cell / 2, y + cell / 2, { size: cell * .42, color: fill.startsWith("hsl") ? (dark ? "#FFF8EE" : "#1E1612") : inkOn(fill), weight: 600 });
+      }
+      if (f.top) {
+        // the size of each of the three largest, written on its low point
+        top.forEach(([s, i]) => {
+          const k = lows[i];
+          const x = x0 + (k % w + .5) * cell, y = y0 + (Math.floor(k / w) + .5) * cell;
+          g.fillStyle = C.sheet; g.strokeStyle = C.ink; g.lineWidth = 1.5;
+          g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); g.stroke();
+          text(String(s), x, y + .5, { size: 12, color: C.ink, weight: 600 });
+        });
+      }
+    },
+    say(f) {
+      if (f.top) {
+        const [a, b, c] = top.map(([s]) => s);
+        return `The three largest basins hold ${fmt(a)}, ${fmt(b)}, and ${fmt(c ?? 0)} squares. <b>${fmt(a)} × ${fmt(b)} × ${fmt(c ?? 0)} = ${fmt(product)}.</b>`;
+      }
+      if (f.wave === 0) return `Every one of the ${plural(lows.length, "low point")} starts a basin of its own.`;
+      return `Wave ${f.wave}: every basin spreads one square further, stopping at 9s. ${fmt(filledBy[f.wave])} squares filled so far.` + (f.wave === waves ? " Nothing is left to fill." : "");
+    },
+    tally(f) {
+      return [
+        ["Wave", `${f.wave} of ${waves}`],
+        ["Basins", fmt(lows.length)],
+        ["Squares in basins", fmt(filledBy[f.wave])],
+        ["Part 2, three largest multiplied", f.top ? fmt(product) : "…", !!f.top],
+      ];
+    },
+  });
+}
+
+// ---------- 2021 Day 11: Dumbo Octopus ----------
+
+function octopusSyncs(grid, n, limit) {
+  let e = grid.slice();
+  for (let step = 1; step <= limit; step++) {
+    e = e.map((v) => v + 1);
+    const q = [], fl = new Uint8Array(n * n);
+    e.forEach((v, i) => { if (v > 9) q.push(i); });
+    let count = 0;
+    while (q.length) {
+      const i = q.pop();
+      if (fl[i] || e[i] <= 9) continue;
+      fl[i] = 1; count++;
+      const r = Math.floor(i / n), c = i % n;
+      for (const [dr, dc] of N8) {
+        const rr = r + dr, cc = c + dc;
+        if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+        const j = rr * n + cc;
+        if (!fl[j] && ++e[j] > 9) q.push(j);
+      }
+    }
+    e = e.map((v, i) => fl[i] ? 0 : v);
+    if (count === n * n) return true;
+  }
+  return false;
+}
+
+const OCTOPUS_LIMIT = 1000;
+
+const OCTOPUS = {
+  id: "2021-11", year: 2021, day: 11, title: "Dumbo Octopus", picture: "🐙",
+  code: "lib/aoc/y2021/day11.ex",
+  speeds: { small: [3, 4], large: [3, 4] },
+  generate(r, size) {
+    const n = size === "small" ? 5 : 10;
+    // most random grids fall into step within a few hundred steps; deal again for one that doesn't
+    for (;;) {
+      const grid = Array.from({ length: n * n }, () => between(r, 0, 9));
+      if (octopusSyncs(grid, n, OCTOPUS_LIMIT)) {
+        const rows = [];
+        for (let i = 0; i < n; i++) rows.push(grid.slice(i * n, i * n + n).join(""));
+        return rows.join("\n");
+      }
+    }
+  },
+  parse(input) {
+    const { w, h, cells } = digitGrid(input, { max: 40, what: "A puzzle input is 10 by 10." });
+    return { w, n: h, start: cells };
+  },
+  start({ w, n, start }, part) {
+    const cells = w * n;
+    let syncAt = null, after100 = null;
+    // each frame is one stage of a step: the gain, a wave of flashes, or the reset
+    const run = {
+      frames: [{ kind: "start", step: 0, e: Int8Array.from(start), flashed: new Uint8Array(cells), fresh: [], total: 0, stepFlashes: 0 }],
+      aspect: w / n,
+      more() {
+        const f = run.frames[run.frames.length - 1];
+        if (f.kind !== "reset" && f.kind !== "start") return true;
+        return part === 1 ? f.step < 100 : syncAt === null && f.step < OCTOPUS_LIMIT;
+      },
+      next() {
+        const f = run.frames[run.frames.length - 1];
+        if (f.kind === "start" || f.kind === "reset") {
+          return { kind: "gain", step: f.step + 1, e: f.e.map((v) => v + 1), flashed: new Uint8Array(cells), fresh: [], total: f.total, stepFlashes: 0 };
+        }
+        const fresh = [];
+        f.e.forEach((v, i) => { if (v > 9 && !f.flashed[i]) fresh.push(i); });
+        if (!fresh.length) {
+          if (f.step === 100) after100 = f.total;
+          if (f.stepFlashes === cells && syncAt === null) syncAt = f.step;
+          return { kind: "reset", step: f.step, e: f.e.map((v, i) => f.flashed[i] ? 0 : v), flashed: f.flashed, fresh: [], total: f.total, stepFlashes: f.stepFlashes };
+        }
+        const e = f.e.slice(), flashed = f.flashed.slice();
+        fresh.forEach((i) => { flashed[i] = 1; });
+        fresh.forEach((i) => {
+          const r = Math.floor(i / w), c = i % w;
+          for (const [dr, dc] of N8) {
+            const rr = r + dr, cc = c + dc;
+            if (rr < 0 || cc < 0 || rr >= n || cc >= w) continue;
+            const j = rr * w + cc;
+            if (!flashed[j]) e[j]++;
+          }
+        });
+        return { kind: "wave", wave: f.kind === "wave" ? f.wave + 1 : 1, step: f.step, e, flashed, fresh, total: f.total + fresh.length, stepFlashes: f.stepFlashes + fresh.length };
+      },
+      draw(f) {
+        const { cell, x0, y0 } = fitGrid(w, n, 10);
+        const fresh = new Set(f.fresh);
+        for (let i = 0; i < cells; i++) {
+          const x = x0 + (i % w) * cell + cell / 2, y = y0 + Math.floor(i / w) * cell + cell / 2;
+          const v = f.e[i], lit = f.flashed[i];
+          const rad = cell * .4;
+          let fill;
+          if (lit) {
+            g.fillStyle = mix(C.sheet, C.glow, .35);
+            g.beginPath(); g.arc(x, y, cell * .5, 0, 7); g.fill();
+            fill = C.glow;
+          } else {
+            fill = mix(C.cell0, C.cell9, Math.min(v, 9) / 9);
+          }
+          g.fillStyle = fill;
+          g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+          if (!lit && v > 9) {
+            g.strokeStyle = C.accent; g.lineWidth = Math.max(2, cell * .06);
+            g.beginPath(); g.arc(x, y, rad + 2, 0, 7); g.stroke();
+          }
+          if (fresh.has(i)) {
+            g.strokeStyle = C.accent; g.lineWidth = Math.max(1.5, cell * .05);
+            g.beginPath(); g.arc(x, y, cell * .47, 0, 7); g.stroke();
+          }
+          if (cell >= 18) text(lit && f.kind !== "reset" ? "✶" : String(v), x, y + .5, { size: cell * .34, color: inkOn(fill), weight: 600 });
+        }
+      },
+      say(f) {
+        if (f.kind === "start") return "Each circle is an octopus, darker with more energy. Press Step to start step 1.";
+        const over = f.e.filter((v, i) => v > 9 && !f.flashed[i]).length;
+        if (f.kind === "gain") return `Step ${f.step}: every octopus gains 1 energy. ` + (over ? `${plural(over, "octopus", "octopuses")} went above 9 (ringed).` : "None went above 9, so nothing flashes.");
+        if (f.kind === "wave") return `Wave ${f.wave}: ${plural(f.fresh.length, "octopus", "octopuses")} ${f.fresh.length === 1 ? "flashes" : "flash"}, giving 1 energy to each neighbor that hasn't flashed yet.` + (over ? ` That pushes ${fmt(over)} more above 9.` : "");
+        if (f.stepFlashes === cells) return `<b>Step ${f.step}: all ${fmt(cells)} octopuses flashed at once.</b> They all drop to 0 together.`;
+        let s = f.stepFlashes ? `Step ${f.step} ends: the ${plural(f.stepFlashes, "octopus", "octopuses")} that flashed drop to 0.` : `Step ${f.step} ends with no flashes.`;
+        if (f.step === 100) s += part === 1 ? ` <b>That's 100 steps: ${plural(f.total, "flash", "flashes")}.</b>` : " Part 1 stops here.";
+        if (part === 2 && f.step === OCTOPUS_LIMIT) s += ` They haven't all flashed together by step ${fmt(OCTOPUS_LIMIT)}, so this door stops.`;
+        return s;
+      },
+      tally(f) {
+        // a step counts as done once its reset is showing
+        const past = (k) => f.step > k || (f.step === k && f.kind === "reset");
+        const rows = [["Step", String(f.step)], ["Flashes this step", fmt(f.stepFlashes)], ["Flashes so far", fmt(f.total)]];
+        if (part === 1) rows.push(["Part 1, flashes in 100 steps", past(100) ? fmt(after100) : "…", past(100)]);
+        else {
+          rows.push(["After 100 steps (part 1)", past(100) && after100 !== null ? fmt(after100) : "…"]);
+          const done = syncAt !== null && past(syncAt);
+          rows.push(["Part 2, first step all flash", done ? `step ${syncAt}` : past(OCTOPUS_LIMIT) ? `not by step ${OCTOPUS_LIMIT}` : "…", done]);
+        }
+        return rows;
+      },
+    };
+    return run;
+  },
+};
+
+// ---------- 2021 Day 12: Passage Pathing ----------
+
+// walks every path from start to end, depth first, handing them out one at a time
+function* cavePaths(adj, allowTwice) {
+  const path = ["start"], visits = new Map([["start", 1]]);
+  function* go(node, twice) {
+    if (node === "end") { yield { nodes: path.slice(), twice }; return; }
+    for (const nb of adj.get(node)) {
+      if (nb === "start") continue;
+      const v = visits.get(nb) || 0;
+      let used = twice;
+      if (nb === nb.toLowerCase() && v >= 1) {
+        if (!allowTwice || twice) continue;
+        used = nb;
+      }
+      visits.set(nb, v + 1);
+      path.push(nb);
+      yield* go(nb, used);
+      path.pop();
+      visits.set(nb, v);
+    }
+  }
+  yield* go("start", null);
+}
+
+function countCavePaths(adj, allowTwice, cap) {
+  let n = 0;
+  for (const _ of cavePaths(adj, allowTwice)) if (++n > cap) break;
+  return n;
+}
+
+// spreads the caves out with springs along the passages and a push between every pair
+function layoutCaves(nodes, edges) {
+  const r = mulberry(nodes.length * 97 + edges.length * 13 + 5);
+  const pos = new Map(nodes.map((n, i) => [n, [Math.cos(i * 2.4) * .6 + (r() - .5) * .2, Math.sin(i * 2.4) * .6 + (r() - .5) * .2]]));
+  pos.set("start", [-1, 0]);
+  pos.set("end", [1, 0]);
+  for (let it = 0; it < 500; it++) {
+    const force = new Map(nodes.map((n) => [n, [0, 0]]));
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const a = pos.get(nodes[i]), b = pos.get(nodes[j]);
+      let dx = a[0] - b[0], dy = a[1] - b[1];
+      const d2 = Math.max(dx * dx + dy * dy, .0004), push = .03 / d2, d = Math.sqrt(d2);
+      dx /= d; dy /= d;
+      force.get(nodes[i])[0] += dx * push; force.get(nodes[i])[1] += dy * push;
+      force.get(nodes[j])[0] -= dx * push; force.get(nodes[j])[1] -= dy * push;
+    }
+    for (const [a, b] of edges) {
+      const p = pos.get(a), q = pos.get(b);
+      const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || .01, pull = (d - .45) * .5;
+      force.get(a)[0] += dx / d * pull; force.get(a)[1] += dy / d * pull;
+      force.get(b)[0] -= dx / d * pull; force.get(b)[1] -= dy / d * pull;
+    }
+    const step = .05 * (1 - it / 500) + .002;
+    for (const n of nodes) {
+      const [fx, fy] = force.get(n), p = pos.get(n), m = Math.hypot(fx, fy) || 1;
+      p[0] += fx / m * Math.min(step, m); p[1] += fy / m * Math.min(step, m);
+      // start stays on the left and end on the right, so every path reads left to right
+      if (n === "start") p[0] = -1;
+      if (n === "end") p[0] = 1;
+    }
+  }
+  const xs = [...pos.values()].map((p) => p[0]), ys = [...pos.values()].map((p) => p[1]);
+  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  for (const p of pos.values()) { p[0] = (p[0] - minX) / (maxX - minX || 1); p[1] = (p[1] - minY) / (maxY - minY || 1); }
+  return pos;
+}
+
+// the passages, as each cave's sorted list of neighbors
+function readCaves(input) {
+  const adj = new Map(), edges = [];
+  for (const raw of input.trim().split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = line.match(/^([A-Za-z]+)-([A-Za-z]+)$/);
+    if (!m) throw new Error("Every line should be one passage, like start-A.");
+    const [, a, b] = m;
+    const big = (s) => s === s.toUpperCase();
+    if (big(a) && big(b)) throw new Error(`${a} and ${b} are both big caves, so a path could bounce between them forever.`);
+    edges.push([a, b]);
+    for (const [p, q] of [[a, b], [b, a]]) { if (!adj.has(p)) adj.set(p, []); adj.get(p).push(q); }
+  }
+  if (!adj.has("start") || !adj.has("end")) throw new Error("The map needs a start and an end.");
+  if (adj.size > 40) throw new Error("That's more caves than this door can draw. A puzzle input has about a dozen.");
+  for (const list of adj.values()) list.sort();
+  return { adj, edges };
+}
+
+const CAVES = {
+  id: "2021-12", year: 2021, day: 12, title: "Passage Pathing", picture: "🧭",
+  code: "lib/aoc/y2021/day12.ex",
+  speeds: { small: [2, 3], large: [5, 6] },
+  generate(r, size) {
+    const small = size === "small";
+    for (;;) {
+      const used = new Set(["start", "end"]);
+      const name = (upper) => {
+        for (;;) {
+          let s = String.fromCharCode(97 + between(r, 0, 25));
+          if (!small) s += String.fromCharCode(97 + between(r, 0, 25));
+          if (upper) s = s.toUpperCase();
+          if (!used.has(s)) { used.add(s); return s; }
+        }
+      };
+      const bigs = Array.from({ length: small ? 1 : between(r, 3, 4) }, () => name(true));
+      const smalls = Array.from({ length: small ? between(r, 3, 4) : between(r, 6, 8) }, () => name(false));
+      const edges = new Set();
+      const add = (a, b) => { if (a !== b && !(a === "start" && b === "end") && !(a === "end" && b === "start")) edges.add([a, b].sort().join("-")); };
+      // every small cave, and start and end, meets one or two big caves; big caves never meet each other
+      for (const s of [...smalls, "start", "end"]) {
+        add(s, bigs[between(r, 0, bigs.length - 1)]);
+        if (r() < .4) add(s, bigs[between(r, 0, bigs.length - 1)]);
+      }
+      const pool = [...smalls, "start", "end"];
+      for (let i = small ? 2 : between(r, 5, 8); i > 0; i--) add(pool[between(r, 0, pool.length - 1)], smalls[between(r, 0, smalls.length - 1)]);
+      const text = [...edges].map((e) => { const [a, b] = e.split("-"); return r() < .5 ? `${a}-${b}` : `${b}-${a}`; }).join("\n");
+      const { adj } = readCaves(text);
+      const p1 = countCavePaths(adj, false, 1e5), p2 = countCavePaths(adj, true, 2e5);
+      if (small ? p1 >= 5 && p2 <= 400 : p1 >= 800 && p2 <= 2e5) return text;
+    }
+  },
+  parse(input) {
+    const { adj, edges } = readCaves(input);
+    const nodes = [...adj.keys()];
+    return { adj, edges, nodes, pos: layoutCaves(nodes, edges) };
+  },
+  start({ adj, edges, nodes, pos }, part) {
+    const gen = cavePaths(adj, part === 2);
+    let ahead = gen.next();
+    const finished = (f) => !run.more() && f === run.frames[run.frames.length - 1];
+    const run = {
+      frames: [{ k: 0, nodes: null, twice: null }],
+      aspect: 4 / 3,
+      more: () => !ahead.done,
+      next() {
+        const p = ahead.value;
+        ahead = gen.next();
+        return { k: run.frames.length, nodes: p.nodes, twice: p.twice };
+      },
+      draw(f) {
+        const pad = 34;
+        const X = (n) => pad + pos.get(n)[0] * (W - pad * 2), Y = (n) => pad + pos.get(n)[1] * (H - pad * 2);
+        const rad = Math.max(13, Math.min(24, Math.min(W, H) * .045));
+        g.strokeStyle = C.edge; g.lineWidth = 2; g.lineCap = "round";
+        for (const [a, b] of edges) { g.beginPath(); g.moveTo(X(a), Y(a)); g.lineTo(X(b), Y(b)); g.stroke(); }
+        const on = new Map();
+        if (f.nodes) {
+          g.strokeStyle = C.accent; g.lineWidth = Math.max(3, rad * .28); g.lineJoin = "round";
+          g.globalAlpha = .75;
+          g.beginPath();
+          f.nodes.forEach((n, i) => { i ? g.lineTo(X(n), Y(n)) : g.moveTo(X(n), Y(n)); on.set(n, (on.get(n) || 0) + 1); });
+          g.stroke();
+          g.globalAlpha = 1;
+        }
+        for (const n of nodes) {
+          const x = X(n), y = Y(n), big = n === n.toUpperCase(), ends = n === "start" || n === "end";
+          const fill = on.has(n) ? (ends ? C.gold : big ? C.pine : mix(C.sheet, C.accent, .35)) : ends ? mix(C.sheet, C.gold, .4) : big ? mix(C.sheet, C.pine, .35) : C.sheet;
+          g.fillStyle = fill; g.strokeStyle = big ? C.pine : C.muted; g.lineWidth = 1.5;
+          g.beginPath();
+          if (big) g.roundRect(x - rad * 1.15, y - rad * 1.15, rad * 2.3, rad * 2.3, 5); else g.arc(x, y, ends ? rad * 1.1 : rad, 0, 7);
+          g.fill(); g.stroke();
+          if (n === f.twice) { g.strokeStyle = C.gold; g.lineWidth = 3.5; g.beginPath(); g.arc(x, y, rad + 5, 0, 7); g.stroke(); }
+          text(n, x, y + .5, { size: ends ? Math.min(12, rad * .55) : Math.min(14, rad * .7), color: inkOn(fill), weight: 600 });
+          if (on.get(n) > 1 && big) text(`×${on.get(n)}`, x + rad * 1.2, y - rad * 1.2, { size: 11, color: C.pine, weight: 600, align: "left" });
+        }
+      },
+      say(f) {
+        if (!f.nodes) return `${plural(nodes.length, "cave")} and ${plural(edges.length, "passage")}. Every path starts at start, on the left, and finishes at end, on the right.`;
+        let s = `Path ${fmt(f.k)}: ${f.nodes.join(",")}.` + (f.twice ? ` It visits ${f.twice} twice.` : "");
+        if (finished(f)) s += ` <b>That's every path: ${fmt(f.k)}.</b>`;
+        return s;
+      },
+      tally(f) {
+        const done = finished(f);
+        return [
+          ["Caves", `${nodes.length}, ${plural(edges.length, "passage")}`],
+          ["Paths found", fmt(f.k)],
+          [part === 1 ? "Part 1, paths" : "Part 2, paths with one repeat", done ? fmt(f.k) : "…", done],
+        ];
+      },
+    };
+    return run;
+  },
+};
+
+// ---------- 2021 Day 13: Transparent Origami ----------
+
+// a 4 × 6 capital for every letter, drawn for this page
+const GLYPHS = {
+  A: [".##.", "#..#", "#..#", "####", "#..#", "#..#"], B: ["###.", "#..#", "###.", "#..#", "#..#", "###."],
+  C: [".##.", "#..#", "#...", "#...", "#..#", ".##."], D: ["###.", "#..#", "#..#", "#..#", "#..#", "###."],
+  E: ["####", "#...", "###.", "#...", "#...", "####"], F: ["####", "#...", "###.", "#...", "#...", "#..."],
+  G: [".##.", "#..#", "#...", "#.##", "#..#", ".###"], H: ["#..#", "#..#", "####", "#..#", "#..#", "#..#"],
+  I: ["###.", ".#..", ".#..", ".#..", ".#..", "###."], J: ["..##", "...#", "...#", "...#", "#..#", ".##."],
+  K: ["#..#", "#.#.", "##..", "#.#.", "#.#.", "#..#"], L: ["#...", "#...", "#...", "#...", "#...", "####"],
+  M: ["#..#", "####", "####", "#..#", "#..#", "#..#"], N: ["#..#", "##.#", "##.#", "#.##", "#.##", "#..#"],
+  O: [".##.", "#..#", "#..#", "#..#", "#..#", ".##."], P: ["###.", "#..#", "#..#", "###.", "#...", "#..."],
+  R: ["###.", "#..#", "#..#", "###.", "#.#.", "#..#"], S: [".###", "#...", "#...", ".##.", "...#", "###."],
+  T: ["###.", ".#..", ".#..", ".#..", ".#..", ".#.."], U: ["#..#", "#..#", "#..#", "#..#", "#..#", ".##."],
+  W: ["#..#", "#..#", "#..#", "####", "####", "#..#"], Y: ["#.#.", "#.#.", ".#..", ".#..", ".#..", ".#.."],
+  Z: ["####", "...#", "..#.", ".#..", "#...", "####"],
+};
+const SHORT_WORDS = ["ELF", "FIR", "ICE", "JOY", "HAT", "OWL", "BOW", "SKI", "TOY", "SUN", "PIE", "GUM", "FUN", "COD"];
+const LONG_WORDS = ["STOCKING", "REINDEER", "SNOWFALL", "SLEIGHED", "GLOWWORM", "CINNAMON", "LANTERNS", "GINGERLY", "MOONBEAM", "FOLDINGS"];
+
+// reads the folded dots back as letters, five columns to a letter
+function readLetters(dots, w, h) {
+  if (h < 6) return null;
+  const on = new Set(dots.map(([x, y]) => `${x},${y}`));
+  let out = "";
+  for (let x0 = 0; x0 + 4 <= w; x0 += 5) {
+    const rows = [];
+    for (let y = 0; y < 6; y++) {
+      let row = "";
+      for (let x = x0; x < x0 + 4; x++) row += on.has(`${x},${y}`) ? "#" : ".";
+      rows.push(row);
+    }
+    const hit = Object.entries(GLYPHS).find(([, gl]) => gl.every((r, i) => r === rows[i]));
+    out += hit ? hit[0] : "?";
+  }
+  return out;
+}
+
+const ORIGAMI = {
+  id: "2021-13", year: 2021, day: 13, title: "Transparent Origami", picture: "📄",
+  code: "lib/aoc/y2021/day13.ex",
+  speeds: { small: [1, 1], large: [1, 1] },
+  tween: true,
+  generate(r, size) {
+    const words = size === "small" ? SHORT_WORDS : LONG_WORDS;
+    const word = words[between(r, 0, words.length - 1)];
+    let dots = [];
+    [...word].forEach((ch, i) => GLYPHS[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") dots.push([i * 5 + x, y]); })));
+    let w = word.length * 5, h = 6;
+    // unfold back out: each fold doubles the sheet, and every dot lands on one side or both
+    const unfolds = size === "small" ? ["y", "x", "y", "x"] : ["y", "y", "y", "x", "y", "x", "y", "x", "y", "x", "y", "x"];
+    const both = size === "small" ? .3 : .2;
+    const folds = [];
+    for (const axis of unfolds) {
+      const line = axis === "x" ? w : h;
+      const next = [];
+      for (const [x, y] of dots) {
+        const m = 2 * line - (axis === "x" ? x : y);
+        const roll = r();
+        if (roll < (1 - both) / 2 || roll >= 1 - both) next.push([x, y]);
+        if (roll >= (1 - both) / 2) next.push(axis === "x" ? [m, y] : [x, m]);
+      }
+      dots = next;
+      if (axis === "x") w = 2 * line + 1; else h = 2 * line + 1;
+      folds.unshift(`fold along ${axis}=${line}`);
+    }
+    const seen = new Set();
+    dots = dots.filter(([x, y]) => !seen.has(`${x},${y}`) && seen.add(`${x},${y}`));
+    for (let i = dots.length - 1; i > 0; i--) { const j = between(r, 0, i); [dots[i], dots[j]] = [dots[j], dots[i]]; }
+    return dots.map(([x, y]) => `${x},${y}`).join("\n") + "\n\n" + folds.join("\n");
+  },
+  parse(input) {
+    const [top, bottom = ""] = input.trim().split(/\r?\n\s*\r?\n/);
+    const dots = (top || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => l.split(",").map(Number));
+    const folds = [...bottom.matchAll(/fold along ([xy])=(\d+)/g)].map((m) => [m[1], Number(m[2])]);
+    if (!dots.length || dots.some((d) => d.length !== 2 || d.some((v) => !Number.isInteger(v) || v < 0))) throw new Error("This door needs dots as x,y lines, a blank line, then lines like fold along x=5.");
+    if (!folds.length) throw new Error("No folds found. They look like fold along y=7.");
+    if (dots.length > 5000) throw new Error("That's more dots than this door expects. A puzzle input has about a thousand.");
+    const fx = folds.find((f) => f[0] === "x"), fy = folds.find((f) => f[0] === "y");
+    let w = Math.max(...dots.map((d) => d[0])) + 1, h = Math.max(...dots.map((d) => d[1])) + 1;
+    if (fx) w = Math.max(w, 2 * fx[1] + 1);
+    if (fy) h = Math.max(h, 2 * fy[1] + 1);
+    const frames = [{ k: 0, dots, w, h, from: null }];
+    for (const [axis, line] of folds) {
+      const prev = frames[frames.length - 1];
+      const moved = prev.dots.map(([x, y]) => axis === "x" ? [line - Math.abs(x - line), y] : [x, line - Math.abs(y - line)]);
+      const seen = new Set(moved.map(([x, y]) => `${x},${y}`));
+      const unique = [...seen].map((k) => k.split(",").map(Number));
+      frames.push({ k: frames.length, axis, line, dots: unique, w: axis === "x" ? line : prev.w, h: axis === "y" ? line : prev.h, from: prev, landed: moved.length - unique.length });
+    }
+    const final = frames[frames.length - 1];
+    return { frames, word: readLetters(final.dots, final.w, final.h) };
+  },
+  start({ frames: all, word }, part) {
+    const frames = part === 1 ? all.slice(0, 2) : all;
+    const final = frames[frames.length - 1];
+    const folds = frames.length - 1;
+    const readable = word && !word.includes("?");
+    return listRun(frames, {
+      aspect: 3 / 2,
+      draw(f, t) {
+        // mid-fold, the flap swings over the line: its distance from the line shrinks by cos(πt), then flips
+        const folding = f.from && t < 1, p = f.from || f;
+        const cos = Math.cos(Math.PI * (f.from ? t : 1));
+        const sx = (x) => folding && f.axis === "x" && x > f.line ? f.line + (x - f.line) * cos : x;
+        const sy = (y) => folding && f.axis === "y" && y > f.line ? f.line + (y - f.line) * cos : y;
+        // the view holds the whole sheet, closing in as the flap passes upright
+        let vw = f.w, vh = f.h;
+        if (folding) {
+          vw = p.w; vh = p.h;
+          if (f.axis === "x") vw = Math.max(f.w, f.line + (p.w - f.line) * Math.max(0, cos)); else vh = Math.max(f.h, f.line + (p.h - f.line) * Math.max(0, cos));
+        }
+        const pad = 14;
+        const s = Math.min((W - pad * 2) / vw, (H - pad * 2) / vh);
+        const ox = (W - s * vw) / 2, oy = (H - s * vh) / 2;
+        const X = (x) => ox + (x + .5) * s, Y = (y) => oy + (y + .5) * s;
+        // the sheet, and the flap's back once it has turned over
+        g.fillStyle = C.paper; g.strokeStyle = C.edge; g.lineWidth = 1;
+        const keepW = folding ? (f.axis === "x" ? f.line : p.w) : f.w;
+        const keepH = folding ? (f.axis === "y" ? f.line : p.h) : f.h;
+        g.fillRect(ox, oy, keepW * s, keepH * s);
+        g.strokeRect(ox, oy, keepW * s, keepH * s);
+        if (folding) {
+          g.fillStyle = cos < 0 ? C.flap : C.paper;
+          g.globalAlpha = .85;
+          if (f.axis === "x") {
+            const a = X(f.line) - s / 2, b = ox + (f.line + (p.w - f.line) * cos) * s;
+            g.fillRect(Math.min(a, b), oy, Math.abs(b - a), p.h * s);
+            g.strokeRect(Math.min(a, b), oy, Math.abs(b - a), p.h * s);
+          } else {
+            const a = Y(f.line) - s / 2, b = oy + (f.line + (p.h - f.line) * cos) * s;
+            g.fillRect(ox, Math.min(a, b), p.w * s, Math.abs(b - a));
+            g.strokeRect(ox, Math.min(a, b), p.w * s, Math.abs(b - a));
+          }
+          g.globalAlpha = 1;
+        }
+        // the fold being made, or the next one, dashed
+        const after = frames[frames.indexOf(f) + 1];
+        const fold = folding ? [f.axis, f.line] : after && [after.axis, after.line];
+        if (fold) {
+          g.strokeStyle = C.accent; g.lineWidth = 1.5; g.setLineDash([6, 5]);
+          g.beginPath();
+          if (fold[0] === "x") { g.moveTo(X(fold[1]), oy - 6); g.lineTo(X(fold[1]), oy + vh * s + 6); }
+          else { g.moveTo(ox - 6, Y(fold[1])); g.lineTo(ox + vw * s + 6, Y(fold[1])); }
+          g.stroke(); g.setLineDash([]);
+        }
+        const r = Math.max(1.2, s * .42);
+        g.fillStyle = C.ink;
+        g.beginPath();
+        for (const [x, y] of folding ? p.dots : f.dots) {
+          const px = X(sx(x)), py = Y(sy(y));
+          if (r < 2.5) g.rect(px - r, py - r, r * 2, r * 2); else { g.moveTo(px + r, py); g.arc(px, py, r, 0, 7); }
+        }
+        g.fill();
+      },
+      say(f) {
+        if (!f.from) return `${plural(f.dots.length, "dot")} on a sheet ${fmt(f.w)} wide and ${fmt(f.h)} tall. ` + (part === 1 ? "The dashed line is the first fold." : `${plural(folds, "fold")} to make, starting at the dashed line.`);
+        const half = f.axis === "x" ? "right side flips over onto the left" : "bottom flips up onto the top";
+        let s = `Fold ${f.k} of ${folds}, along ${f.axis} = ${fmt(f.line)}: the ${half}. ${plural(f.landed, "dot")} landed on a dot already there, leaving ${fmt(f.dots.length)}.`;
+        if (part === 1) s += " <b>That count is part 1's answer.</b>";
+        else if (f === final) s += readable ? ` <b>The dots spell ${word}.</b>` : " <b>Read the letters the dots spell.</b>";
+        return s;
+      },
+      tally(f) {
+        const done = f === final;
+        return [
+          ["Fold", `${f.k} of ${folds}`],
+          ["Sheet", `${fmt(f.w)} × ${fmt(f.h)}`],
+          ["Dots", fmt(f.dots.length)],
+          part === 1 ? ["Part 1, dots after one fold", done ? fmt(f.dots.length) : "…", done] : ["Part 2, the letters", done ? (readable ? word : "on the board") : "…", done],
+        ];
+      },
+    });
+  },
+};
+
+// ---------- 2021 Day 15: Chiton ----------
+
+const CHITON = {
+  id: "2021-15", year: 2021, day: 15, title: "Chiton", picture: "🐚",
+  code: "lib/aoc/y2021/day15.ex",
+  speeds: { small: [3, 4], large: [4, 6] },
+  generate(r, size) {
+    const n = size === "small" ? 10 : 100;
+    return Array.from({ length: n }, () => Array.from({ length: n }, () => between(r, 1, 9)).join("")).join("\n");
+  },
+  parse(input) {
+    return digitGrid(input, { lo: 1, max: 200, what: "A puzzle input is 100 by 100." });
+  },
+  start({ w: w0, h: h0, cells }, part) {
+    let w = w0, h = h0, risk = cells;
+    if (part === 2) {
+      // five tiles each way, each one riskier by one per tile right or down, wrapping 10 back to 1
+      w = w0 * 5; h = h0 * 5;
+      risk = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        risk[y * w + x] = (cells[(y % h0) * w0 + x % w0] + Math.floor(y / h0) + Math.floor(x / w0) - 1) % 9 + 1;
+      }
+    }
+    // Dijkstra with a bucket for every cost, since each step costs 1 to 9
+    const total = w * h, dist = new Int32Array(total).fill(2 ** 30), buckets = [[0]];
+    dist[0] = 0;
+    for (let c = 0; c < buckets.length; c++) {
+      for (const k of buckets[c] || []) {
+        if (dist[k] !== c) continue;
+        const x = k % w, y = Math.floor(k / w);
+        for (const [dy, dx] of N4) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const nk = ny * w + nx, nd = c + risk[nk];
+          if (nd < dist[nk]) { dist[nk] = nd; (buckets[nd] ||= []).push(nk); }
+        }
+      }
+    }
+    const goal = total - 1, D = dist[goal];
+    const settledBy = new Int32Array(D + 1);
+    dist.forEach((d) => { if (d <= D) settledBy[d]++; });
+    for (let d = 1; d <= D; d++) settledBy[d] += settledBy[d - 1];
+    // back from the corner, each square came from the neighbor cheaper by exactly its risk
+    const path = [goal];
+    for (let k = goal; k !== 0;) {
+      const x = k % w, y = Math.floor(k / w);
+      for (const [dy, dx] of N4) {
+        const nx = x + dx, ny = y + dy, nk = ny * w + nx;
+        if (nx >= 0 && ny >= 0 && nx < w && ny < h && dist[nk] === dist[k] - risk[k]) { k = nk; break; }
+      }
+      path.push(k);
+    }
+    const list = [];
+    for (let d = 0; d <= D; d++) list.push({ d });
+    list.push({ d: D, path: true });
+    const big = total > 2500;
+    const pic = big ? pixelImage(w, h) : null;
+    return listRun(list, {
+      aspect: w / h,
+      draw(f) {
+        const { cell, x0, y0 } = fitGrid(w, h, 10);
+        const riskFill = (v) => mixRGB(C.sheet, C.ink, .06 + (v - 1) / 8 * .3);
+        const settled = (k) => mixRGB(C.gold, C.pine, dist[k] / Math.max(D, 1));
+        const front = rgb(C.accent);
+        if (big) {
+          for (let k = 0; k < total; k++) setPixel(pic.data, k, dist[k] > f.d ? riskFill(risk[k]) : dist[k] > f.d - 3 && !f.path ? front : settled(k));
+          pic.put();
+          blit(pic, x0, y0, w, h, cell);
+        } else {
+          for (let k = 0; k < total; k++) {
+            const x = x0 + (k % w) * cell, y = y0 + Math.floor(k / w) * cell;
+            const col = dist[k] > f.d ? riskFill(risk[k]) : dist[k] === f.d && !f.path ? front : settled(k);
+            const fill = `rgb(${col.join(",")})`;
+            g.fillStyle = fill;
+            g.fillRect(x, y, cell - (cell > 6 ? 1 : 0), cell - (cell > 6 ? 1 : 0));
+            if (cell >= 18) text(String(risk[k]), x + cell / 2, y + cell / 2, { size: cell * .42, color: inkOn(fill), weight: dist[k] <= f.d ? 600 : 400 });
+          }
+        }
+        if (f.path) {
+          g.strokeStyle = C.accent; g.lineWidth = Math.max(2, Math.min(5, cell * .3)); g.lineJoin = "round"; g.lineCap = "round";
+          g.beginPath();
+          path.forEach((k, i) => { const px = x0 + (k % w + .5) * cell, py = y0 + (Math.floor(k / w) + .5) * cell; i ? g.lineTo(px, py) : g.moveTo(px, py); });
+          g.stroke();
+        }
+      },
+      say(f) {
+        if (f.path) return `Tracing back from the corner, each square came from the neighbor that was cheaper by exactly its risk. <b>The lowest total risk is ${fmt(D)}.</b>`;
+        if (f.d === 0) return `The search starts in the top left, which costs nothing because you're already there. The map is ${w} × ${h}.`;
+        return `Every square that costs ${fmt(f.d)} or less to reach is settled: ${fmt(settledBy[f.d])} of ${fmt(total)}.` + (f.d === D ? ` <b>The bottom right corner is settled at ${fmt(D)}.</b>` : "");
+      },
+      tally(f) {
+        const done = f.d === D;
+        return [
+          ["Map", `${w} × ${h}`],
+          ["Cost reached", fmt(f.d)],
+          ["Squares settled", `${fmt(settledBy[f.d])} of ${fmt(total)}`],
+          [`Part ${part}, lowest total risk`, done ? fmt(D) : "…", done],
+        ];
+      },
+    });
+  },
+};
+
+// ---------- 2024 Day 6: Guard Gallivant ----------
+
+const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]];   // north, east, south, west: each a right turn from the last
+const DIR_NAMES = ["north", "east", "south", "west"];
+
+// walks from a state until the guard leaves the map or repeats a turn; extra is one added obstacle
+function guardWalk(w, h, wall, r, c, d, extra = -1, keep = false) {
+  const turns = new Set(), path = keep ? [[r, c, d]] : null;
+  for (;;) {
+    const nr = r + DIRS[d][0], nc = c + DIRS[d][1];
+    if (nr < 0 || nc < 0 || nr >= h || nc >= w) return { loop: false, path };
+    const k = nr * w + nc;
+    if (wall[k] || k === extra) {
+      const t = (r * w + c) * 4 + d;
+      if (turns.has(t)) return { loop: true, path };
+      turns.add(t);
+      d = (d + 1) % 4;
+    } else { r = nr; c = nc; }
+    if (keep) path.push([r, c, d]);
+  }
+}
+
+// builds a map by laying the walk down first, then scattering obstacles the walk never meets
+function guardMap(r, n, segs, noise) {
+  for (;;) {
+    const wall = new Uint8Array(n * n);
+    const sr = between(r, Math.floor(n * .3), Math.floor(n * .7)), sc = between(r, Math.floor(n * .3), Math.floor(n * .7));
+    let row = sr, col = sc, d = 0, ok = true;
+    const walked = new Set([row * n + col]);
+    for (let s = 0; s < segs && ok; s++) {
+      // how far the guard could go this way: to an obstacle, or one short of the edge
+      let room = 0, rr = row, cc = col, edge = false;
+      for (;;) {
+        const nr = rr + DIRS[d][0], nc = cc + DIRS[d][1];
+        if (nr < 0 || nc < 0 || nr >= n || nc >= n) { edge = true; break; }
+        if (wall[nr * n + nc]) break;
+        rr = nr; cc = nc; room++;
+      }
+      const most = edge ? room - 1 : room;
+      if (most < 1) { ok = false; break; }
+      let len = between(r, Math.min(most, Math.max(1, Math.floor(n * .15))), most);
+      for (let tries = 0; tries < 20; tries++) {
+        const b = (row + DIRS[d][0] * (len + 1)) * n + col + DIRS[d][1] * (len + 1);
+        if (wall[b] || !walked.has(b)) break;
+        len = between(r, 1, most);
+      }
+      for (let i = 0; i < len; i++) { row += DIRS[d][0]; col += DIRS[d][1]; walked.add(row * n + col); }
+      const br = row + DIRS[d][0], bc = col + DIRS[d][1];
+      if (br < 0 || bc < 0 || br >= n || bc >= n || walked.has(br * n + bc)) { ok = false; break; }
+      wall[br * n + bc] = 1;
+      d = (d + 1) % 4;
+    }
+    if (!ok) continue;
+    const res = guardWalk(n, n, wall, sr, sc, 0, -1, true);
+    if (res.loop) continue;
+    const seen = new Set(res.path.map(([a, b]) => a * n + b));
+    for (let i = 0; i < n * n; i++) if (!seen.has(i) && !wall[i] && r() < noise) wall[i] = 1;
+    const rows = [];
+    for (let y = 0; y < n; y++) {
+      let line = "";
+      for (let x = 0; x < n; x++) line += y === sr && x === sc ? "^" : wall[y * n + x] ? "#" : ".";
+      rows.push(line);
+    }
+    return rows.join("\n");
+  }
+}
+
+// a triangle pointing the way the guard faces, ringed on a big map so it's easy to find
+function guardMark(x, y, d, s) {
+  const a = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][d];
+  if (s < 9) {
+    g.strokeStyle = C.accent; g.lineWidth = 2;
+    g.beginPath(); g.arc(x, y, 14, 0, 7); g.stroke();
+    s = 8;
+  }
+  g.fillStyle = C.accent; g.strokeStyle = C.sheet; g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(x + Math.cos(a) * s, y + Math.sin(a) * s);
+  g.lineTo(x + Math.cos(a + 2.4) * s * .8, y + Math.sin(a + 2.4) * s * .8);
+  g.lineTo(x + Math.cos(a - 2.4) * s * .8, y + Math.sin(a - 2.4) * s * .8);
+  g.closePath(); g.fill(); g.stroke();
+}
+
+const GUARD = {
+  id: "2024-06", year: 2024, day: 6, title: "Guard Gallivant", picture: "💂",
+  code: "lib/aoc/y2024/day06.ex",
+  speeds: { small: [2, 2], large: [6, 5] },
+  generate: (r, size) => size === "small" ? guardMap(r, 10, 8, .08) : guardMap(r, 130, 80, .04),
+  parse(input) {
+    const rows = input.trim().split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const h = rows.length, w = rows[0] ? rows[0].length : 0;
+    if (!h || rows.some((l) => l.length !== w || /[^.#^]/.test(l))) throw new Error("This door needs a map of . and # with one ^ for the guard, every row the same length.");
+    if (w * h > 250000) throw new Error("That map is bigger than this door can draw. A puzzle input is 130 by 130.");
+    const flat = rows.join(""), s = flat.indexOf("^");
+    if (s < 0 || flat.indexOf("^", s + 1) >= 0) throw new Error("The map needs exactly one ^ for the guard.");
+    const wall = Uint8Array.from(flat, (ch) => ch === "#" ? 1 : 0);
+    const walk = guardWalk(w, h, wall, Math.floor(s / w), s % w, 0, -1, true);
+    if (walk.loop) throw new Error("On that map the guard never leaves, so there's no answer to find.");
+    const path = walk.path;
+    // the first time the guard stands on each square
+    const firstAt = new Int32Array(w * h).fill(-1), visitedBy = new Int32Array(path.length);
+    let visited = 0;
+    path.forEach(([r, c], i) => { const k = r * w + c; if (firstAt[k] < 0) { firstAt[k] = i; visited++; } visitedBy[i] = visited; });
+    // part 2's candidates: each square on the path but the start, with the state just before the guard first steps there
+    const candidates = [];
+    for (let i = 1; i < path.length; i++) {
+      const [r, c] = path[i], k = r * w + c;
+      if (firstAt[k] === i && k !== s) candidates.push({ k, from: i - 1 });
+    }
+    return { w, h, wall, path, firstAt, visited, visitedBy, candidates };
+  },
+  start(d, part) { return part === 1 ? guardWalkRun(d) : guardTrials(d); },
+};
+
+// the map, the walk's squares up to step `upTo`, and the walls; returns helpers for drawing on top
+function drawGuardMap({ w, h, wall, path, firstAt }, upTo, tint) {
+  const { cell, x0, y0 } = fitGrid(w, h, 8);
+  const big = cell < 8;
+  const sq = (k, inset = 0) => g.fillRect(x0 + (k % w) * cell + inset, y0 + Math.floor(k / w) * cell + inset, cell - inset * 2, cell - inset * 2);
+  const cx = (c) => x0 + (c + .5) * cell, cy = (r) => y0 + (r + .5) * cell;
+  if (!big) {
+    g.strokeStyle = C.edge; g.lineWidth = 1;
+    for (let i = 0; i <= w; i++) { g.beginPath(); g.moveTo(x0 + i * cell, y0); g.lineTo(x0 + i * cell, y0 + h * cell); g.stroke(); }
+    for (let i = 0; i <= h; i++) { g.beginPath(); g.moveTo(x0, y0 + i * cell); g.lineTo(x0 + w * cell, y0 + i * cell); g.stroke(); }
+  }
+  g.fillStyle = mix(C.sheet, C.pine, tint);
+  for (let i = 0; i <= upTo; i++) { const k = path[i][0] * w + path[i][1]; if (firstAt[k] === i) sq(k); }
+  g.fillStyle = C.wall;
+  for (let k = 0; k < w * h; k++) if (wall[k]) sq(k, big ? 0 : cell * .1);
+  const line = (pts, color, width) => {
+    g.strokeStyle = color; g.lineWidth = width; g.lineJoin = "round"; g.lineCap = "round";
+    g.beginPath();
+    pts.forEach(([r, c], i) => i ? g.lineTo(cx(c), cy(r)) : g.moveTo(cx(c), cy(r)));
+    g.stroke();
+  };
+  return { cell, x0, y0, big, sq, cx, cy, line };
+}
+
+function guardWalkRun(d) {
+  const { w, h, path, visited, visitedBy } = d;
+  const list = path.map((_, i) => ({ i }));
+  return listRun(list, {
+    aspect: w / h,
+    draw({ i }) {
+      const m = drawGuardMap(d, i, .28);
+      if (!m.big) m.line(path.slice(0, i + 1), C.pine, Math.max(1.5, m.cell * .08));
+      const [r, c, dir] = path[i];
+      guardMark(m.cx(c), m.cy(r), dir, Math.max(m.cell * .42, 5));
+    },
+    say({ i }) {
+      const [r, c, dir] = path[i];
+      if (i === 0) return `The guard starts at row ${r + 1}, column ${c + 1}, facing north.`;
+      const turned = path[i - 1][2] !== dir;
+      const end = i === path.length - 1 ? ` <b>The next step leaves the map: ${fmt(visited)} squares visited.</b>` : "";
+      return (turned ? `Step ${fmt(i)}: blocked, so the guard turns right to face ${DIR_NAMES[dir]}.` : `Step ${fmt(i)}: the guard walks ${DIR_NAMES[dir]}.`) + ` ${plural(visitedBy[i], "square")} visited so far.` + end;
+    },
+    tally({ i }) {
+      const done = i === path.length - 1;
+      return [
+        ["Map", `${w} × ${h}`],
+        ["Step", `${fmt(i)} of ${fmt(path.length - 1)}`],
+        ["Part 1, squares visited", done ? fmt(visited) : `${fmt(visitedBy[i])} so far`, done],
+      ];
+    },
+  });
+}
+
+function guardTrials(d) {
+  const { w, h, wall, path, candidates } = d;
+  const results = [], loopsBy = [];
+  const trial = (j, keep) => {
+    const { k, from } = candidates[j], [r, c, dir] = path[from];
+    return guardWalk(w, h, wall, r, c, dir, k, keep);
+  };
+  const last = candidates.length;   // frame 0 is the finished walk, then one frame per trial
+  const run = {
+    frames: [{ j: -1 }],
+    aspect: w / h,
+    more: () => run.frames.length <= last,
+    next() {
+      const j = run.frames.length - 1;
+      results[j] = trial(j, false).loop;
+      loopsBy[j] = (loopsBy[j - 1] || 0) + (results[j] ? 1 : 0);
+      return { j };
+    },
+    draw({ j }) {
+      const m = drawGuardMap(d, path.length - 1, j < 0 ? .28 : .14);
+      if (j < 0) {
+        if (!m.big) m.line(path, C.pine, Math.max(1.5, m.cell * .08));
+        return;
+      }
+      // obstacles that made loops so far, then this trial's walk
+      g.fillStyle = C.accent;
+      for (let i = 0; i < j; i++) if (results[i]) { const k = candidates[i].k; g.beginPath(); g.arc(m.cx(k % w), m.cy(Math.floor(k / w)), Math.max(1.8, m.cell * .3), 0, 7); g.fill(); }
+      const { k, from } = candidates[j];
+      const t = trial(j, true);
+      m.line(path.slice(0, from + 1), mix(C.sheet, C.ink, .3), Math.max(1, m.cell * .06));
+      g.globalAlpha = t.loop ? 1 : .45;
+      m.line(t.path, t.loop ? C.accent : C.muted, Math.max(1.5, m.cell * .12));
+      g.globalAlpha = 1;
+      // the new obstacle
+      const grow = m.big ? Math.max(1, m.cell * .4) : -m.cell * .1;
+      const ox = m.x0 + (k % w) * m.cell, oy = m.y0 + Math.floor(k / w) * m.cell;
+      g.fillStyle = C.gold;
+      g.fillRect(ox - grow, oy - grow, m.cell + grow * 2, m.cell + grow * 2);
+      g.strokeStyle = C.ink; g.lineWidth = 1.5;
+      g.strokeRect(ox - grow, oy - grow, m.cell + grow * 2, m.cell + grow * 2);
+      const [r, c, dir] = path[from];
+      guardMark(m.cx(c), m.cy(r), dir, Math.max(m.cell * .42, 5));
+    },
+    say({ j }) {
+      if (j < 0) return `Part 1's walk passes through ${plural(candidates.length, "square")} besides the start. Each one gets a new obstacle in turn.`;
+      const { k } = candidates[j];
+      const where = `row ${Math.floor(k / w) + 1}, column ${k % w + 1}`;
+      const end = j === last - 1 ? ` <b>That's every square on the walk: ${plural(loopsBy[j], "loop")}.</b>` : "";
+      return `Trial ${fmt(j + 1)} of ${fmt(last)}: a new obstacle (gold) at ${where}. Starting from just before the guard first reached it, ` +
+        (results[j] ? "the guard repeats a turn: <b>a loop</b>." : "the guard walks off the map.") + end;
+    },
+    tally({ j }) {
+      const done = j === last - 1;
+      return [
+        ["Map", `${w} × ${h}`],
+        ["Trial", `${fmt(j + 1)} of ${fmt(last)}`],
+        ["Part 2, obstacles that make a loop", j < 0 ? "…" : done ? fmt(loopsBy[j]) : `${fmt(loopsBy[j])} so far`, done],
+      ];
+    },
+  };
+  return run;
+}
+
+// ---------- Calendar ----------
+
+const DOORS = [SPIRAL, VENTS, LANTERNFISH, SMOKE, OCTOPUS, CAVES, ORIGAMI, CHITON, GUARD];
+const YEARS = [...new Set(DOORS.map((d) => d.year))].sort();
+const DEFAULT_DOOR = "2021-11";
+let shownYear = null;
+
+function drawCalendar() {
+  $("years").replaceChildren(...YEARS.map((y) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = y;
+    b.setAttribute("aria-pressed", y === shownYear);
+    b.addEventListener("click", () => { shownYear = y; drawCalendar(); });
+    return b;
+  }));
+  const items = [];
+  for (let day = 1; day <= 25; day++) {
+    const li = document.createElement("li");
+    const d = DOORS.find((x) => x.year === shownYear && x.day === day);
+    if (d) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "door";
+      b.setAttribute("aria-pressed", door === d);
+      b.setAttribute("aria-label", `Day ${day}: ${d.title}`);
+      b.innerHTML = `<span class="inside" aria-hidden="true"></span><span class="leaf" aria-hidden="true">${day}</span>`;
+      b.querySelector(".inside").textContent = d.picture;
+      b.addEventListener("click", () => { openDoor(d); $("door").scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" }); });
+      li.append(b);
+    } else {
+      li.innerHTML = `<span class="shut">${day}<span class="vh">, no drawing yet</span></span>`;
+    }
+    items.push(li);
+  }
+  $("doors").replaceChildren(...items);
+  $("cal-count").textContent = `${shownYear}: ${plural(DOORS.filter((d) => d.year === shownYear).length, "door")} open`;
+}
+
+// ---------- Door ----------
+
+let door = null, part = 1, data = null, run = null, at = 0;
+let size = "small", seed = 1, own = null, inputText = "";
+
+const SPEEDS = [1, 2, 5, 10, 30, 60, 200, 1000];
+
+function openDoor(d, opts = {}) {
+  setPlaying(false);
+  door = d;
+  shownYear = d.year;
+  size = opts.size || size;
+  seed = opts.seed || newSeed();
+  part = opts.part || 1;
+  own = null;
+  document.querySelectorAll(".door-text").forEach((el) => { el.hidden = el.dataset.door !== d.id; });
+  $("door-when").textContent = `${d.year} · Day ${d.day}`;
+  $("door-h").textContent = d.title;
+  $("door-puzzle").href = `https://adventofcode.com/${d.year}/day/${d.day}`;
+  $("door-code").href = `https://github.com/sdball/advent-of-code/blob/main/${d.code}`;
+  canvas.setAttribute("aria-label", `${d.title} board`);
+  $("own-text").value = "";
+  $("own-err").textContent = "";
+  drawCalendar();
+  load();
+}
+
+// deals or reads the input, then starts the part
+function load(keepSpeed = false) {
+  inputText = own !== null ? own : door.generate(mulberry(seed * 31 + door.day), size);
+  data = door.parse(inputText);
+  for (const s of ["small", "large", "own"]) $("size-" + s).setAttribute("aria-pressed", s === (own !== null ? "own" : size));
+  $("own").hidden = own === null;
+  $("shuffle").disabled = own !== null;
+  const lines = inputText.split("\n");
+  $("input-text").textContent = lines.length > 300 ? lines.slice(0, 300).join("\n") + `\n…and ${fmt(lines.length - 300)} more lines` : inputText;
+  startPart(keepSpeed);
+}
+
+function startPart(keepSpeed = false) {
+  setPlaying(false);
+  anim = null;
+  run = door.start(data, part);
+  at = 0;
+  for (const p of [1, 2]) $("part-" + p).setAttribute("aria-pressed", p === part);
+  document.querySelectorAll(".part-text").forEach((el) => { el.hidden = el.dataset.door !== door.id || Number(el.dataset.part) !== part; });
+  if (!keepSpeed) {
+    $("speed").value = door.speeds[size][part - 1];
+    showSpeed();
+  }
+  document.querySelector(".split").style.setProperty("--ar", run.aspect);
+  sizeBoard();
+  paint();
+  writeHash();
+}
+
+function paint(t = 1) {
+  if (!run) return;
+  g.clearRect(0, 0, W, H);
+  const f = run.frames[at];
+  run.draw(f, t);
+  if (t < 1) return;
+  $("caption").innerHTML = run.say(f);
+  $("tally").replaceChildren(...run.tally(f).flatMap(([k, v, done]) => {
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = k; dd.textContent = v;
+    if (done) dd.className = "ans";
+    return [dt, dd];
+  }));
+  $("back").disabled = at === 0;
+  const last = at === run.frames.length - 1 && !run.more();
+  $("step").disabled = last;
+  $("end").disabled = last;
+  $("rewind").disabled = at === 0;
+}
+
+function forward() {
+  if (at < run.frames.length - 1) { at++; return true; }
+  if (!run.more()) return false;
+  run.frames.push(run.next());
+  at++;
+  return true;
+}
+
+// ---------- Playing ----------
+
+let playing = false, raf = 0, last = 0, carry = 0, anim = null;
+const TWEEN_MS = 700;
+
+function setPlaying(on) {
+  playing = on && !!run;
+  $("play").setAttribute("aria-pressed", playing);
+  $("play").firstChild.textContent = playing ? "Pause" : "Play";
+  // while playing, the caption changes too fast to read aloud
+  $("caption").setAttribute("aria-live", playing ? "off" : "polite");
+  if (playing) { last = performance.now(); carry = 1; schedule(); }
+  else if (run) paint();
+}
+
+function schedule() { if (!raf) raf = requestAnimationFrame(tick); }
+
+const tweens = () => run.tween && !reduceMotion.matches;
+
+function tick(now) {
+  raf = 0;
+  let moved = false;
+  if (playing) {
+    const rate = SPEEDS[$("speed").value];
+    carry = Math.min(carry + (now - last) / 1000 * rate, Math.max(rate / 10, 1));
+    last = now;
+    while (carry >= 1 && !(anim && tweens())) {
+      carry -= 1;
+      if (!forward()) { setPlaying(false); break; }
+      moved = true;
+      if (tweens() && rate <= 2) { anim = { start: now, dur: Math.min(TWEEN_MS, 900 / rate) }; break; }
+    }
+  }
+  if (anim) {
+    const t = Math.min(1, (now - anim.start) / anim.dur);
+    if (t >= 1) anim = null;
+    paint(ease(t));
+  } else if (moved) paint();
+  if (playing || anim) schedule();
+}
+
+const ease = (t) => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+
+function step() {
+  if (!forward()) return;
+  if (tweens()) { anim = { start: performance.now(), dur: TWEEN_MS }; schedule(); }
+  else paint();
+}
+function back() { if (at > 0) { anim = null; at--; paint(); } }
+function rewind() { setPlaying(false); anim = null; at = 0; paint(); }
+function toEnd() {
+  setPlaying(false);
+  anim = null;
+  const stop = performance.now() + 4000;
+  while (forward()) if (performance.now() > stop) break;
+  at = run.frames.length - 1;
+  paint();
+}
+function switchPart(p) {
+  if (p === part) return;
+  part = p;
+  startPart();
+}
+
+function showSpeed() {
+  $("speed-out").textContent = `${plural(SPEEDS[$("speed").value], "step")} a second`;
+}
+
+// ---------- Controls ----------
+
+$("step").addEventListener("click", step);
+$("back").addEventListener("click", back);
+$("rewind").addEventListener("click", rewind);
+$("end").addEventListener("click", toEnd);
+$("play").addEventListener("click", () => {
+  if (!playing && at === run.frames.length - 1 && !run.more()) at = 0;
+  setPlaying(!playing);
+});
+$("part-1").addEventListener("click", () => switchPart(1));
+$("part-2").addEventListener("click", () => switchPart(2));
+$("speed").addEventListener("input", showSpeed);
+$("shuffle").addEventListener("click", () => { if (own !== null) return; seed = newSeed(); load(true); });
+for (const s of ["small", "large"]) {
+  $("size-" + s).addEventListener("click", () => { own = null; size = s; seed = newSeed(); $("own-err").textContent = ""; load(); });
+}
+$("size-own").addEventListener("click", () => {
+  setPlaying(false);
+  for (const s of ["small", "large", "own"]) $("size-" + s).setAttribute("aria-pressed", s === "own");
+  $("own").hidden = false;
+  if (!$("own-text").value) $("own-text").value = inputText;
+  $("own-text").focus();
+});
+$("own-run").addEventListener("click", () => {
+  const textIn = $("own-text").value;
+  try {
+    door.start(door.parse(textIn), part);
+  } catch (e) {
+    $("own-err").textContent = e.message;
+    return;
+  }
+  $("own-err").textContent = "";
+  own = textIn;
+  load();
+});
+
+// ---------- Keyboard ----------
+
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches("input:not([type=range]), textarea, select")) return;
+  const act = {
+    n: step, b: back, p: () => $("play").click(), r: rewind, e: toEnd, s: () => $("shuffle").click(),
+    1: () => switchPart(1), 2: () => switchPart(2),
+  }[e.key.toLowerCase()];
+  if (!act) return;
+  e.preventDefault();
+  act();
+});
+
+// ---------- Link ----------
+
+function writeHash() {
+  const p = new URLSearchParams({ door: door.id, part });
+  if (own === null) { p.set("size", size); p.set("seed", seed); }
+  history.replaceState(null, "", "#" + p);
+}
+
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const d = DOORS.find((x) => x.id === p.get("door")) || DOORS.find((x) => x.id === DEFAULT_DOOR);
+  const sd = Number(p.get("seed"));
+  openDoor(d, {
+    size: p.get("size") === "large" ? "large" : "small",
+    seed: Number.isInteger(sd) && sd > 0 ? sd : 0,
+    part: p.get("part") === "2" ? 2 : 1,
+  });
+}
+addEventListener("hashchange", readHash);
+
+// ---------- Bigger board ----------
+
+// a button under the board that spreads the door across the window, with the board as tall as it fits
+const GROW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>`;
+{
+  const split = document.querySelector(".split");
+  const box = document.createElement("div");
+  box.className = "board-box";
+  canvas.before(box);
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "grow";
+  b.innerHTML = GROW_ICON;
+  b.title = "Enlarge the board";
+  b.setAttribute("aria-label", "Enlarge the board");
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => {
+    const on = split.classList.toggle("big");
+    b.setAttribute("aria-pressed", on);
+    if (on) box.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+  });
+  box.append(canvas, b);
+}
+
+// ---------- Start ----------
+
+new ResizeObserver(() => { sizeBoard(); if (run) paint(anim ? .999 : 1); }).observe(canvas);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); paint(); });
+document.fonts.ready.then(() => paint());
+readColors();
+readHash();
+</script>
+</body>
+</html>
