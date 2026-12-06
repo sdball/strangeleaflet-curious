@@ -171,13 +171,14 @@ button { font: inherit; color: inherit; }
 }
 .btn:hover { border-color: var(--brass); }
 .btn[hidden] { display: none; }
-/* as wide as the typewriter's top row: Back and Depart in the middle, and Options at the
-   left end, over the typewriter's corner where Esc sits on a keyboard, with Back between it and Depart */
+/* as wide as the typewriter's top row: Back and Depart in the middle, Options at the left end,
+   over the typewriter's corner where Esc sits on a keyboard, and the route map at the right end */
 .levers {
   display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: center; gap: 12px;
   width: min(100%, calc(var(--k) * 11.08));
 }
 .levers .options { justify-self: start; }
+.levers .map-lever { justify-self: end; }
 .levers .btn { font-size: clamp(17px, 2.3vh, 21px); min-height: clamp(44px, 6vh, 56px); }
 .btn.main {
   padding: 8px 26px; color: var(--brass-ink); border-color: var(--brass-lo);
@@ -191,10 +192,10 @@ button { font: inherit; color: inherit; }
   font: 500 12px/1 var(--flapfont); padding: 3px 5px; border-radius: 3px;
   border: 1px solid currentColor; opacity: 0.7;
 }
-/* a brass gear, the size of the levers beside it */
-.levers .btn.options { padding: 8px 12px; color: var(--brass); }
-.levers .btn.options:hover { color: var(--brass-hi); }
-.options svg { width: clamp(22px, 3vh, 26px); height: auto; fill: currentColor; }
+/* a brass gear and a little line map, the size of the levers beside them */
+.levers .btn.icon { padding: 8px 12px; color: var(--brass); }
+.levers .btn.icon:hover { color: var(--brass-hi); }
+.levers .icon svg { width: clamp(22px, 3vh, 26px); height: auto; fill: currentColor; }
 /* the options' buttons stack down the placard */
 .options-list { display: grid; gap: 8px; margin-top: 6px; }
 .options-list .btn { justify-content: center; width: 100%; }
@@ -258,12 +259,23 @@ button { font: inherit; color: inherit; }
 .ticket #t-routes { font-style: italic; color: #5d523c; }
 .ticket #t-routes.all { font-style: normal; font-weight: 600; color: #2f6b3a; }
 .ticket .actions { justify-content: center; }
+/* a hole for each of the day's shortest routes, printed as a ring until the conductor punches it
+   through for one you've found. a big day wraps into even rows of up to a dozen */
+.ticket .punches { display: grid; grid-template-columns: repeat(var(--cols, 1), 14px); gap: 8px; justify-content: center; margin: 14px 0 10px; }
+.ticket .punch { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--paper-rule); }
+.ticket .punch.on {
+  border: 0; background: #050a08;
+  box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 rgba(120, 100, 60, 0.35);
+}
+/* the one this ride found goes through a moment after the ticket comes up */
+.ticket .punch.new { animation: punch 0.3s 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+@keyframes punch { from { transform: scale(0); } }
 /* a quiet link-like button, so the shorter route is there only for those who ask */
-.ticket .reveal {
-  min-height: 44px; padding: 0 10px; border: 0; background: none; cursor: pointer;
+.placard .reveal {
+  display: block; min-height: 44px; margin: 4px auto 0; padding: 0 10px; border: 0; background: none; cursor: pointer;
   font: italic 16px var(--serif); color: #6b3f12; text-decoration: underline; text-underline-offset: 3px;
 }
-.ticket .reveal[hidden] { display: none; }
+.placard .reveal[hidden] { display: none; }
 @media (max-width: 480px) { .ticket { padding: 22px 18px; } }
 
 /* ---------- the route map ---------- */
@@ -275,6 +287,9 @@ button { font: inherit; color: inherit; }
 .map .track.hidden { stroke: #9a8b66; stroke-width: 3.5; stroke-dasharray: 0.5 8; }
 /* a rare word's shorter route is dashed, so it stands apart from the shortest routes' dots */
 .map .track.hidden.rare { stroke-dasharray: 7 7; stroke-linecap: butt; }
+/* the ride you're on, pencilled in, with a ring round the stop you're at */
+.map .track.pencil { stroke: #6a6458; stroke-width: 3; }
+.map .here { fill: none; stroke: #6a6458; stroke-width: 2; }
 /* a shortest route's link you rode on a route the map has no room to draw */
 .map .track.rode { stroke: var(--paper-ink); stroke-width: 3; opacity: 0.45; }
 .map .stn { fill: #fffaf0; stroke: var(--paper-ink); stroke-width: 2.4; }
@@ -394,12 +409,12 @@ body.keys .chev { display: none; }
   body.keys .key { height: 40px; }
   body.keys .credit { padding-top: 4px; }
 }
-/* key hints only help with a keyboard, and three buttons need the room on a phone */
+/* key hints only help with a keyboard, and four buttons need the room on a phone */
 @media (hover: none), (max-width: 480px) {
   .levers { gap: 8px; }
   .levers .btn kbd { display: none; }
   .levers .btn { padding: 8px 18px; }
-  .levers .btn.options { padding: 8px 10px; }
+  .levers .btn.icon { padding: 8px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -456,9 +471,10 @@ body.keys .chev { display: none; }
   </div>
 
   <div class="levers">
-    <button class="btn options" id="options-btn" type="button" aria-label="Options" aria-haspopup="dialog" aria-keyshortcuts="Escape"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.3 1.5h3.4l.5 3a7.6 7.6 0 0 1 2 .9l2.5-1.8 2.4 2.4-1.8 2.5a7.6 7.6 0 0 1 .8 2l3 .5v3.4l-3 .5a7.6 7.6 0 0 1-.8 2l1.8 2.5-2.4 2.4-2.5-1.8a7.6 7.6 0 0 1-2 .8l-.5 3h-3.4l-.5-3a7.6 7.6 0 0 1-2-.8l-2.5 1.8-2.4-2.4 1.8-2.5a7.6 7.6 0 0 1-.9-2l-3-.5v-3.4l3-.5a7.6 7.6 0 0 1 .9-2L3.9 6l2.4-2.4 2.5 1.8a7.6 7.6 0 0 1 2-.9zM12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z"/></svg><kbd>Esc</kbd></button>
+    <button class="btn icon options" id="options-btn" type="button" aria-label="Options" aria-haspopup="dialog" aria-keyshortcuts="Escape"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.3 1.5h3.4l.5 3a7.6 7.6 0 0 1 2 .9l2.5-1.8 2.4 2.4-1.8 2.5a7.6 7.6 0 0 1 .8 2l3 .5v3.4l-3 .5a7.6 7.6 0 0 1-.8 2l1.8 2.5-2.4 2.4-2.5-1.8a7.6 7.6 0 0 1-2 .8l-.5 3h-3.4l-.5-3a7.6 7.6 0 0 1-2-.8l-2.5 1.8-2.4-2.4 1.8-2.5a7.6 7.6 0 0 1-.9-2l-3-.5v-3.4l3-.5a7.6 7.6 0 0 1 .9-2L3.9 6l2.4-2.4 2.5 1.8a7.6 7.6 0 0 1 2-.9zM12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z"/></svg><kbd>Esc</kbd></button>
     <button class="btn" id="back" type="button" aria-keyshortcuts="Backspace">Back <kbd>⌫</kbd></button>
     <button class="btn main" id="depart" type="button" aria-keyshortcuts="Enter">Depart <kbd>⏎</kbd></button>
+    <button class="btn icon map-lever" id="map-btn" type="button" aria-label="Route map" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h5L16.5 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="0.1 3.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 17h5l9-9.5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><circle cx="3" cy="17" r="2.8"/><circle cx="21" cy="7.5" r="2.8"/><circle cx="12" cy="12.25" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><kbd>/</kbd></button>
   </div>
 
   <div class="typewriter" id="keys" role="group" aria-label="Typewriter: pick a flap, then a letter" hidden></div>
@@ -473,7 +489,6 @@ body.keys .chev { display: none; }
     <div class="options-list">
       <button class="btn" id="hint" type="button">Hint</button>
       <button class="btn" id="timetable" type="button" aria-pressed="false" hidden>Timetable</button>
-      <button class="btn" id="map-btn" type="button" hidden>Route map</button>
       <button class="btn" id="share-btn" type="button" hidden>Copy ticket</button>
       <button class="btn" id="days-btn" type="button">Earlier trains</button>
       <button class="btn" id="today" type="button" hidden>Today's train</button>
@@ -490,7 +505,8 @@ body.keys .chev { display: none; }
     <h2 id="card-h">How to ride</h2>
     <p>Get from the <b>From</b> word to the <b>To</b> word by changing one letter at a time. Every board you stop at has to be a real word.</p>
     <p>Take as many stops as you like. When you arrive, your ticket counts them, and stamps it if you matched the shortest route through everyday words or beat it. Rarer words are stations too, and now and then one of them makes a shortcut.</p>
-    <p>Every route you finish goes on that day's <b>route map</b>, so ride a train again to add another line to it. The map draws every shortest route through everyday words as dotted track, with its stops blacked out until you stop at them. Some days have one shortest route and some have dozens, and the ticket counts how many you've found. Once you match the timetable, a shorter route through a rarer word, if the day has one, shows as dashed track.</p>
+    <p>Some days have one shortest route and some have dozens. Your ticket has a hole for each, and the conductor punches one for every shortest route you find, so ride a train again to find another.</p>
+    <p>The <b>route map</b> (the button right of Depart, or <kbd>/</kbd>) draws every shortest route through everyday words as dotted track, with its stops blacked out until you stop at them. Your ride so far is pencilled in, and every route you finish goes on as a coloured line. Look as often as you like: it never counts as a hint. Once you match the timetable, a shorter route through a rarer word, if the day has one, shows as dashed track.</p>
     <p>The lamp under a flap lights when it reads the destination's letter.</p>
     <ul>
       <li>With the <b>Typewriter</b> out (it starts out on touch screens, and Options puts it away or brings it back), tap a flap or use its arrow keys to pick a flap, then tap a letter. The flap turns to it the short way round.</li>
@@ -514,6 +530,7 @@ body.keys .chev { display: none; }
     <p class="when" id="map-when"></p>
     <div class="map-wrap" id="map-map"></div>
     <ul class="map-key" id="map-key"></ul>
+    <button class="reveal" id="map-reveal" type="button" hidden>Show a shorter route</button>
   </div>
 </div>
 
@@ -542,12 +559,11 @@ body.keys .chev { display: none; }
     <p class="stamp" id="t-stamp" hidden></p>
     <p id="t-still" hidden></p>
     <p id="t-detail" hidden></p>
-    <p id="t-routes" hidden></p>
-    <div class="map-wrap" id="t-map"></div>
-    <ul class="map-key" id="t-key"></ul>
-    <button class="reveal" id="t-reveal" type="button" hidden>Show a shorter route</button>
+    <div class="punches" id="t-punches" aria-hidden="true"></div>
+    <p id="t-routes"></p>
     <div class="actions">
       <button class="btn main" id="t-retry" type="button">Ride again</button>
+      <button class="btn" id="t-map" type="button">Route map</button>
       <button class="btn" id="t-copy" type="button">Copy ticket</button>
       <button class="btn" type="button" data-close>Close</button>
     </div>
@@ -1087,7 +1103,10 @@ function arrive() {
   paint();
   const fast = fastest();
   say(`Arrived at ${up(game.to)} in ${nStops(stops())}.` + (fast ? ` ${fast.stamp}.` : "") + (fast && fast.still ? " " + fast.still : ""));
+  // a ride punches a new hole when it's a shortest route the day hadn't had yet
+  const had = shortRides(game.date, game.par).length;
   game.ride = record();
+  game.punched = shortRides(game.date, game.par).length > had;
   setTimeout(showTicket, reduced.matches ? 0 : 900);
 }
 function hint() {
@@ -1175,7 +1194,6 @@ function paint() {
   $("prev-day").disabled = game.date <= FIRST;
   $("next-day").disabled = today;
   $("today").hidden = today;
-  $("map-btn").hidden = !ridden(game.date).length;
   $("share-btn").hidden = !arrivedOn(game.date);
 }
 
@@ -1226,20 +1244,34 @@ function showTicket() {
   $("t-still").textContent = fast ? fast.still : "";
   $("t-detail").hidden = !game.hints;
   $("t-detail").textContent = game.hints ? `With ${hintWords()}.` : "";
-  // a day with more than one shortest route counts them once you've found one
-  const routes = shortTally(game.date, game.par, game.net.total), left = shortRides(game.date, game.par).length < game.net.total;
-  $("t-routes").hidden = !routes;
-  $("t-routes").textContent = routes ? routes + (left ? ". Ride again to find another." : ".") : "";
+  // a hole for each of the day's shortest routes, punched through for each one found
+  const total = game.net.total, n = shortRides(game.date, game.par).length, left = n < total;
+  const rows = Math.ceil(total / 12);
+  $("t-punches").style.setProperty("--cols", Math.ceil(total / rows));
+  $("t-punches").replaceChildren(...Array.from({ length: total }, (_, i) => {
+    const hole = document.createElement("span");
+    hole.className = "punch" + (i < n ? " on" : "");
+    // it goes through once; coming back to the ticket from the map shouldn't punch it again
+    if (game.punched && i === n - 1) {
+      hole.classList.add("new");
+      hole.addEventListener("animationend", () => hole.classList.remove("new"), { once: true });
+    }
+    return hole;
+  }));
+  $("t-routes").textContent = punchedSaid(n, total) + (n && left ? " Ride again to find another." : "");
   $("t-routes").classList.toggle("all", !left);
-  // until the map's dotted line is ridden, its stops stay blacked out unless asked for
-  const reveal = drawMap($("t-map"), $("t-key"), game.ride);
-  $("t-reveal").hidden = !reveal || peeking(reveal);
   // a longer route leads with another go at the same train, and so does a short one while the
   // day has shortest routes left to find. otherwise sharing it comes first
-  const again = !best || !!(routes && left);
+  const again = !best || left;
   $("t-retry").classList.toggle("main", again);
   $("t-copy").classList.toggle("main", !again);
   open("ticket");
+}
+// what the punches say, in words
+function punchedSaid(n, total) {
+  if (!n) return total === 1 ? "One shortest route, not found yet." : `${total} shortest routes, none found yet.`;
+  if (n < total) return `${n} of ${total} shortest routes found.`;
+  return total === 1 ? "The only shortest route found." : total === 2 ? "Both shortest routes found." : `All ${total} shortest routes found.`;
 }
 async function copyTicket(btn, ride) {
   const text = ticketText(ride);
@@ -1254,7 +1286,7 @@ async function copyTicket(btn, ride) {
 // bulges off the line and returns to it. every shortest route through everyday words runs dotted
 // until you ride it, with any stop you haven't made blacked out, so the map shows how many are left.
 // once you've found one, if a rare word makes a shorter route, that one runs dotted too until you
-// ride one as short
+// ride one as short. the ride you're on is pencilled in over the rest
 const LINE_COLORS = ["#b3342a", "#1f5f9e", "#2f7a3d", "#8a4fa0", "#c06a12", "#24807e"];
 const MAP_LINES = 6;
 const COLW = 68, LANEH = 58, SLOT = 6.5, PADX = 32, PADY = 34;
@@ -1304,8 +1336,10 @@ function mapLines(key, j, ride) {
   const tt = j.parRoute.join(" ");
   if (left > 0 && !rides.some((r) => r.stops.join(" ") === tt)) lines.push({ ridden: j.parRoute, words: j.parRoute, dotted: true, timetable: true });
   lines.push(...shown.filter((l) => l.ridden.length - 1 > j.par));
+  // first, so it draws over the rest
+  if (!j.arrived && j.route.length > 1) lines.unshift({ ridden: j.route, words: unloop(j.route), pencil: true });
   // the first shortest route on the map runs straight along the middle
-  const main = lines.find((l) => !l.shortcut && l.words.length - 1 === j.par && l.words.every((w) => j.net.words.has(w)));
+  const main = lines.find((l) => !l.shortcut && !l.pencil && l.words.length - 1 === j.par && l.words.every((w) => j.net.words.has(w)));
   // every link in the network, so the routes the lines don't draw still show as track
   const links = [];
   for (const [v] of j.net.col) for (const w of j.net.next.get(v)) links.push([WORDS[v], WORDS[w]]);
@@ -1348,9 +1382,10 @@ function layout(lines, place) {
       if (byWord.has(seq[i])) { ln.path.push(byWord.get(seq[i])); i++; continue; }
       let k = i;
       while (k < seq.length && !byWord.has(seq[k])) k++;
-      // a route always ends at a placed stop, its destination, so the run has somewhere to rejoin
+      // a finished route ends at a placed stop, its destination, so the run has somewhere to rejoin.
+      // a ride under way may not, and its run heads on to the right from where it left
       const fresh = [...new Set(seq.slice(i, k))], P = ln.path[ln.path.length - 1], Q = byWord.get(seq[k]);
-      const mid = (P.col + Q.col) / 2, first = mid - (fresh.length - 1) / 2;
+      const first = Q ? (P.col + Q.col) / 2 - (fresh.length - 1) / 2 : P.col + 1;
       const lane = runLane(P.lane, lean, first - 0.5, first + fresh.length - 0.5);
       fresh.forEach((w, t) => add(w, lane, first + t));
       for (; i < k; i++) ln.path.push(byWord.get(seq[i]));
@@ -1385,7 +1420,7 @@ function drawMap(host, keyList, ride) {
   const { nodes, byWord } = layout(lines, map.place);
   const tt = lines.find((l) => l.timetable), peek = !!tt && peeking(tt);
   // a stop's name shows once you've stopped there, or when a dotted line through it is filled in
-  const made = new Set(ridden(key).flatMap((r) => r.stops));
+  const made = new Set([...ridden(key).flatMap((r) => r.stops), ...j.route]);
   const told = new Set(lines.filter((l) => l.dotted && peeking(l)).flatMap((l) => l.words));
   // a loop off the first or last stop can reach past the ends of the line
   const left = Math.min(...nodes.map((n) => n.col)), right = Math.max(...nodes.map((n) => n.col));
@@ -1419,8 +1454,9 @@ function drawMap(host, keyList, ride) {
       const u = ln.path[i], [x1, y1] = at(u, ln), [x2, y2] = at(v, ln);
       return track(x1, y1, x2, y2, Math.sign(v.lines.length - u.lines.length));
     }).join("");
-    svg.append(svgEl("path", { d, class: "track" + (ln.dotted ? " hidden" : "") + (ln.shortcut ? " rare" : ""), stroke: ln.color || "none" }));
+    svg.append(svgEl("path", { d, class: "track" + (ln.dotted ? " hidden" : "") + (ln.shortcut ? " rare" : "") + (ln.pencil ? " pencil" : ""), stroke: ln.color || "none" }));
   });
+  const pencil = lines.find((l) => l.pencil);
   const ends = new Set([j.from, j.to]);
   for (const n of nodes) {
     const end = ends.has(n.w), only = n.lines.every((l) => l.dotted);
@@ -1435,8 +1471,14 @@ function drawMap(host, keyList, ride) {
       svg.append(svgEl("text", { x, y: ty, class: end ? "end" : made.has(n.w) ? "" : "peek" }, up(n.w)));
     }
   }
+  if (pencil) {
+    const [x, y] = at(pencil.path[pencil.path.length - 1], pencil);
+    svg.append(svgEl("circle", { cx: x, cy: y, r: 9.5, class: "here" }));
+  }
   // the picture is described in words for screen readers, line by line
-  const said = lines.map((ln) => ln.shortcut
+  const said = lines.map((ln) => ln.pencil
+    ? `Your ride so far, ${nStops(ln.ridden.length - 1)}: ${ln.ridden.map(up).join(", ")}.`
+    : ln.shortcut
     ? (peeking(ln) ? `A shorter route through a rarer word, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.` : `A shorter route through a rarer word, ${nStops(ln.words.length - 1)}, not found yet.`)
     : ln.timetable
       ? (peek ? `The timetable's shortest route, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.` : "")
@@ -1454,6 +1496,7 @@ function drawMap(host, keyList, ride) {
     return li;
   };
   const keys = lines.filter((ln) => !ln.timetable).map((ln) => {
+    if (ln.pencil) return item(`Your ride so far, ${nStops(ln.ridden.length - 1)}`, "#6a6458");
     if (ln.shortcut) return item(`Shorter still, ${nStops(ln.words.length - 1)}` + (peeking(ln) ? ", through a rarer word" : ", not found yet"), null, true, true);
     const li = item(nStops(ln.ridden.length - 1) + (ln.hints ? `, ${ln.hints === 1 ? "one hint" : ln.hints + " hints"}` : ""), ln.color);
     if (ln.ride) { const m = document.createElement("span"); m.className = "this"; m.textContent = " · this ride"; li.lastChild.append(m); }
@@ -1468,9 +1511,16 @@ function drawMap(host, keyList, ride) {
   keyList.replaceChildren(...keys);
   return map.reveal;
 }
-function showMap() {
+// open any time, before you've arrived too. it never counts as a hint
+function paintMap() {
   $("map-when").textContent = `${up(game.from)} to ${up(game.to)}, ${longDate(dateOf(game.date))}`;
-  drawMap($("map-map"), $("map-key"), game.arrived ? game.ride : "");
+  const reveal = drawMap($("map-map"), $("map-key"), game.arrived ? game.ride : "");
+  // until a dotted line is ridden, its stops stay blacked out unless asked for. the timetable's
+  // route waits until you've arrived once, as the Timetable does
+  $("map-reveal").hidden = !reveal || peeking(reveal) || (!reveal.shortcut && !game.reached);
+}
+function showMap() {
+  paintMap();
   open("map");
 }
 
@@ -1589,9 +1639,12 @@ function showDays() {
 // ---------- Placards ----------
 const PLACARDS = ["options", "card", "ticket", "map", "days"];
 let opener = null;
+// the map opened from the ticket goes back to it on closing, since Ride again is there
+let mapFromTicket = false;
 function open(id, focus) {
   // opening one placard from another hands focus back to whatever opened the first
   const from = anyOpen() ? opener : document.activeElement;
+  mapFromTicket = id === "map" && !$("ticket").hidden;
   PLACARDS.forEach((p) => { $(p).hidden = true; });
   opener = from;
   $(id).hidden = false;
@@ -1599,6 +1652,8 @@ function open(id, focus) {
   if (first) { first.focus(); if (focus) first.scrollIntoView({ block: "nearest" }); }
 }
 function closeAll() {
+  if (mapFromTicket && !$("map").hidden) { open("ticket", "#t-map"); return; }
+  mapFromTicket = false;
   const was = anyOpen();
   PLACARDS.forEach((id) => { $(id).hidden = true; });
   if (was && opener && opener.focus) opener.focus();
@@ -1662,7 +1717,8 @@ addEventListener("blur", stopSpins);
 document.addEventListener("visibilitychange", stopSpins);
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (anyOpen()) { if (e.key === "Escape") { e.preventDefault(); closeAll(); } return; }
+  // / closes the map as well as opening it
+  if (anyOpen()) { if (e.key === "Escape" || (e.key === "/" && !$("map").hidden)) { e.preventDefault(); closeAll(); } return; }
   if (e.target.matches("input:not([type=range]), textarea, select")) return;
   if (/^[a-z]$/i.test(e.key)) {
     e.preventDefault();
@@ -1681,6 +1737,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "Backspace") { e.preventDefault(); back(); }
   else if (e.key === "Escape") { e.preventDefault(); if (game.pend) back(); else open("options"); }
   else if (e.key === "?") { e.preventDefault(); open("card"); }
+  else if (e.key === "/") { e.preventDefault(); showMap(); }
   else if (e.key === "[" || e.key === "]") { e.preventDefault(); stepDay(e.key === "[" ? -1 : 1); }
 });
 $("depart").addEventListener("click", depart);
@@ -1690,19 +1747,19 @@ $("hint").addEventListener("click", () => { closeAll(); hint(); });
 $("timetable").addEventListener("click", () => { closeAll(); toggleTimetable(); });
 // the same train from the first stop, to add another line to the day's map
 $("t-retry").addEventListener("click", () => start(game.date, true));
+$("t-map").addEventListener("click", showMap);
 // showing the shorter route fills in the map's blacked-out stops. the timetable's opens the
 // timetable too; a rare shortcut isn't on it, so that one only shows on the map
-$("t-reveal").addEventListener("click", () => {
-  const reveal = mapLines(game.date, game, game.ride).reveal;
+$("map-reveal").addEventListener("click", () => {
+  const reveal = mapLines(game.date, game, game.arrived ? game.ride : "").reveal;
   if (reveal && reveal.shortcut) game.shortcut = true;
   else {
     game.timetable = true;
     $("timetable").setAttribute("aria-pressed", "true");
     paint();
   }
-  drawMap($("t-map"), $("t-key"), game.ride);
-  $("t-reveal").hidden = true;
-  $("t-retry").focus();
+  paintMap();
+  $("map").querySelector(".close").focus();
 });
 $("today").addEventListener("click", () => start(todayKey()));
 $("map-btn").addEventListener("click", showMap);
