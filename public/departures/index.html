@@ -40,6 +40,8 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
 
 #hall {
+  /* the typewriter's key size, which the levers above it share to line up with its edges */
+  --k: min(calc((100vw - 44px) / 11), 52px);
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: clamp(10px, 2.4vh, 26px);
   padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
@@ -169,7 +171,13 @@ button { font: inherit; color: inherit; }
 }
 .btn:hover { border-color: var(--brass); }
 .btn[hidden] { display: none; }
-.levers { display: flex; gap: 12px; justify-content: center; }
+/* as wide as the typewriter's top row: Back and Depart in the middle, and Options at the
+   left end, over the typewriter's corner where Esc sits on a keyboard, with Back between it and Depart */
+.levers {
+  display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: center; gap: 12px;
+  width: min(100%, calc(var(--k) * 11.08));
+}
+.levers .options { justify-self: start; }
 .levers .btn { font-size: clamp(17px, 2.3vh, 21px); min-height: clamp(44px, 6vh, 56px); }
 .btn.main {
   padding: 8px 26px; color: var(--brass-ink); border-color: var(--brass-lo);
@@ -183,15 +191,10 @@ button { font: inherit; color: inherit; }
   font: 500 12px/1 var(--flapfont); padding: 3px 5px; border-radius: 3px;
   border: 1px solid currentColor; opacity: 0.7;
 }
-/* a quiet link under everything else for the options, well away from Depart */
-.options {
-  min-height: 44px; padding: 0 14px; border: 0; background: none; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 8px;
-  font: italic clamp(16px, 2.2vh, 19px) var(--serif); color: var(--muted);
-  text-decoration: underline; text-decoration-color: var(--brass-lo); text-underline-offset: 4px;
-}
-.options:hover { color: var(--cream); text-decoration-color: var(--brass); }
-.options kbd { font: 500 11px/1 var(--flapfont); font-style: normal; padding: 3px 5px; border-radius: 3px; border: 1px solid var(--brass-lo); }
+/* a brass gear, the size of the levers beside it */
+.levers .btn.options { padding: 8px 12px; color: var(--brass); }
+.levers .btn.options:hover { color: var(--brass-hi); }
+.options svg { width: clamp(22px, 3vh, 26px); height: auto; fill: currentColor; }
 /* the options' buttons stack down the placard */
 .options-list { display: grid; gap: 8px; margin-top: 6px; }
 .options-list .btn { justify-content: center; width: 100%; }
@@ -336,7 +339,6 @@ button { font: inherit; color: inherit; }
 /* ---------- the typewriter ---------- */
 /* round glass-topped keys in brass rims, like an old booking office machine, for screens without a keyboard */
 .typewriter {
-  --k: min(calc((100vw - 44px) / 11), 52px);
   display: grid; justify-items: center; gap: calc(var(--k) * 0.04);
   padding: 4px calc(var(--k) * 0.18) 6px; border-radius: 12px 12px 22px 22px;
   background: linear-gradient(#1f211f, #0b0c0b);
@@ -395,8 +397,9 @@ body.keys .chev { display: none; }
 /* key hints only help with a keyboard, and three buttons need the room on a phone */
 @media (hover: none), (max-width: 480px) {
   .levers { gap: 8px; }
-  .levers .btn kbd, .options kbd { display: none; }
+  .levers .btn kbd { display: none; }
   .levers .btn { padding: 8px 18px; }
+  .levers .btn.options { padding: 8px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -453,14 +456,12 @@ body.keys .chev { display: none; }
   </div>
 
   <div class="levers">
+    <button class="btn options" id="options-btn" type="button" aria-label="Options" aria-haspopup="dialog" aria-keyshortcuts="Escape"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.3 1.5h3.4l.5 3a7.6 7.6 0 0 1 2 .9l2.5-1.8 2.4 2.4-1.8 2.5a7.6 7.6 0 0 1 .8 2l3 .5v3.4l-3 .5a7.6 7.6 0 0 1-.8 2l1.8 2.5-2.4 2.4-2.5-1.8a7.6 7.6 0 0 1-2 .8l-.5 3h-3.4l-.5-3a7.6 7.6 0 0 1-2-.8l-2.5 1.8-2.4-2.4 1.8-2.5a7.6 7.6 0 0 1-.9-2l-3-.5v-3.4l3-.5a7.6 7.6 0 0 1 .9-2L3.9 6l2.4-2.4 2.5 1.8a7.6 7.6 0 0 1 2-.9zM12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z"/></svg><kbd>Esc</kbd></button>
     <button class="btn" id="back" type="button" aria-keyshortcuts="Backspace">Back <kbd>⌫</kbd></button>
     <button class="btn main" id="depart" type="button" aria-keyshortcuts="Enter">Depart <kbd>⏎</kbd></button>
   </div>
 
   <div class="typewriter" id="keys" role="group" aria-label="Typewriter: pick a flap, then a letter" hidden></div>
-
-  <!-- apart from Back and Depart, so a thumb reaching for Depart can't catch it -->
-  <button class="options" id="options-btn" type="button" aria-haspopup="dialog" aria-keyshortcuts="Escape">Options <kbd>Esc</kbd></button>
 </main>
 
 <footer class="credit">Stephen Ball · <a href="/">The Cabinet of Curios</a></footer>
@@ -497,7 +498,7 @@ body.keys .chev { display: none; }
       <li>On a keyboard, pick a flap with <kbd>1</kbd> to <kbd>4</kbd> or <kbd>←</kbd> <kbd>→</kbd>, then type the letter you want, or turn it with <kbd>↑</kbd> and <kbd>↓</kbd>.</li>
       <li><b>Depart</b> (<kbd>Enter</kbd>) stops at the word on the board. <b>Back</b> (<kbd>Backspace</kbd>) undoes a turn or a stop.</li>
       <li>The board won't tell you whether a word is a station until you depart for it.</li>
-      <li><b>Options</b> (<kbd>Esc</kbd>) has a <b>Hint</b>, which turns a flap to a good next stop, heading for a shortest route you haven't ridden yet. Once you've arrived, its <b>Timetable</b> shows a shortest route.</li>
+      <li><b>Options</b> (the gear left of Back, or <kbd>Esc</kbd>) has a <b>Hint</b>, which turns a flap to a good next stop, heading for a shortest route you haven't ridden yet. Once you've arrived, its <b>Timetable</b> shows a shortest route.</li>
     </ul>
     <p>A new train leaves every day. The arrows beside the date (<kbd>[</kbd> and <kbd>]</kbd>) board earlier trains, back to the first on 25 November, and the date opens a calendar of them all. Once you've arrived, <b>Copy ticket</b> in Options copies the day's ticket with your best ride on it. A ticket's link boards its train for anyone who opens it.</p>
     <p class="fine">Lewis Carroll published this puzzle in 1879 and called it Doublets: join two words with a chain of words, each one letter different from the last. <br>
