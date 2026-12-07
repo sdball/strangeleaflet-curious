@@ -259,15 +259,15 @@ button { font: inherit; color: inherit; }
 .ticket #t-routes { font-style: italic; color: #5d523c; }
 .ticket #t-routes.all { font-style: normal; font-weight: 600; color: #2f6b3a; }
 .ticket .actions { justify-content: center; }
-/* a hole for each of the day's shortest routes, printed as a ring until the conductor punches it
-   through for one you've found. a big day wraps into even rows of up to a dozen */
+/* a hole for each station on the day's shortest routes, printed as a ring until the conductor
+   punches it through for one you've found. a big day wraps into even rows of up to a dozen */
 .ticket .punches { display: grid; grid-template-columns: repeat(var(--cols, 1), 14px); gap: 8px; justify-content: center; margin: 14px 0 10px; }
 .ticket .punch { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--paper-rule); }
 .ticket .punch.on {
   border: 0; background: #050a08;
   box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 rgba(120, 100, 60, 0.35);
 }
-/* the one this ride found goes through a moment after the ticket comes up */
+/* the ones this ride found go through one by one, a moment after the ticket comes up */
 .ticket .punch.new { animation: punch 0.3s 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
 @keyframes punch { from { transform: scale(0); } }
 /* a quiet link-like button, so the shorter route is there only for those who ask */
@@ -336,7 +336,7 @@ button { font: inherit; color: inherit; }
 }
 .cal-day:disabled::after { display: none; }
 /* amber once you've arrived, green once you've matched the shortest route, and a brass ring
-   round the green once you've found every shortest route */
+   round the green once you've found every station on the shortest routes */
 .cal-day.rode::after { background: var(--amber); }
 .cal-day.best::after { background: var(--green); box-shadow: 0 0 6px rgba(143, 214, 154, 0.7); }
 .cal-day.every::after { box-shadow: 0 0 0 1.5px var(--flap-bot), 0 0 0 3px var(--brass), 0 0 8px rgba(143, 214, 154, 0.8); }
@@ -505,8 +505,8 @@ body.keys .chev { display: none; }
     <h2 id="card-h">How to ride</h2>
     <p>Get from the <b>From</b> word to the <b>To</b> word by changing one letter at a time. Every board you stop at has to be a real word.</p>
     <p>Take as many stops as you like. When you arrive, your ticket counts them, and stamps it if you matched the shortest route through everyday words or beat it. Rarer words are stations too, and now and then one of them makes a shortcut.</p>
-    <p>Some days have one shortest route and some have dozens. Your ticket has a hole for each, and the conductor punches one for every shortest route you find, so ride a train again to find another.</p>
-    <p>The <b>route map</b> (the button right of Depart, or <kbd>/</kbd>) draws every shortest route through everyday words as dotted track, with its stops blacked out until you stop at them. Your ride so far is pencilled in, and every route you finish goes on as a coloured line. Look as often as you like: it never counts as a hint. Once you match the timetable, a shorter route through a rarer word, if the day has one, shows as dashed track.</p>
+    <p>Some days have one shortest route and some have dozens, and between them they stop at a handful of stations. Your ticket has a hole for each station, and the conductor punches one for every station you stop at on a shortest route. Ride a train again to find the rest. You won't need every route: once every station is punched, the ticket says how few routes could have done it.</p>
+    <p>The <b>route map</b> (the button right of Depart, or <kbd>/</kbd>) draws every shortest route through everyday words as dotted track, with its stations blacked out until you stop at them. A station you've stopped at on a longer ride shows in grey until you find it on a shortest route. Your ride so far is pencilled in, and every route you finish goes on as a coloured line. Look as often as you like: it never counts as a hint. Once you match the timetable, a shorter route through a rarer word, if the day has one, shows as dashed track.</p>
     <p>The lamp under a flap lights when it reads the destination's letter.</p>
     <ul>
       <li>With the <b>Typewriter</b> out (it starts out on touch screens, and Options puts it away or brings it back), tap a flap or use its arrow keys to pick a flap, then tap a letter. The flap turns to it the short way round.</li>
@@ -514,7 +514,7 @@ body.keys .chev { display: none; }
       <li>On a keyboard, pick a flap with <kbd>1</kbd> to <kbd>4</kbd> or <kbd>←</kbd> <kbd>→</kbd>, then type the letter you want, or turn it with <kbd>↑</kbd> and <kbd>↓</kbd>.</li>
       <li><b>Depart</b> (<kbd>Enter</kbd>) stops at the word on the board. <b>Back</b> (<kbd>Backspace</kbd>) undoes a turn or a stop.</li>
       <li>The board won't tell you whether a word is a station until you depart for it.</li>
-      <li><b>Options</b> (the gear left of Back, or <kbd>Esc</kbd>) has a <b>Hint</b>, which turns a flap to a good next stop, heading for a shortest route you haven't ridden yet. Once you've arrived, its <b>Timetable</b> shows a shortest route.</li>
+      <li><b>Options</b> (the gear left of Back, or <kbd>Esc</kbd>) has a <b>Hint</b>, which turns a flap to a good next stop, heading along the shortest route that finds the most stations you haven't. Once you've arrived, its <b>Timetable</b> shows a shortest route.</li>
     </ul>
     <p>A new train leaves every day. The arrows beside the date (<kbd>[</kbd> and <kbd>]</kbd>) board earlier trains, back to the first on 25 November, and the date opens a calendar of them all. Once you've arrived, <b>Copy ticket</b> in Options copies the day's ticket with your best ride on it. A ticket's link boards its train for anyone who opens it.</p>
     <p class="fine">Lewis Carroll published this puzzle in 1879 and called it Doublets: join two words with a chain of words, each one letter different from the last. <br>
@@ -545,7 +545,7 @@ body.keys .chev { display: none; }
     </div>
     <div class="cal" id="cal" role="group" aria-labelledby="cal-month"></div>
     <p class="cal-note" id="cal-note"></p>
-    <p class="fine">Pick a day to board its train. The lamp under a day lights amber once you've arrived and green once you've matched the shortest route, and gets a brass ring once you've found every shortest route. Your results stay in this browser.</p>
+    <p class="fine">Pick a day to board its train. The lamp under a day lights amber once you've arrived and green once you've matched the shortest route, and gets a brass ring once you've found every station on the shortest routes. Your results stay in this browser.</p>
   </div>
 </div>
 
@@ -791,7 +791,7 @@ function shortcut(j, made = new Set()) {
   return route.map((i) => WORDS[i]);
 }
 // every stop on any shortest route through everyday words, in columns by how many stops it is
-// from the departure, with the links between them and how many routes run on from each
+// from the departure, with the links between them and the fewest routes that stop at them all
 function network(j) {
   const f = INDEX.get(j.from), t = INDEX.get(j.to);
   const fd = distancesTo(f, (v) => v === t || COMMONSET.has(WORDS[v]));
@@ -799,15 +799,34 @@ function network(j) {
   for (let v = 0; v < N; v++) if (j.dist[v] !== NONE && fd[v] !== NONE && fd[v] + j.dist[v] === j.par) col.set(v, fd[v]);
   const cols = Array.from({ length: j.par + 1 }, () => []);
   for (const [v, c] of col) cols[c].push(v);
-  const next = new Map(), ways = new Map();
-  for (let c = j.par; c >= 0; c--) {
-    for (const v of cols[c]) {
-      const on = c === j.par ? [] : LINKS[v].filter((w) => col.get(w) === c + 1);
-      next.set(v, on);
-      ways.set(v, c === j.par ? 1 : on.reduce((n, w) => n + ways.get(w), 0));
-    }
+  const next = new Map();
+  for (const [v, c] of col) next.set(v, c === j.par ? [] : LINKS[v].filter((w) => col.get(w) === c + 1));
+  // the stops between the ends are the stations there are to find
+  const inner = [...col.keys()].filter((v) => v !== f && v !== t).map((v) => WORDS[v]).sort();
+  const net = { col, cols, next, inner, words: new Set([...col.keys()].map((v) => WORDS[v])) };
+  net.fewest = fewestRoutes(net);
+  return net;
+}
+// the fewest shortest routes that between them stop at every station. any two stations where
+// neither is on a way on from the other need a route each, and the most such stations there are
+// at once is the answer: every stop less the most pairs that could share a route (Dilworth)
+function fewestRoutes(net) {
+  const vs = [...net.col.keys()].sort((a, b) => net.col.get(b) - net.col.get(a)), ahead = new Map();
+  for (const v of vs) {
+    const s = new Set();
+    for (const w of net.next.get(v)) { s.add(w); for (const x of ahead.get(w)) s.add(x); }
+    ahead.set(v, s);
   }
-  return { col, cols, next, ways, total: ways.get(f), words: new Set([...col.keys()].map((v) => WORDS[v])) };
+  const after = new Map();
+  const pairUp = (u, seen) => {
+    for (const w of ahead.get(u)) {
+      if (seen.has(w)) continue;
+      seen.add(w);
+      if (!after.has(w) || pairUp(after.get(w), seen)) { after.set(w, u); return true; }
+    }
+    return false;
+  };
+  return vs.length - vs.filter((u) => pairUp(u, new Set())).length;
 }
 
 // ---------- Trains ----------
@@ -869,7 +888,7 @@ const trainFor = (key) => pickTrain(seeded("departures:" + key));
 // the list of trains only needs each one's ends, so keep those and let the rest go
 const endsCache = new Map();
 function endsFor(key) {
-  if (!endsCache.has(key)) { const j = trainFor(key); endsCache.set(key, { from: j.from, to: j.to, par: j.par, routes: j.net.total }); }
+  if (!endsCache.has(key)) { const j = trainFor(key); endsCache.set(key, { from: j.from, to: j.to, par: j.par, inner: j.net.inner }); }
   return endsCache.get(key);
 }
 
@@ -892,13 +911,30 @@ function found(key, par) {
 function shortRides(key, par) {
   return ridden(key).filter((r) => r.stops.length - 1 === par && r.stops.every((w) => COMMONSET.has(w)));
 }
-// how many of the day's shortest routes you've found, in words, once you've found one and there's
-// more than one to find. "" otherwise
-function shortTally(key, par, total) {
-  const n = shortRides(key, par).length;
-  if (!n || total < 2) return "";
-  if (n < total) return `${n} of ${total} shortest routes found`;
-  return total === 2 ? "Both shortest routes found" : `All ${total} shortest routes found`;
+// the stations you've found: the stops between the ends of every shortest route you've ridden
+function stationsFound(key, par, inner) {
+  const seen = new Set(shortRides(key, par).flatMap((r) => r.stops));
+  return inner.filter((w) => seen.has(w));
+}
+// how many shortest routes it took to find the last of the stations, 0 while any are left
+function routesToAll(key, par, inner) {
+  const seen = new Set();
+  const rides = shortRides(key, par);
+  for (let k = 0; k < rides.length; k++) {
+    rides[k].stops.forEach((w) => seen.add(w));
+    if (inner.every((w) => seen.has(w))) return k + 1;
+  }
+  return 0;
+}
+// how many of the day's stations you've found, in words, once you've found any. "" before then.
+// with all of them found it says in how many routes, and the fewest it could have been
+function stationsSaid(key, par, net) {
+  const total = net.inner.length, n = stationsFound(key, par, net.inner).length;
+  if (!n) return "";
+  if (n < total) return `${n} of ${total} stations found`;
+  const k = routesToAll(key, par, net.inner);
+  if (net.fewest === 1) return `All ${total} stations found`;
+  return `All ${total} stations found in ${k} shortest routes` + (k > net.fewest ? `, though ${net.fewest} would do` : ", the fewest that can");
 }
 // a route with the loops taken out, where it came back to a stop it had made before.
 // the map lays its line out along this and draws the loops off it
@@ -938,7 +974,7 @@ function start(key, again = false) {
   game = {
     ...j, date: key, ride: "",
     route: kept ? kept.route : [j.from], pend: null, sel: 0, hints: kept ? kept.hints : 0,
-    timetable: false, shortcut: false, arrived: false, reached: arrivedOn(key),
+    timetable: false, shortcut: false, arrived: false, reached: arrivedOn(key), punched: 0,
   };
   closeAll();
   // today's train needs no date in the link; an earlier one does
@@ -1103,10 +1139,10 @@ function arrive() {
   paint();
   const fast = fastest();
   say(`Arrived at ${up(game.to)} in ${nStops(stops())}.` + (fast ? ` ${fast.stamp}.` : "") + (fast && fast.still ? " " + fast.still : ""));
-  // a ride punches a new hole when it's a shortest route the day hadn't had yet
-  const had = shortRides(game.date, game.par).length;
+  // the conductor punches a hole for each station this ride found that no ride had before
+  const had = stationsFound(game.date, game.par, game.net.inner).length;
   game.ride = record();
-  game.punched = shortRides(game.date, game.par).length > had;
+  game.punched = stationsFound(game.date, game.par, game.net.inner).length - had;
   setTimeout(showTicket, reduced.matches ? 0 : 900);
 }
 function hint() {
@@ -1114,8 +1150,8 @@ function hint() {
   cancelPend();
   const u = INDEX.get(here());
   // hints keep to the common routes, and only fall back on rare words when there are none.
-  // along a shortest route, they head for one you haven't ridden yet while there is one
-  let i = unriddenNext();
+  // along a shortest route, they head the way that finds the most stations you haven't yet
+  let i = freshNext();
   if (i < 0) i = game.any[u] === NONE ? -1 : bestNext(u, game.dist[u] !== NONE ? game.dist : game.any);
   if (i < 0) return refuse("No line runs on from here. Go back a stop.");
   // the hint turns the one flap that changes; you still press Depart
@@ -1125,18 +1161,22 @@ function hint() {
   turnTo(col, v[col]);
   say(`Hint: ${up(v)}.`);
 }
-// the first next stop, alphabetically, that still has a shortest route through it you haven't
-// ridden, if the route so far keeps to the shortest ones. -1 if it doesn't, or none is left
-function unriddenNext() {
+// the next stop on the shortest route that would find the most stations you haven't found yet,
+// the first alphabetically among ties, if the route so far keeps to the shortest ones. -1 if it
+// doesn't, or every station is found
+function freshNext() {
   const net = game.net, r = game.route;
   if (!r.every((w, k) => net.col.get(INDEX.get(w)) === k)) return -1;
-  const rides = shortRides(game.date, game.par);
-  for (const v of net.next.get(INDEX.get(here())) || []) {
-    const way = [...r, WORDS[v]];
-    const done = rides.filter((x) => way.every((w, k) => x.stops[k] === w)).length;
-    if (net.ways.get(v) > done) return v;
+  const known = new Set(stationsFound(game.date, game.par, net.inner)), gain = new Map();
+  const fresh = (v) => (net.inner.includes(WORDS[v]) && !known.has(WORDS[v]) ? 1 : 0);
+  for (let c = net.cols.length - 1; c >= 0; c--) {
+    for (const v of net.cols[c]) gain.set(v, fresh(v) + Math.max(0, ...net.next.get(v).map((w) => gain.get(w))));
   }
-  return -1;
+  let best = -1;
+  for (const v of net.next.get(INDEX.get(here())) || []) {
+    if (gain.get(v) > 0 && (best < 0 || gain.get(v) > gain.get(best))) best = v;
+  }
+  return best;
 }
 function toggleTimetable() {
   game.timetable = !game.timetable;
@@ -1209,7 +1249,7 @@ function ticketText(ride = { stops: stops(), hints: game.hints }) {
     `${up(game.from)} → ${up(game.to)}`,
     nStops(ride.stops) + (fast ? ", " + fast.stamp.toLowerCase() : "") + (ride.hints ? ", " + hintWords(ride.hints) : ""),
     tally(game.date),
-    shortTally(game.date, game.par, game.net.total),
+    stationsSaid(game.date, game.par, game.net),
     url,
   ].filter(Boolean).join("\n");
 }
@@ -1244,21 +1284,25 @@ function showTicket() {
   $("t-still").textContent = fast ? fast.still : "";
   $("t-detail").hidden = !game.hints;
   $("t-detail").textContent = game.hints ? `With ${hintWords()}.` : "";
-  // a hole for each of the day's shortest routes, punched through for each one found
-  const total = game.net.total, n = shortRides(game.date, game.par).length, left = n < total;
+  // a hole for each station on the day's shortest routes, punched through for each one found
+  const total = game.net.inner.length, n = stationsFound(game.date, game.par, game.net.inner).length, left = n < total;
   const rows = Math.ceil(total / 12);
   $("t-punches").style.setProperty("--cols", Math.ceil(total / rows));
   $("t-punches").replaceChildren(...Array.from({ length: total }, (_, i) => {
     const hole = document.createElement("span");
     hole.className = "punch" + (i < n ? " on" : "");
-    // it goes through once; coming back to the ticket from the map shouldn't punch it again
-    if (game.punched && i === n - 1) {
+    // the ones this ride found go through one after another, once; coming back to the ticket
+    // from the map shouldn't punch them again
+    const k = i - (n - game.punched);
+    if (k >= 0 && i < n) {
       hole.classList.add("new");
+      hole.style.animationDelay = `${0.5 + k * 0.09}s`;
       hole.addEventListener("animationend", () => hole.classList.remove("new"), { once: true });
     }
     return hole;
   }));
-  $("t-routes").textContent = punchedSaid(n, total) + (n && left ? " Ride again to find another." : "");
+  game.punched = 0;
+  $("t-routes").textContent = punchedSaid(game.date, game.par, game.net) + (n && left ? " Ride again to find the rest." : "");
   $("t-routes").classList.toggle("all", !left);
   // a longer route leads with another go at the same train, and so does a short one while the
   // day has shortest routes left to find. otherwise sharing it comes first
@@ -1268,10 +1312,9 @@ function showTicket() {
   open("ticket");
 }
 // what the punches say, in words
-function punchedSaid(n, total) {
-  if (!n) return total === 1 ? "One shortest route, not found yet." : `${total} shortest routes, none found yet.`;
-  if (n < total) return `${n} of ${total} shortest routes found.`;
-  return total === 1 ? "The only shortest route found." : total === 2 ? "Both shortest routes found." : `All ${total} shortest routes found.`;
+function punchedSaid(key, par, net) {
+  const said = stationsSaid(key, par, net);
+  return said ? said + "." : `${net.inner.length} stations on the shortest routes, none found yet.`;
 }
 async function copyTicket(btn, ride) {
   const text = ticketText(ride);
@@ -1331,7 +1374,7 @@ function mapLines(key, j, ride) {
     lines.push({ ridden: route, words: route, dotted: true, shortcut: true });
   }
   lines.push(...shown.filter((l) => l.ridden.length - 1 <= j.par));
-  const rides = shortRides(key, j.par), left = j.net.total - rides.length;
+  const rides = shortRides(key, j.par), got = stationsFound(key, j.par, j.net.inner).length, left = j.net.inner.length - got;
   // the timetable's own route, until you've ridden it, so the Timetable can fill in its names
   const tt = j.parRoute.join(" ");
   if (left > 0 && !rides.some((r) => r.stops.join(" ") === tt)) lines.push({ ridden: j.parRoute, words: j.parRoute, dotted: true, timetable: true });
@@ -1345,7 +1388,7 @@ function mapLines(key, j, ride) {
   for (const [v] of j.net.col) for (const w of j.net.next.get(v)) links.push([WORDS[v], WORDS[w]]);
   // Show a shorter route offers the rare shortcut, or the timetable's route before you've matched it
   const reveal = lines.find((l) => l.shortcut) || (found(key, j.par) ? null : lines.find((l) => l.timetable)) || null;
-  return { lines, links, reveal, place: netLanes(j.net, main ? main.words : j.parRoute), found: rides.length, left, more: all.length - shown.length };
+  return { lines, links, reveal, place: netLanes(j.net, main ? main.words : j.parRoute), found: got, left, more: all.length - shown.length };
 }
 // the timetable fills in its own dotted line; the shortcut's waits for Show a shorter route
 const peeking = (ln) => (ln.shortcut ? game.shortcut : game.timetable);
@@ -1407,20 +1450,23 @@ function track(x1, y1, x2, y2, lean = 0) {
   const run = dy < LANEH / 2 && lean ? (lean < 0 ? 0 : dx - dy) : (dx - dy) / 2;
   return `M${x1} ${y1}H${x1 + dir * run}L${x1 + dir * (run + dy)} ${y2}H${x2}`;
 }
-// what the key and screen readers say about the shortest routes: how many, and how many found
+// what the key and screen readers say about the shortest routes' stations: how many, and how
+// many found
 function shortestSaid(j, map, peek) {
-  const n = nStops(j.par), total = j.net.total;
-  if (!map.left) return total > 1 ? (total === 2 ? "Both shortest routes found" : `All ${total} shortest routes found`) : "";
-  if (total === 1) return `Shortest, ${n}` + (peek ? ", from the timetable" : ", not found yet");
-  return `Shortest, ${n}: ` + (map.found ? `${map.found} of ${total} found` : `${total} routes, none found yet`) + (peek ? ", the timetable's shown" : "");
+  const n = nStops(j.par), total = j.net.inner.length;
+  if (!map.left) return `All ${total} stations found`;
+  return `Shortest, ${n}: ` + (map.found ? `${map.found} of ${total} stations found` : `${total} stations, none found yet`) + (peek ? ", the timetable's shown" : "");
 }
 function drawMap(host, keyList, ride) {
   const key = game.date, j = game;
   const map = mapLines(key, j, ride), { lines, links, more } = map;
   const { nodes, byWord } = layout(lines, map.place);
   const tt = lines.find((l) => l.timetable), peek = !!tt && peeking(tt);
-  // a stop's name shows once you've stopped there, or when a dotted line through it is filled in
-  const made = new Set([...ridden(key).flatMap((r) => r.stops), ...j.route]);
+  // a station's name shows in ink once you've found it on a shortest route, and in grey once
+  // you've stopped there any other way or a dotted line through it is filled in. stops off the
+  // shortest routes are only ever yours, so they always show
+  const made = new Set(stationsFound(key, j.par, j.net.inner));
+  const been = new Set([...ridden(key).flatMap((r) => r.stops), ...j.route]);
   const told = new Set(lines.filter((l) => l.dotted && peeking(l)).flatMap((l) => l.words));
   // a loop off the first or last stop can reach past the ends of the line
   const left = Math.min(...nodes.map((n) => n.col)), right = Math.max(...nodes.map((n) => n.col));
@@ -1465,10 +1511,11 @@ function drawMap(host, keyList, ride) {
     svg.append(svgEl("rect", { x: x - r, y: y0, width: r * 2, height: h, rx: r, class: "stn" + (end ? " end" : "") + (only ? " hidden" : "") }));
     // names sit above the stops in the middle and upper lanes, below them in the lower ones
     const below = n.lane > 0, ty = below ? y0 + h + 19 : y0 - 8;
-    if (!end && !made.has(n.w) && !told.has(n.w)) {
+    const station = j.net.inner.includes(n.w);
+    if (station && !been.has(n.w) && !told.has(n.w)) {
       svg.append(svgEl("rect", { x: x - 19, y: ty - 13, width: 38, height: 14, rx: 2, class: "redact" }));
     } else {
-      svg.append(svgEl("text", { x, y: ty, class: end ? "end" : made.has(n.w) ? "" : "peek" }, up(n.w)));
+      svg.append(svgEl("text", { x, y: ty, class: end ? "end" : !station || made.has(n.w) ? "" : "peek" }, up(n.w)));
     }
   }
   if (pencil) {
@@ -1484,7 +1531,7 @@ function drawMap(host, keyList, ride) {
       ? (peek ? `The timetable's shortest route, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.` : "")
       : `${ln.ride ? "This ride" : "A route"}, ${nStops(ln.ridden.length - 1)}: ${ln.ridden.map(up).join(", ")}.`);
   const shortest = shortestSaid(j, map, peek);
-  if (shortest) said.push(shortest + (map.left ? ", drawn dotted with the stops you haven't made blacked out." : "."));
+  said.push(shortest + (map.left ? ". The shortest routes are drawn dotted, with the stations you haven't found on one greyed or blacked out." : "."));
   svg.setAttribute("aria-label", `Route map from ${up(j.from)} to ${up(j.to)}. ` + said.filter(Boolean).join(" "));
   host.replaceChildren(svg);
   const item = (text, color, dotted, rare) => {
@@ -1502,7 +1549,7 @@ function drawMap(host, keyList, ride) {
     if (ln.ride) { const m = document.createElement("span"); m.className = "this"; m.textContent = " · this ride"; li.lastChild.append(m); }
     return li;
   });
-  if (shortest) keys.push(item(shortest, null, map.left > 0));
+  keys.push(item(shortest, null, map.left > 0));
   if (more > 0) {
     const li = document.createElement("li");
     li.textContent = `and ${more === 1 ? "one longer route" : more + " longer routes"}`;
@@ -1539,9 +1586,9 @@ function dayResult(key) {
   const rec = saved.days[key];
   if (!rec || rec.stops == null) return { text: "Not ridden yet", best: false };
   const e = endsFor(key), par = rec.par ?? e.par, best = found(key, par);
-  const n = shortRides(key, par).length, every = best && n >= e.routes;
-  const more = e.routes > 1 ? (every ? (e.routes === 2 ? ", both shortest routes found" : `, all ${e.routes} shortest routes found`) : `, ${n} of ${e.routes} shortest routes found`) : "";
-  return { text: nStops(rec.stops) + (best ? (more || ", the only shortest route found") : ""), best, every };
+  const total = e.inner.length, n = stationsFound(key, par, e.inner).length, every = best && n >= total;
+  const more = every ? `, all ${total} stations found` : `, ${n} of ${total} stations found`;
+  return { text: nStops(rec.stops) + (best ? more : ""), best, every };
 }
 function noteDay(key) {
   const e = endsFor(key), r = dayResult(key);
