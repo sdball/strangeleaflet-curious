@@ -254,7 +254,7 @@ button { font: inherit; color: inherit; }
 .ticket .verdict { font: 600 30px/1.1 var(--flapfont); letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 6px; }
 .ticket .verdict.best { color: #2f6b3a; }
 .ticket .verdict.longer { color: #7a5a1c; }
-/* a rubber stamp for the fastest route, inked on a little crooked, and for a scenic one in brown */
+/* a rubber stamp for an express route, inked on a little crooked, and for a scenic one in brown */
 .ticket .stamp {
   display: inline-block; margin: 2px 0 10px; padding: 5px 12px 4px; border: 2px solid currentColor; border-radius: 4px;
   font: 600 16px/1.1 var(--flapfont); letter-spacing: 0.18em; text-transform: uppercase;
@@ -345,7 +345,7 @@ button { font: inherit; color: inherit; }
 }
 .cal-day:disabled::after { display: none; }
 /* amber once you've arrived, green once you've matched the shortest route, and a brass ring
-   round the green once you've found every express station */
+   round the green once you've reached every express station by express */
 .cal-day.rode::after { background: var(--amber); }
 .cal-day.best::after { background: var(--green); box-shadow: 0 0 6px rgba(143, 214, 154, 0.7); }
 .cal-day.every::after { box-shadow: 0 0 0 1.5px var(--flap-bot), 0 0 0 3px var(--brass), 0 0 8px rgba(143, 214, 154, 0.8); }
@@ -515,9 +515,9 @@ body.keys .chev { display: none; }
     <button class="close" type="button" data-close aria-label="Close">×</button>
     <h2 id="card-h">How to ride</h2>
     <p>Get from the <b>From</b> word to the <b>To</b> word by changing one letter at a time. Every board you stop at has to be a real word.</p>
-    <p>Take as many stops as you like. When you arrive, your ticket counts them. It's stamped <b>Fastest route</b> if you matched the fastest route through everyday words or beat it, and <b>Scenic route</b> if you took the long way round. Rarer words are stations too, and now and then one of them makes a shortcut.</p>
-    <p>A ride as fast as that is the <b>express</b>. Some days have one express route and some have dozens, and between them they call at a handful of <b>express stations</b>. Your ticket has a hole for each, and the conductor punches one for every express station you stop at riding the express. Find more fast routes to reveal the rest. You won't need every express route to find them all.</p>
-    <p>The <b>route map</b> (the button right of Depart, or <kbd>/</kbd>) draws every express route as dotted track, with its express stations blacked out until you stop at them. One you've only stopped at on a slow train, any longer ride, shows in grey until the express takes you there. Stations off the express are ticks on the line. Your ride so far is pencilled in, and every route you finish goes on as a coloured line. Look as often as you like: it never counts as a hint. Once you match the timetable, a faster route through a rarer word, if the day has one, shows as dashed track.</p>
+    <p>Take as many stops as you like. When you arrive, your ticket counts them. It's stamped <b>Express route</b> if you matched the timetable's route through everyday words, <b>Ahead of the timetable</b> if a rarer word got you there sooner, and <b>Scenic route</b> if you took the long way round. Rarer words are stations too, and now and then one of them makes a shortcut.</p>
+    <p>Any route as fast as the timetable's is an <b>express route</b>, whatever words it takes. Some days have one through everyday words and some have dozens, and between them they call at a handful of <b>express stations</b>. Your ticket has a hole for each, and the conductor punches one for every express station you reach by express, on an express route or a faster one. Find more express routes to reach the rest. You won't need every one to reach them all.</p>
+    <p>The <b>route map</b> (the button right of Depart, or <kbd>/</kbd>) draws every express route through everyday words as dotted track, with its express stations blacked out until you stop at them. One you've only reached on a slow train, any longer ride, shows in grey until you reach it by express. Stations off the express are ticks on the line. Your ride so far is pencilled in, and every route you finish goes on as a coloured line. Look as often as you like: it never counts as a hint. Once you match the timetable, a faster route through a rarer word, if the day has one, shows as dashed track.</p>
     <p>The lamp under a flap lights when it reads the destination's letter.</p>
     <ul>
       <li>With the <b>Typewriter</b> out (it starts out on touch screens, and Options puts it away or brings it back), tap a flap or use its arrow keys to pick a flap, then tap a letter. The flap turns to it the short way round.</li>
@@ -525,7 +525,7 @@ body.keys .chev { display: none; }
       <li>On a keyboard, pick a flap with <kbd>1</kbd> to <kbd>4</kbd> or <kbd>←</kbd> <kbd>→</kbd>, then type the letter you want, or turn it with <kbd>↑</kbd> and <kbd>↓</kbd>.</li>
       <li><b>Depart</b> (<kbd>Enter</kbd>) stops at the word on the board. <b>Back</b> (<kbd>Backspace</kbd>) undoes a turn or a stop.</li>
       <li>The board won't tell you whether a word is a station until you depart for it.</li>
-      <li><b>Options</b> (the gear left of Back, or <kbd>Esc</kbd>) has a <b>Hint</b>, which turns a flap to a good next stop, heading along the express route that finds the most express stations you haven't. Once you've arrived, its <b>Timetable</b> shows a fastest route.</li>
+      <li><b>Options</b> (the gear left of Back, or <kbd>Esc</kbd>) has a <b>Hint</b>, which turns a flap to a good next stop, heading along the express route that reaches the most express stations you haven't reached by express. Once you've arrived, its <b>Timetable</b> shows an express route.</li>
     </ul>
     <p>A new train leaves every day. The arrows beside the date (<kbd>[</kbd> and <kbd>]</kbd>) board earlier trains, back to the first on 25 November, and the date opens a calendar of them all. Once you've arrived, the <b>ticket</b> (the button right of the route map, or <kbd>.</kbd>) brings back your last ride's ticket, or the day's best. <b>Share</b> on it copies the day's ticket or posts it to Bluesky, without giving your route away. A ticket's link boards its train for anyone who opens it.</p>
     <p class="fine">Lewis Carroll published this puzzle in 1879 and called it Doublets: join two words with a chain of words, each one letter different from the last. <br>
@@ -568,7 +568,7 @@ body.keys .chev { display: none; }
     </div>
     <div class="cal" id="cal" role="group" aria-labelledby="cal-month"></div>
     <p class="cal-note" id="cal-note"></p>
-    <p class="fine">Pick a day to board its train. The lamp under a day lights amber once you've arrived and green once you've matched the fastest route, and gets a brass ring once you've found every express station. Your results stay in this browser.</p>
+    <p class="fine">Pick a day to board its train. The lamp under a day lights amber once you've arrived and green once you've found an express route, and gets a brass ring once you've reached every express station by express. Your results stay in this browser.</p>
   </div>
 </div>
 
@@ -906,21 +906,21 @@ function found(key, par) {
   const rec = saved.days[key];
   return !!rec && (rec.stops ?? Infinity) <= par;
 }
-// the day's express routes you've ridden. a route as short as the timetable's through everyday
-// words alone is always one of the network's, since none of its stops could be any nearer either end
-function shortRides(key, par) {
-  return ridden(key).filter((r) => r.stops.length - 1 === par && r.stops.every((w) => COMMONSET.has(w)));
+// the day's rides as fast as the express or faster, through rarer words too. any express station
+// one of them stopped at is reached by express
+function fastRides(key, par) {
+  return ridden(key).filter((r) => r.stops.length - 1 <= par);
 }
-// the express stations you've found: the stops between the ends of every express route you've ridden
+// the express stations you've reached by express: any of them a fast ride stopped at
 function stationsFound(key, par, inner) {
-  const seen = new Set(shortRides(key, par).flatMap((r) => r.stops));
+  const seen = new Set(fastRides(key, par).flatMap((r) => r.stops));
   return inner.filter((w) => seen.has(w));
 }
 // how many of the day's express stations you've found, as the ticket's paper says it
 function expressSaid(key, par, inner) {
   const total = inner.length, n = stationsFound(key, par, inner).length;
   // a slow train may have shown some of them in grey already, so what's missing is an express ride
-  if (!n) return `${total} express stations, but no express routes found yet`;
+  if (!n) return `${total} express stations, but no express route found yet`;
   return n < total ? `${n} of ${total} stations reached by express` : `All ${total} stations reached by express`;
 }
 // and as a copied ticket says it, once you've found any
@@ -990,14 +990,14 @@ const nStops = (n) => (n === 1 ? "one stop" : `${n} stops`);
 // nothing is scored along the way. on arrival the route is set against the shortest one
 // through everyday words, and a longer route gets the chance to try again
 // what the ticket's stamp says. par is the shortest route through everyday words, and a rare
-// word can beat it, so a route at par only counts as the fastest when no rarer one runs shorter.
+// word can beat it, and a route at par says so when a rarer one runs shorter.
 // otherwise it kept to the timetable, and the line under the stamp says how short the shortcut
 // runs. quiet words don't count for that: the board never points anyone at one
 function fastest(n = stops()) {
   if (n < game.par) return { stamp: "Ahead of the timetable", still: "" };
   if (n > game.par) return null;
   const rare = game.shortRoute.length - 1;
-  return rare < n ? { stamp: "On the timetable", still: `A rarer word gets there in ${nStops(rare)}.` } : { stamp: "Fastest route", still: "" };
+  return { stamp: "Express route", still: rare < n ? `A rarer word gets there in ${nStops(rare)}.` : "" };
 }
 const hintWords = (n = game.hints) => (n ? (n === 1 ? "one hint" : `${n} hints`) : "");
 const up = (w) => w.toUpperCase();
@@ -1289,7 +1289,7 @@ function showTicket() {
     return hole;
   }));
   game.punched = 0;
-  $("t-routes").textContent = expressSaid(game.date, game.par, game.net.inner) + "." + (n && left ? " Find more fast routes to reveal the rest." : "");
+  $("t-routes").textContent = expressSaid(game.date, game.par, game.net.inner) + "." + (n && left ? " Find more express routes to reach the rest." : "");
   $("t-routes").classList.toggle("all", !left);
   // straight after a ride, a longer route leads with another go at the same train, and so does a
   // fast one while the day has express stations left to find. otherwise sharing it comes first.
@@ -1367,7 +1367,7 @@ function mapLines(key, j, ride) {
     lines.push({ ridden: route, words: route, dotted: true, shortcut: true });
   }
   lines.push(...shown.filter((l) => l.ridden.length - 1 <= j.par));
-  const rides = shortRides(key, j.par), got = stationsFound(key, j.par, j.net.inner).length, left = j.net.inner.length - got;
+  const rides = fastRides(key, j.par), got = stationsFound(key, j.par, j.net.inner).length, left = j.net.inner.length - got;
   // the timetable's own route, until you've ridden it, so the Timetable can fill in its names
   const tt = j.parRoute.join(" ");
   if (left > 0 && !rides.some((r) => r.stops.join(" ") === tt)) lines.push({ ridden: j.parRoute, words: j.parRoute, dotted: true, timetable: true });
@@ -1455,9 +1455,9 @@ function drawMap(host, keyList, ride) {
   const map = mapLines(key, j, ride), { lines, links, more } = map;
   const { nodes, byWord } = layout(lines, map.place);
   const tt = lines.find((l) => l.timetable), peek = !!tt && peeking(tt);
-  // a station's name shows in ink once you've found it on a shortest route, and in grey once
-  // you've stopped there any other way or a dotted line through it is filled in. stops off the
-  // shortest routes are only ever yours, so they always show
+  // an express station's name shows in ink once you've reached it by express, and in grey once
+  // you've stopped there on a slow train or a dotted line through it is filled in. stations off
+  // the express are only ever yours, so they always show
   const made = new Set(stationsFound(key, j.par, j.net.inner));
   const been = new Set([...ridden(key).flatMap((r) => r.stops), ...j.route]);
   const told = new Set(lines.filter((l) => l.dotted && peeking(l)).flatMap((l) => l.words));
@@ -1566,6 +1566,7 @@ function paintMap() {
   // until a dotted line is ridden, its stops stay blacked out unless asked for. the timetable's
   // route waits until you've arrived once, as the Timetable does
   $("map-reveal").hidden = !reveal || peeking(reveal) || (!reveal.shortcut && !game.reached);
+  if (reveal) $("map-reveal").textContent = reveal.shortcut ? "Show a faster route" : "Show an express route";
 }
 function showMap() {
   paintMap();
