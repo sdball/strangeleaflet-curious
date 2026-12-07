@@ -919,14 +919,15 @@ function stationsFound(key, par, inner) {
 // how many of the day's express stations you've found, as the ticket's paper says it
 function expressSaid(key, par, inner) {
   const total = inner.length, n = stationsFound(key, par, inner).length;
-  if (!n) return `${total} express stations, none discovered yet`;
-  return n < total ? `${n} of ${total} express stations discovered` : `All ${total} express stations discovered`;
+  // a slow train may have shown some of them in grey already, so what's missing is an express ride
+  if (!n) return `${total} express stations, but no express routes found yet`;
+  return n < total ? `${n} of ${total} stations reached by express` : `All ${total} stations reached by express`;
 }
 // and as a copied ticket says it, once you've found any
 function expressLine(key, par, inner) {
   const total = inner.length, n = stationsFound(key, par, inner).length;
   if (!n) return "";
-  return n < total ? `Express stations discovered: ${n} of ${total}` : `All ${total} express stations discovered!`;
+  return n < total ? `Stations reached by express: ${n} of ${total}` : `All ${total} stations reached by express!`;
 }
 // a route with the loops taken out, where it came back to a stop it had made before.
 // the map lays its line out along this and draws the loops off it
@@ -1233,7 +1234,7 @@ function paint() {
 
 // ---------- Ticket ----------
 // the shared ticket tells the day without giving the way away: the best kind of route you found,
-// whether your first ride was already that good, and how many express stations you've discovered
+// whether your first ride was already that good, and how many express stations you've reached by express
 function ticketText() {
   const key = game.date, rides = ridden(key), head = `Departures No. ${trainNo(key)}, ${longDate(dateOf(key))}`;
   // the date goes in the link even today, so it still boards this train tomorrow
@@ -1288,7 +1289,7 @@ function showTicket() {
     return hole;
   }));
   game.punched = 0;
-  $("t-routes").textContent = expressSaid(game.date, game.par, game.net.inner) + "." + (!left ? "" : n ? " Find more fast routes to reveal the rest." : " Find a fast route to start revealing them.");
+  $("t-routes").textContent = expressSaid(game.date, game.par, game.net.inner) + "." + (n && left ? " Find more fast routes to reveal the rest." : "");
   $("t-routes").classList.toggle("all", !left);
   // straight after a ride, a longer route leads with another go at the same train, and so does a
   // fast one while the day has express stations left to find. otherwise sharing it comes first.
@@ -1446,8 +1447,8 @@ function track(x1, y1, x2, y2, lean = 0) {
 // stations you've found
 function expressKey(j, map, peek) {
   const total = j.net.inner.length;
-  if (!map.left) return `Express, ${nStops(j.par)}: all ${total} stations discovered`;
-  return `Express, ${nStops(j.par)}: ` + (map.found ? `${map.found} of ${total} stations discovered` : `${total} stations, none discovered yet`) + (peek ? ", the timetable's shown" : "");
+  if (!map.left) return `Express, ${nStops(j.par)}: all ${total} stations reached by express`;
+  return `Express, ${nStops(j.par)}: ` + (map.found ? `${map.found} of ${total} stations reached by express` : `${total} stations, no express route found yet`) + (peek ? ", the timetable's shown" : "");
 }
 function drawMap(host, keyList, ride) {
   const key = game.date, j = game;
@@ -1530,7 +1531,7 @@ function drawMap(host, keyList, ride) {
       ? (peek ? `The timetable's route, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.` : "")
       : `${ln.ride ? "This ride" : "A route"}, ${nStops(ln.ridden.length - 1)}: ${ln.ridden.map(up).join(", ")}.`);
   const express = expressKey(j, map, peek);
-  said.push(express + (map.left ? ". The express routes are drawn dotted, with the express stations you haven't discovered riding one greyed or blacked out." : "."));
+  said.push(express + (map.left ? ". The express routes are drawn dotted, with the express stations you haven't reached by express greyed or blacked out." : "."));
   svg.setAttribute("aria-label", `Route map from ${up(j.from)} to ${up(j.to)}. ` + said.filter(Boolean).join(" "));
   host.replaceChildren(svg);
   const item = (text, color, dotted, rare, tick) => {
@@ -1587,7 +1588,7 @@ function dayResult(key) {
   if (!rec || rec.stops == null) return { text: "Not ridden yet", best: false };
   const e = endsFor(key), par = rec.par ?? e.par, best = found(key, par);
   const total = e.inner.length, n = stationsFound(key, par, e.inner).length, every = best && n >= total;
-  const more = every ? `, all ${total} express stations discovered` : `, ${n} of ${total} express stations discovered`;
+  const more = every ? `, all ${total} stations reached by express` : `, ${n} of ${total} stations reached by express`;
   return { text: nStops(rec.stops) + (best ? more : ""), best, every };
 }
 function noteDay(key) {
