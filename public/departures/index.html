@@ -172,13 +172,13 @@ button { font: inherit; color: inherit; }
 .btn:hover { border-color: var(--brass); }
 .btn[hidden] { display: none; }
 /* as wide as the typewriter's top row: Back and Depart in the middle, Options at the left end,
-   over the typewriter's corner where Esc sits on a keyboard, and the route map at the right end */
+   over the typewriter's corner where Esc sits on a keyboard, and the route map and ticket at the right end */
 .levers {
   display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: center; gap: 12px;
   width: min(100%, calc(var(--k) * 11.08));
 }
 .levers .options { justify-self: start; }
-.levers .map-lever { justify-self: end; }
+.levers .right-levers { justify-self: end; display: flex; gap: 8px; }
 .levers .btn { font-size: clamp(17px, 2.3vh, 21px); min-height: clamp(44px, 6vh, 56px); }
 .btn.main {
   padding: 8px 26px; color: var(--brass-ink); border-color: var(--brass-lo);
@@ -192,7 +192,7 @@ button { font: inherit; color: inherit; }
   font: 500 12px/1 var(--flapfont); padding: 3px 5px; border-radius: 3px;
   border: 1px solid currentColor; opacity: 0.7;
 }
-/* a brass gear and a little line map, the size of the levers beside them */
+/* a brass gear, a little line map, and a ticket, the size of the levers beside them */
 .levers .btn.icon { padding: 8px 12px; color: var(--brass); }
 .levers .btn.icon:hover { color: var(--brass-hi); }
 .levers .icon svg { width: clamp(22px, 3vh, 26px); height: auto; fill: currentColor; }
@@ -254,13 +254,13 @@ button { font: inherit; color: inherit; }
 .ticket .verdict { font: 600 30px/1.1 var(--flapfont); letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 6px; }
 .ticket .verdict.best { color: #2f6b3a; }
 .ticket .verdict.longer { color: #7a5a1c; }
-/* a rubber stamp for the fastest route, inked on a little crooked */
+/* a rubber stamp for the fastest route, inked on a little crooked, and for a scenic one in brown */
 .ticket .stamp {
   display: inline-block; margin: 2px 0 10px; padding: 5px 12px 4px; border: 2px solid currentColor; border-radius: 4px;
   font: 600 16px/1.1 var(--flapfont); letter-spacing: 0.18em; text-transform: uppercase;
   color: #2f6b3a; box-shadow: inset 0 0 0 1px rgba(47, 107, 58, 0.35); transform: rotate(-3deg); opacity: 0.88;
 }
-.ticket .stamp[hidden] { display: none; }
+.ticket .stamp.scenic { color: #7a5a1c; box-shadow: inset 0 0 0 1px rgba(122, 90, 28, 0.35); }
 .ticket #t-still { margin-top: -4px; font-style: italic; color: #5d523c; }
 .ticket #t-routes { font-style: italic; color: #5d523c; }
 .ticket #t-routes.all { font-style: normal; font-weight: 600; color: #2f6b3a; }
@@ -483,7 +483,10 @@ body.keys .chev { display: none; }
     <button class="btn icon options" id="options-btn" type="button" aria-label="Options" aria-haspopup="dialog" aria-keyshortcuts="Escape"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.3 1.5h3.4l.5 3a7.6 7.6 0 0 1 2 .9l2.5-1.8 2.4 2.4-1.8 2.5a7.6 7.6 0 0 1 .8 2l3 .5v3.4l-3 .5a7.6 7.6 0 0 1-.8 2l1.8 2.5-2.4 2.4-2.5-1.8a7.6 7.6 0 0 1-2 .8l-.5 3h-3.4l-.5-3a7.6 7.6 0 0 1-2-.8l-2.5 1.8-2.4-2.4 1.8-2.5a7.6 7.6 0 0 1-.9-2l-3-.5v-3.4l3-.5a7.6 7.6 0 0 1 .9-2L3.9 6l2.4-2.4 2.5 1.8a7.6 7.6 0 0 1 2-.9zM12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z"/></svg><kbd>Esc</kbd></button>
     <button class="btn" id="back" type="button" aria-keyshortcuts="Backspace">Back <kbd>⌫</kbd></button>
     <button class="btn main" id="depart" type="button" aria-keyshortcuts="Enter">Depart <kbd>⏎</kbd></button>
-    <button class="btn icon map-lever" id="map-btn" type="button" aria-label="Route map" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h5L16.5 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="0.1 3.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 17h5l9-9.5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><circle cx="3" cy="17" r="2.8"/><circle cx="21" cy="7.5" r="2.8"/><circle cx="12" cy="12.25" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><kbd>/</kbd></button>
+    <div class="right-levers">
+      <button class="btn icon map-lever" id="map-btn" type="button" aria-label="Route map" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.5h5L16.5 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="0.1 3.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 17h5l9-9.5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><circle cx="3" cy="17" r="2.8"/><circle cx="21" cy="7.5" r="2.8"/><circle cx="12" cy="12.25" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><kbd>/</kbd></button>
+      <button class="btn icon" id="ticket-btn" type="button" aria-label="Ticket" aria-haspopup="dialog" aria-keyshortcuts="." disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 6h18a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4V7a1 1 0 0 1 1-1zM14.4 8h1.2v1.6h-1.2zM14.4 11.2h1.2v1.6h-1.2zM14.4 14.4h1.2v1.6h-1.2z"/></svg><kbd>.</kbd></button>
+    </div>
   </div>
 
   <div class="typewriter" id="keys" role="group" aria-label="Typewriter: pick a flap, then a letter" hidden></div>
@@ -498,7 +501,6 @@ body.keys .chev { display: none; }
     <div class="options-list">
       <button class="btn" id="hint" type="button">Hint</button>
       <button class="btn" id="timetable" type="button" aria-pressed="false" hidden>Timetable</button>
-      <button class="btn" id="share-btn" type="button" aria-haspopup="dialog" hidden>Share ticket</button>
       <button class="btn" id="days-btn" type="button">Earlier trains</button>
       <button class="btn" id="today" type="button" hidden>Today's train</button>
       <button class="btn" id="typewriter" type="button" aria-pressed="false">Typewriter</button>
@@ -513,8 +515,8 @@ body.keys .chev { display: none; }
     <button class="close" type="button" data-close aria-label="Close">×</button>
     <h2 id="card-h">How to ride</h2>
     <p>Get from the <b>From</b> word to the <b>To</b> word by changing one letter at a time. Every board you stop at has to be a real word.</p>
-    <p>Take as many stops as you like. When you arrive, your ticket counts them, and stamps it if you matched the fastest route through everyday words or beat it. Rarer words are stations too, and now and then one of them makes a shortcut.</p>
-    <p>A ride as fast as that is the <b>express</b>. Some days have one express route and some have dozens, and between them they call at a handful of <b>express stations</b>. Your ticket has a hole for each, and the conductor punches one for every express station you stop at riding the express. Ride a train again to find the rest. You won't need every express route to find them all.</p>
+    <p>Take as many stops as you like. When you arrive, your ticket counts them. It's stamped <b>Fastest route</b> if you matched the fastest route through everyday words or beat it, and <b>Scenic route</b> if you took the long way round. Rarer words are stations too, and now and then one of them makes a shortcut.</p>
+    <p>A ride as fast as that is the <b>express</b>. Some days have one express route and some have dozens, and between them they call at a handful of <b>express stations</b>. Your ticket has a hole for each, and the conductor punches one for every express station you stop at riding the express. Find more fast routes to reveal the rest. You won't need every express route to find them all.</p>
     <p>The <b>route map</b> (the button right of Depart, or <kbd>/</kbd>) draws every express route as dotted track, with its express stations blacked out until you stop at them. One you've only stopped at on a slow train, any longer ride, shows in grey until the express takes you there. Stations off the express are ticks on the line. Your ride so far is pencilled in, and every route you finish goes on as a coloured line. Look as often as you like: it never counts as a hint. Once you match the timetable, a faster route through a rarer word, if the day has one, shows as dashed track.</p>
     <p>The lamp under a flap lights when it reads the destination's letter.</p>
     <ul>
@@ -525,7 +527,7 @@ body.keys .chev { display: none; }
       <li>The board won't tell you whether a word is a station until you depart for it.</li>
       <li><b>Options</b> (the gear left of Back, or <kbd>Esc</kbd>) has a <b>Hint</b>, which turns a flap to a good next stop, heading along the express route that finds the most express stations you haven't. Once you've arrived, its <b>Timetable</b> shows a fastest route.</li>
     </ul>
-    <p>A new train leaves every day. The arrows beside the date (<kbd>[</kbd> and <kbd>]</kbd>) board earlier trains, back to the first on 25 November, and the date opens a calendar of them all. Once you've arrived, <b>Share ticket</b> in Options shows the day's ticket with your best ride on it, to copy or to post to Bluesky. A ticket's link boards its train for anyone who opens it.</p>
+    <p>A new train leaves every day. The arrows beside the date (<kbd>[</kbd> and <kbd>]</kbd>) board earlier trains, back to the first on 25 November, and the date opens a calendar of them all. Once you've arrived, the <b>ticket</b> (the button right of the route map, or <kbd>.</kbd>) brings back your last ride's ticket, or the day's best. <b>Share</b> on it copies the day's ticket or posts it to Bluesky, without giving your route away. A ticket's link boards its train for anyone who opens it.</p>
     <p class="fine">Lewis Carroll published this puzzle in 1879 and called it Doublets: join two words with a chain of words, each one letter different from the last. <br>
     Source: Lewis Carroll, <i>Doublets: A Word-Puzzle</i> (London: Macmillan, 1879).<br>
     Words from <a href="http://wordlist.aspell.net/">SCOWL</a>, © 2000–2018 Kevin Atkinson, used under its permissive license.</p>
@@ -577,7 +579,7 @@ body.keys .chev { display: none; }
     <p class="when" id="t-when"></p>
     <hr>
     <p class="verdict" id="t-verdict"></p>
-    <p class="stamp" id="t-stamp" hidden></p>
+    <p class="stamp" id="t-stamp"></p>
     <p id="t-still" hidden></p>
     <p id="t-detail" hidden></p>
     <div class="punches" id="t-punches" aria-hidden="true"></div>
@@ -917,14 +919,14 @@ function stationsFound(key, par, inner) {
 // how many of the day's express stations you've found, as the ticket's paper says it
 function expressSaid(key, par, inner) {
   const total = inner.length, n = stationsFound(key, par, inner).length;
-  if (!n) return `${total} express stations, none found yet`;
-  return n < total ? `${n} of ${total} express stations found` : `All ${total} express stations found`;
+  if (!n) return `${total} express stations, none discovered yet`;
+  return n < total ? `${n} of ${total} express stations discovered` : `All ${total} express stations discovered`;
 }
 // and as a copied ticket says it, once you've found any
 function expressLine(key, par, inner) {
   const total = inner.length, n = stationsFound(key, par, inner).length;
   if (!n) return "";
-  return n < total ? `Express stations: ${n} of ${total}` : `All ${total} express stations`;
+  return n < total ? `Express stations discovered: ${n} of ${total}` : `All ${total} express stations discovered!`;
 }
 // a route with the loops taken out, where it came back to a stop it had made before.
 // the map lays its line out along this and draws the loops off it
@@ -986,7 +988,6 @@ const stops = () => game.route.length - 1;
 const nStops = (n) => (n === 1 ? "one stop" : `${n} stops`);
 // nothing is scored along the way. on arrival the route is set against the shortest one
 // through everyday words, and a longer route gets the chance to try again
-const shortest = () => stops() <= game.par;
 // what the ticket's stamp says. par is the shortest route through everyday words, and a rare
 // word can beat it, so a route at par only counts as the fastest when no rarer one runs shorter.
 // otherwise it kept to the timetable, and the line under the stamp says how short the shortcut
@@ -1133,6 +1134,7 @@ function arrive() {
   const had = stationsFound(game.date, game.par, game.net.inner).length;
   game.first = !ridden(game.date).length;
   game.ride = record();
+  $("ticket-btn").disabled = false;
   game.punched = stationsFound(game.date, game.par, game.net.inner).length - had;
   setTimeout(showTicket, reduced.matches ? 0 : 900);
 }
@@ -1225,48 +1227,49 @@ function paint() {
   $("prev-day").disabled = game.date <= FIRST;
   $("next-day").disabled = today;
   $("today").hidden = today;
-  $("share-btn").hidden = !arrivedOn(game.date);
+  // the ticket waits until you've arrived once
+  $("ticket-btn").disabled = !arrivedOn(game.date);
 }
 
 // ---------- Ticket ----------
-// the ticket names one ride, the one just finished or the day's best, then the day's express
-// stations. a fast first ride says so
-function ticketText(ride = { stops: stops(), hints: game.hints, first: game.first }) {
-  const head = `Departures No. ${trainNo(game.date)}, ${longDate(dateOf(game.date))}`;
+// the shared ticket tells the day without giving the way away: the best kind of route you found,
+// whether your first ride was already that good, and how many express stations you've discovered
+function ticketText() {
+  const key = game.date, rides = ridden(key), head = `Departures No. ${trainNo(key)}, ${longDate(dateOf(key))}`;
   // the date goes in the link even today, so it still boards this train tomorrow
-  const url = location.origin + location.pathname + "#" + new URLSearchParams({ day: game.date });
-  const fast = fastest(ride.stops);
-  return [
-    head,
-    `${up(game.from)} → ${up(game.to)}`,
-    nStops(ride.stops) + (fast ? ", " + fast.stamp.toLowerCase() + (ride.first ? ", first ride" : "") : "") + (ride.hints ? ", " + hintWords(ride.hints) : ""),
-    expressLine(game.date, game.par, game.net.inner),
-    url,
-  ].filter(Boolean).join("\n");
+  const url = location.origin + location.pathname + "#" + new URLSearchParams({ day: key });
+  const best = saved.days[key].stops, first = rides.length ? rides[0].stops.length - 1 : Infinity;
+  const onFirst = first <= best ? " on the first ride" : "";
+  const found = best < game.par ? `Found a shortcut ahead of the timetable${onFirst}!`
+    : best === game.par ? `Found an express route${onFirst}!`
+    : "Found a lovely scenic route!";
+  return [head, `${up(game.from)} → ${up(game.to)}`, found, expressLine(key, game.par, game.net.inner), url].filter(Boolean).join("\n");
 }
-// the ride Options puts on a ticket: the fewest stops, then the first ride, then the fewest
-// hints. routes are kept in the order they were first finished, so the first is the first ride
+// the ride the ticket shows when you come back to it: the fewest stops, then the first ride,
+// then the fewest hints. routes are kept in the order they were first finished
 function bestRide(key) {
   const routes = ridden(key);
-  if (!routes.length) return { stops: saved.days[key].stops, hints: 0, first: false };
-  return routes.map((r, i) => ({ stops: r.stops.length - 1, hints: r.hints || 0, first: i === 0 }))
+  if (!routes.length) return { stops: saved.days[key].stops, hints: 0, first: false, again: false };
+  return routes.map((r, i) => ({ stops: r.stops.length - 1, hints: r.hints || 0, first: i === 0, again: false }))
     .reduce((a, b) => (b.stops < a.stops || (b.stops === a.stops && !a.first && b.hints < a.hints) ? b : a));
 }
 function showTicket() {
-  if (!game.arrived) return;
-  const best = shortest();
+  if (!arrivedOn(game.date)) return;
+  const ride = game.arrived ? { stops: stops(), hints: game.hints, first: game.first, again: true } : bestRide(game.date);
+  const best = ride.stops <= game.par;
   $("t-journey").innerHTML = `${up(game.from)}<span>→</span>${up(game.to)}`;
   $("t-when").textContent = `${longDate(dateOf(game.date))} · No. ${trainNo(game.date)}`;
-  $("t-verdict").textContent = nStops(stops());
+  $("t-verdict").textContent = nStops(ride.stops);
   $("t-verdict").className = "verdict " + (best ? "best" : "longer");
-  const fast = fastest();
-  $("t-stamp").hidden = !fast;
-  $("t-stamp").textContent = fast ? fast.stamp : "";
-  $("t-still").hidden = !(fast && fast.still);
-  $("t-still").textContent = fast ? fast.still : "";
-  const first = !!fast && game.first;
-  $("t-detail").hidden = !game.hints && !first;
-  $("t-detail").textContent = first ? `On your first ride${game.hints ? ", with " + hintWords() : ""}.` : game.hints ? `With ${hintWords()}.` : "";
+  // a slow ride gets a stamp of its own, and the express's length to aim for
+  const fast = fastest(ride.stops) || { stamp: "Scenic route", still: `The express gets there in ${nStops(game.par)}.`, scenic: true };
+  $("t-stamp").textContent = fast.stamp;
+  $("t-stamp").classList.toggle("scenic", !!fast.scenic);
+  $("t-still").hidden = !fast.still;
+  $("t-still").textContent = fast.still;
+  const first = !fast.scenic && ride.first;
+  $("t-detail").hidden = !ride.hints && !first;
+  $("t-detail").textContent = first ? `On your first ride${ride.hints ? ", with " + hintWords(ride.hints) : ""}.` : ride.hints ? `With ${hintWords(ride.hints)}.` : "";
   // a hole for each express station, punched through for each one found
   const total = game.net.inner.length, n = stationsFound(game.date, game.par, game.net.inner).length, left = n < total;
   const rows = Math.ceil(total / 12);
@@ -1285,21 +1288,22 @@ function showTicket() {
     return hole;
   }));
   game.punched = 0;
-  $("t-routes").textContent = expressSaid(game.date, game.par, game.net.inner) + "." + (n && left ? " Ride the express again to find the rest." : "");
+  $("t-routes").textContent = expressSaid(game.date, game.par, game.net.inner) + "." + (!left ? "" : n ? " Find more fast routes to reveal the rest." : " Find a fast route to start revealing them.");
   $("t-routes").classList.toggle("all", !left);
-  // a longer route leads with another go at the same train, and so does a short one while the
-  // day has shortest routes left to find. otherwise sharing it comes first
-  const again = !best || left;
+  // straight after a ride, a longer route leads with another go at the same train, and so does a
+  // fast one while the day has express stations left to find. otherwise sharing it comes first.
+  // coming back to the ticket, Ride again would throw away a ride under way, so it isn't there
+  const again = ride.again && (!best || left);
+  $("t-retry").hidden = !ride.again;
   $("t-retry").classList.toggle("main", again);
   $("t-share").classList.toggle("main", !again);
   open("ticket");
 }
 
 // ---------- Sharing ----------
-// the ticket as text, shown as it will go, to copy or to post to Bluesky. from the ticket it's
-// the ride just finished; from Options it's the day's best
-function showShare(ride) {
-  const text = ticketText(ride);
+// the ticket as text, shown as it will go, to copy or to post to Bluesky
+function showShare() {
+  const text = ticketText();
   $("share-text").textContent = text;
   $("share-bsky").href = "https://bsky.app/intent/compose?text=" + encodeURIComponent(text);
   open("share", "#share-copy");
@@ -1442,8 +1446,8 @@ function track(x1, y1, x2, y2, lean = 0) {
 // stations you've found
 function expressKey(j, map, peek) {
   const total = j.net.inner.length;
-  if (!map.left) return `Express, ${nStops(j.par)}: all ${total} stations found`;
-  return `Express, ${nStops(j.par)}: ` + (map.found ? `${map.found} of ${total} stations found` : `${total} stations, none found yet`) + (peek ? ", the timetable's shown" : "");
+  if (!map.left) return `Express, ${nStops(j.par)}: all ${total} stations discovered`;
+  return `Express, ${nStops(j.par)}: ` + (map.found ? `${map.found} of ${total} stations discovered` : `${total} stations, none discovered yet`) + (peek ? ", the timetable's shown" : "");
 }
 function drawMap(host, keyList, ride) {
   const key = game.date, j = game;
@@ -1526,7 +1530,7 @@ function drawMap(host, keyList, ride) {
       ? (peek ? `The timetable's route, ${nStops(ln.words.length - 1)}: ${ln.words.map(up).join(", ")}.` : "")
       : `${ln.ride ? "This ride" : "A route"}, ${nStops(ln.ridden.length - 1)}: ${ln.ridden.map(up).join(", ")}.`);
   const express = expressKey(j, map, peek);
-  said.push(express + (map.left ? ". The express routes are drawn dotted, with the express stations you haven't found riding one greyed or blacked out." : "."));
+  said.push(express + (map.left ? ". The express routes are drawn dotted, with the express stations you haven't discovered riding one greyed or blacked out." : "."));
   svg.setAttribute("aria-label", `Route map from ${up(j.from)} to ${up(j.to)}. ` + said.filter(Boolean).join(" "));
   host.replaceChildren(svg);
   const item = (text, color, dotted, rare, tick) => {
@@ -1583,7 +1587,7 @@ function dayResult(key) {
   if (!rec || rec.stops == null) return { text: "Not ridden yet", best: false };
   const e = endsFor(key), par = rec.par ?? e.par, best = found(key, par);
   const total = e.inner.length, n = stationsFound(key, par, e.inner).length, every = best && n >= total;
-  const more = every ? `, all ${total} express stations found` : `, ${n} of ${total} express stations found`;
+  const more = every ? `, all ${total} express stations discovered` : `, ${n} of ${total} express stations discovered`;
   return { text: nStops(rec.stops) + (best ? more : ""), best, every };
 }
 function noteDay(key) {
@@ -1761,7 +1765,7 @@ document.addEventListener("visibilitychange", stopSpins);
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   // / closes the map as well as opening it
-  if (anyOpen()) { if (e.key === "Escape" || (e.key === "/" && !$("map").hidden)) { e.preventDefault(); closeAll(); } return; }
+  if (anyOpen()) { if (e.key === "Escape" || (e.key === "/" && !$("map").hidden) || (e.key === "." && !$("ticket").hidden)) { e.preventDefault(); closeAll(); } return; }
   if (e.target.matches("input:not([type=range]), textarea, select")) return;
   if (/^[a-z]$/i.test(e.key)) {
     e.preventDefault();
@@ -1781,6 +1785,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { e.preventDefault(); if (game.pend) back(); else open("options"); }
   else if (e.key === "?") { e.preventDefault(); open("card"); }
   else if (e.key === "/") { e.preventDefault(); showMap(); }
+  else if (e.key === ".") { e.preventDefault(); showTicket(); }
   else if (e.key === "[" || e.key === "]") { e.preventDefault(); stepDay(e.key === "[" ? -1 : 1); }
 });
 $("depart").addEventListener("click", depart);
@@ -1811,8 +1816,8 @@ $("service").addEventListener("click", showDays);
 $("prev-day").addEventListener("click", () => stepDay(-1));
 $("next-day").addEventListener("click", () => stepDay(1));
 $("rules").addEventListener("click", () => open("card"));
-$("t-share").addEventListener("click", () => showShare());
-$("share-btn").addEventListener("click", () => showShare(bestRide(game.date)));
+$("t-share").addEventListener("click", showShare);
+$("ticket-btn").addEventListener("click", () => showTicket());
 $("share-copy").addEventListener("click", copyShare);
 $("sound").addEventListener("click", () => setSound(!saved.sound));
 $("typewriter").addEventListener("click", () => { saved.keys = !keysOn(); save(); showKeys(); paint(); });
