@@ -370,12 +370,6 @@ button { font: inherit; color: inherit; }
 .cal-day .star.on path { fill: var(--brass); stroke: none; opacity: 1; }
 .cal-day.today { color: var(--amber); }
 .cal-day[aria-current="date"] { box-shadow: 0 0 0 2px var(--brass); }
-.cal-day.picked { color: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
-.cal-note { min-height: 3em; margin: 12px 0 0; text-align: center; font: 500 16px/1.4 var(--flapfont); letter-spacing: 0.08em; text-transform: uppercase; color: var(--glyph); }
-.placard .cal-note { margin: 12px 0 0; }
-.cal-note .when { color: var(--amber); }
-.cal-note .res { display: block; font: italic 15px/1.4 var(--serif); letter-spacing: 0; text-transform: none; color: var(--muted); }
-.cal-note .res.best { color: var(--green); }
 @media (max-width: 480px) {
   .placard.dark { padding: 22px 16px 18px; }
 }
@@ -588,8 +582,7 @@ body.keys .chev { display: none; }
       <button class="step" id="cal-next" type="button" aria-label="The month after" aria-keyshortcuts="PageDown"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 1l7 7-7 7-1.4-1.4L6.2 8 .6 2.4z"/></svg></button>
     </div>
     <div class="cal" id="cal" role="group" aria-labelledby="cal-month"></div>
-    <p class="cal-note" id="cal-note"></p>
-    <p class="fine">Pick a day to board its train (on a touch screen, tap once to see it and again to board), and swipe for another month. The lamp under a day lights amber once you've arrived and green once you've found an express route, and gets a brass ring once you've reached every express station by express. A star in the corner means the day has bonus stations, and it fills in once you've reached them all. Your results stay in this browser.</p>
+    <p class="fine">Pick a day to board its train, and swipe for another month. The lamp under a day lights amber once you've arrived and green once you've found an express route, and gets a brass ring once you've reached every express station by express. A star in the corner means the day has bonus stations, and it fills in once you've reached them all. Your results stay in this browser.</p>
   </div>
 </div>
 
@@ -888,7 +881,6 @@ function pickTrain(rand) {
 const pad = (n) => String(n).padStart(2, "0");
 function todayKey(d = new Date()) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 const longDate = (d = new Date()) => d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-const shortDate = (d) => d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 
 // ---------- Days ----------
 // every day has its own train, the same for everyone. the first ran the day the board opened,
@@ -1674,9 +1666,6 @@ function showMap() {
 // ---------- Earlier trains ----------
 // a calendar a month at a time, each day a little flap. pick one to board its train
 let calMonth = "", calFocus = "";
-// a touch screen has no hover to show a day's note, so a tap picks the day and shows it, and a
-// second tap on the same day boards its train. a click or a key boards it at once
-let calPicked = "", calPointer = "";
 const monthOf = (key) => key.slice(0, 7);
 function shiftMonth(month, n) { const d = dateOf(month + "-01"); d.setMonth(d.getMonth() + n); return monthOf(todayKey(d)); }
 // weeks start where the visitor's own calendar starts them, Sunday if the browser won't say
@@ -1696,15 +1685,6 @@ function dayResult(key) {
   const total = e.inner.length, n = stationsFound(key, par, e.inner).length, every = best && n >= total;
   const more = every ? `, all ${total} express stations reached` : `, ${n} of ${total} express stations reached`;
   return { text: nStops(rec.stops) + (best ? more : "") + bonus, best, every, bonuses: nb, stars };
-}
-function noteDay(key) {
-  const e = endsFor(key), r = dayResult(key);
-  const when = document.createElement("span"), res = document.createElement("span");
-  when.className = "when";
-  when.textContent = key === todayKey() ? "Today" : shortDate(dateOf(key));
-  res.className = "res" + (r.best ? " best" : "");
-  res.textContent = r.text + (key === calPicked ? ". Tap again to board." : "");
-  $("cal-note").replaceChildren(when, ` · ${up(e.from)} → ${up(e.to)}`, res);
 }
 function paintCal() {
   const today = todayKey();
@@ -1746,30 +1726,14 @@ function paintCal() {
     if (key === game.date) b.setAttribute("aria-current", "date");
     b.tabIndex = key === calFocus ? 0 : -1;
     b.setAttribute("aria-label", `${longDate(dateOf(key))}${key === today ? ", today" : ""}: ${up(e.from)} to ${up(e.to)}. ${r.text}.`);
-    b.classList.toggle("picked", key === calPicked);
-    b.addEventListener("click", () => {
-      // only a click a touch began counts as a tap; Enter, Space, and screen readers board at once
-      const tap = calPointer === "touch";
-      calPointer = "";
-      if (!tap || key === calPicked) { start(key); return; }
-      calPicked = calFocus = key;
-      $("cal").querySelectorAll(".cal-day").forEach((c) => {
-        c.classList.toggle("picked", c === b);
-        if (!c.disabled) c.tabIndex = c === b ? 0 : -1;
-      });
-      noteDay(key);
-    });
+    b.addEventListener("click", () => start(key));
     b.addEventListener("focus", () => {
       calFocus = key;
       $("cal").querySelectorAll(".cal-day").forEach((c) => { if (!c.disabled) c.tabIndex = c === b ? 0 : -1; });
-      noteDay(key);
     });
-    b.addEventListener("pointerenter", () => noteDay(key));
-    b.addEventListener("pointerleave", () => noteDay(calFocus));
     cells.push(b);
   }
   $("cal").replaceChildren(...cells);
-  noteDay(calFocus);
 }
 // arrows walk the days and weeks, Page Up and Page Down the months, as in most date pickers
 function calTo(key) {
@@ -1812,7 +1776,6 @@ function slideCal(n) {
 // own calendar. a swipe that ends over a day doesn't board its train
 let swipe = null;
 $("cal").addEventListener("pointerdown", (e) => {
-  calPointer = e.pointerType;
   swipe = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
 });
 $("cal").addEventListener("pointercancel", () => { swipe = null; });
@@ -1833,7 +1796,6 @@ addEventListener("pointerup", (e) => {
   if (inCal) $("cal").querySelector(".cal-day[tabindex='0']").focus();
 });
 function showDays() {
-  calPicked = "";
   calFocus = game.date;
   calMonth = monthOf(game.date);
   paintCal();
