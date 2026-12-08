@@ -340,7 +340,12 @@ button { font: inherit; color: inherit; }
 .cal-head { display: flex; align-items: center; justify-content: space-between; margin: -4px -8px 6px; }
 .cal-month { margin: 0; font: 500 18px/1 var(--flapfont); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream); }
 .placard .cal-head .cal-month { margin: 0; }
-.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; touch-action: pan-y; }
+/* a swipe slides the next month in from the side it came from */
+.cal.from-next { animation: cal-in-next 0.2s ease-out; }
+.cal.from-prev { animation: cal-in-prev 0.2s ease-out; }
+@keyframes cal-in-next { from { transform: translateX(24px); opacity: 0.3; } }
+@keyframes cal-in-prev { from { transform: translateX(-24px); opacity: 0.3; } }
 .cal .wd { padding-bottom: 2px; text-align: center; font: 500 13px/1 var(--flapfont); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .cal-day {
   position: relative; height: 46px; padding: 0 0 7px; border: 0; border-radius: 4px; cursor: pointer;
@@ -359,6 +364,8 @@ button { font: inherit; color: inherit; }
 .cal-day.rode::after { background: var(--amber); }
 .cal-day.best::after { background: var(--green); box-shadow: 0 0 6px rgba(143, 214, 154, 0.7); }
 .cal-day.every::after { box-shadow: 0 0 0 1.5px var(--flap-bot), 0 0 0 3px var(--brass), 0 0 8px rgba(143, 214, 154, 0.8); }
+/* and a brass star in the corner once you've reached every bonus station */
+.cal-day .star { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; fill: var(--brass); }
 .cal-day.today { color: var(--amber); }
 .cal-day[aria-current="date"] { box-shadow: 0 0 0 2px var(--brass); }
 .cal-note { min-height: 3em; margin: 12px 0 0; text-align: center; font: 500 16px/1.4 var(--flapfont); letter-spacing: 0.08em; text-transform: uppercase; color: var(--glyph); }
@@ -579,7 +586,7 @@ body.keys .chev { display: none; }
     </div>
     <div class="cal" id="cal" role="group" aria-labelledby="cal-month"></div>
     <p class="cal-note" id="cal-note"></p>
-    <p class="fine">Pick a day to board its train. The lamp under a day lights amber once you've arrived and green once you've found an express route, and gets a brass ring once you've reached every express station by express. Your results stay in this browser.</p>
+    <p class="fine">Pick a day to board its train, and swipe for another month. The lamp under a day lights amber once you've arrived and green once you've found an express route, and gets a brass ring once you've reached every express station by express. A brass star in the corner means you've reached every bonus station too. Your results stay in this browser.</p>
   </div>
 </div>
 
@@ -892,7 +899,7 @@ const trainFor = (key) => pickTrain(seeded("departures:" + key));
 // the list of trains only needs each one's ends, so keep those and let the rest go
 const endsCache = new Map();
 function endsFor(key) {
-  if (!endsCache.has(key)) { const j = trainFor(key); endsCache.set(key, { from: j.from, to: j.to, par: j.par, inner: j.net.inner }); }
+  if (!endsCache.has(key)) { const j = trainFor(key); endsCache.set(key, { from: j.from, to: j.to, par: j.par, inner: j.net.inner, bpar: j.bpar, bonus: j.bonus }); }
   return endsCache.get(key);
 }
 
@@ -1678,7 +1685,10 @@ function dayResult(key) {
   const e = endsFor(key), par = rec.par ?? e.par, best = found(key, par);
   const total = e.inner.length, n = stationsFound(key, par, e.inner).length, every = best && n >= total;
   const more = every ? `, all ${total} express stations reached` : `, ${n} of ${total} express stations reached`;
-  return { text: nStops(rec.stops) + (best ? more : ""), best, every };
+  // a day with no bonus stations has none to reach, so it never gets a star
+  const stars = e.bonus.length && bonusFound(key, e.bpar, e.bonus).length >= e.bonus.length;
+  const bonus = !stars ? "" : e.bonus.length === 1 ? ", the bonus station too" : `, all ${e.bonus.length} bonus stations too`;
+  return { text: nStops(rec.stops) + (best ? more : "") + bonus, best, every, stars };
 }
 function noteDay(key) {
   const e = endsFor(key), r = dayResult(key);
@@ -1720,6 +1730,11 @@ function paintCal() {
     const e = endsFor(key), r = dayResult(key), rec = saved.days[key];
     if (rec && rec.stops != null) b.classList.add(r.best ? "best" : "rode");
     b.classList.toggle("every", !!r.every);
+    if (r.stars) {
+      const star = svgEl("svg", { viewBox: "0 0 20 20", class: "star", "aria-hidden": "true" });
+      star.append(svgEl("path", { d: STAR }));
+      b.append(star);
+    }
     b.classList.toggle("today", key === today);
     if (key === game.date) b.setAttribute("aria-current", "date");
     b.tabIndex = key === calFocus ? 0 : -1;
@@ -1758,14 +1773,45 @@ $("cal").addEventListener("keydown", (e) => {
   }
 });
 function stepMonth(n) {
+  const btn = $(n < 0 ? "cal-prev" : "cal-next"), had = document.activeElement === btn;
   calMonth = shiftMonth(calMonth, n);
   paintCal();
+  slideCal(n);
   // a step to the end of the range takes its arrow away, so focus moves to the other one
-  const btn = $(n < 0 ? "cal-prev" : "cal-next");
-  if (btn.disabled) $(n < 0 ? "cal-next" : "cal-prev").focus();
+  if (had && btn.disabled) $(n < 0 ? "cal-next" : "cal-prev").focus();
 }
 $("cal-prev").addEventListener("click", () => stepMonth(-1));
 $("cal-next").addEventListener("click", () => stepMonth(1));
+function slideCal(n) {
+  const cal = $("cal");
+  cal.classList.remove("from-next", "from-prev");
+  if (reduced.matches) return;
+  void cal.offsetWidth;
+  cal.classList.add(n < 0 ? "from-prev" : "from-next");
+}
+// swipe the calendar left for the month after and right for the month before, as on a phone's
+// own calendar. a swipe that ends over a day doesn't board its train
+let swipe = null;
+$("cal").addEventListener("pointerdown", (e) => {
+  swipe = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+});
+$("cal").addEventListener("pointercancel", () => { swipe = null; });
+addEventListener("pointerup", (e) => {
+  if (!swipe || e.pointerId !== swipe.id) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+  swipe = null;
+  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const n = dx < 0 ? 1 : -1;
+  // the click that can follow this pointerup comes before any timer, so swallow just that one
+  const swallow = (c) => { c.stopPropagation(); c.preventDefault(); };
+  addEventListener("click", swallow, { capture: true, once: true });
+  setTimeout(() => removeEventListener("click", swallow, true), 0);
+  if ($(n < 0 ? "cal-prev" : "cal-next").disabled) return;
+  // the day that had focus went with its month, so the new month's day takes it
+  const inCal = $("cal").contains(document.activeElement);
+  stepMonth(n);
+  if (inCal) $("cal").querySelector(".cal-day[tabindex='0']").focus();
+});
 function showDays() {
   calFocus = game.date;
   calMonth = monthOf(game.date);
