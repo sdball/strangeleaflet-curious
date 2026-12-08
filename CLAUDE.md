@@ -240,7 +240,7 @@ Guides are long, hands-on walkthroughs you work through over several sittings. `
 
   Advertise shortcuts with `aria-keyshortcuts` and `<kbd>` in the captions.
 - State worth sharing goes in the URL hash via `URLSearchParams` and `history.replaceState` (see `bitfield-explorer`, `minifloat-ruler`), with a footer line saying the link is shareable. Per-visitor preferences may use `localStorage`, always wrapped in `try/catch`.
-- Audio uses the Web Audio API. On iOS, set `navigator.audioSession.type = "playback"`, resume when the state isn't `"running"`, and resume on `pointerup`/`touchend`/`keydown` since a touch `pointerdown` doesn't count as a gesture. See `morse-code`. Games use `"playback"` too (`hardpoint` tried `"ambient"`, and on a phone with the silent switch on it seemed broken), so give them their own Sound toggle.
+- Audio uses the Web Audio API. On iOS, set `navigator.audioSession.type = "playback"`, resume when the state isn't `"running"`, and resume on `pointerup`/`touchend`/`keydown` since a touch `pointerdown` doesn't count as a gesture. See `morse-code`. iOS can also leave a context stuck (interrupted, never resuming, or running without a sound) until a reload, so `ac()` closes it and makes a new one on the next gesture after the page was hidden or a resume didn't take; anything held or looping on the old context has to start over on the new one (see `ac()` in `departures`, and `cozy-submarine`'s held sounds). Games use `"playback"` too (`hardpoint` tried `"ambient"`, and on a phone with the silent switch on it seemed broken), so give them their own Sound toggle.
 
 ## Sound effects
 

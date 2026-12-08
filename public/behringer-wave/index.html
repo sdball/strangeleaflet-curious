@@ -4752,7 +4752,7 @@ var waveEngine = (function(){
   // previous owner is told so it can reset its controls.
   var voice = {
     ctx: null, gain: null, ready: null, post: function(){},
-    owner: null, onLose: null,
+    owner: null, onLose: null, stale: false, tried: 0,
     supported: !!AudioCtx,
 
     // Build the audio graph once: worklet if the browser will load it,
@@ -4766,12 +4766,14 @@ var waveEngine = (function(){
       function useWorklet(){
         var url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
         return ctx.audioWorklet.addModule(url).then(function(){
+          if(self.ctx !== ctx) return; // a newer context took over while this one loaded
           var node = new AudioWorkletNode(ctx, 'wave-voice', { outputChannelCount: [1] });
           node.connect(self.gain);
           self.post = function(msg){ node.port.postMessage(msg); };
         });
       }
       function useScriptProcessor(){
+        if(self.ctx !== ctx) return;
         var dsp = createDsp(ctx.sampleRate);
         var node = ctx.createScriptProcessor(1024, 1, 1);
         node.onaudioprocess = function(e){ dsp.render(e.outputBuffer.getChannelData(0)); };
@@ -4794,10 +4796,25 @@ var waveEngine = (function(){
       this.owner = owner;
       this.onLose = onLose;
       if(!AudioCtx) return Promise.reject(new Error('Web Audio is not available'));
+      // iOS can leave a context stuck after calls, app switches, and other apps' sound:
+      // "interrupted", suspended however often it's resumed, or running without a sound.
+      // Reloading the page fixed it because it makes a new one, so after the page is hidden,
+      // or a resume that didn't take, the next click builds the voice again on a new one.
+      var ctx = this.ctx;
+      if(ctx && (this.stale || ctx.state === 'interrupted' || ctx.state === 'closed' ||
+          (ctx.state !== 'running' && this.tried && performance.now() - this.tried > 1000))){
+        if(ctx.close) ctx.close().catch(function(){});
+        this.ctx = this.gain = this.ready = this.keepAlive = null;
+        this.post = function(){};
+        this.tried = 0;
+      }
+      this.stale = false;
       if(!this.ctx){
         this.ctx = new AudioCtx();
         if(navigator.audioSession) navigator.audioSession.type = 'playback'; // play despite iOS silent switch
       }
+      if(this.ctx.state === 'running') this.tried = 0;
+      else if(!this.tried) this.tried = performance.now();
       var resumed = this.ctx.resume();
       if(!this.ready) this.ready = this.setup();
       return Promise.all([resumed, this.ready]);
@@ -4830,7 +4847,9 @@ var waveEngine = (function(){
 
   // Fall silent when the tab is hidden, and let the owner reset its controls.
   document.addEventListener('visibilitychange', function(){
-    if(!document.hidden || !voice.owner) return;
+    if(!document.hidden) return;
+    if(voice.ctx) voice.stale = true;
+    if(!voice.owner) return;
     var lose = voice.onLose;
     voice.release(voice.owner);
     if(lose) lose();

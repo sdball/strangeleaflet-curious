@@ -571,18 +571,36 @@ const normalize = (text) => text.toUpperCase()
 
 // ---------- Audio ----------
 
-let audio = null;
+let audio = null, stale = false, tried = 0;
 let soundOn = true;
 
 function ac() {
+  // iOS can leave a context stuck after calls, app switches, and other apps' sound: "interrupted",
+  // suspended however often it's resumed, or running without a sound. reloading the page fixed it
+  // because it makes a new one, so after the page is hidden, or a resume that didn't take, the
+  // next tap makes a new one here instead
+  if (audio && (stale || audio.state === "interrupted" || audio.state === "closed"
+      || (audio.state !== "running" && tried && performance.now() - tried > 1000))) {
+    // a message or the key's tone playing on the old context stops with it
+    stopPlaying();
+    keyTone = null;
+    if (audio.close) audio.close().catch(() => {});
+    audio = null;
+    tried = 0;
+  }
+  stale = false;
   if (!audio) {
     audio = new (window.AudioContext || window.webkitAudioContext)();
     if (navigator.audioSession) navigator.audioSession.type = "playback"; // play despite iOS silent switch
   }
-  // iOS can also leave the context "interrupted" (calls, app switches, locking)
-  if (audio.state !== "running") audio.resume();
+  if (audio.state === "running") tried = 0;
+  else {
+    if (!tried) tried = performance.now();
+    audio.resume().catch(() => { stale = true; });
+  }
   return audio;
 }
+document.addEventListener("visibilitychange", () => { if (document.hidden && audio) stale = true; });
 
 // A touch pointerdown doesn't count as a user gesture, so pressing the key can't
 // start audio on phones. Resume from every gesture that does count, wherever it

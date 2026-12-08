@@ -2746,8 +2746,19 @@ function hud(dt) {
 const prefs = { sound: false };
 try { prefs.sound = localStorage.getItem('cozy-submarine.sound') === 'on'; } catch (e) {}
 function savePrefs() { try { localStorage.setItem('cozy-submarine.sound', prefs.sound ? 'on' : 'off'); } catch (e) {} }
-let audio = null, master = null, noiseBuf = null;
+let audio = null, master = null, noiseBuf = null, stale = false, tried = 0;
 function ac() {
+  // iOS can leave a context stuck after calls, app switches, and other apps' sound: "interrupted",
+  // suspended however often it's resumed, or running without a sound. reloading the page fixed it
+  // because it makes a new one, so after the page is hidden, or a resume that didn't take, the
+  // next tap makes a new one here instead
+  if (audio && (stale || audio.state === 'interrupted' || audio.state === 'closed'
+      || (audio.state !== 'running' && tried && performance.now() - tried > 1000))) {
+    if (audio.close) audio.close().catch(() => {});
+    audio = null;
+    tried = 0;
+  }
+  stale = false;
   if (!audio) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -2768,10 +2779,14 @@ function ac() {
     const ch = noiseBuf.getChannelData(0);
     for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
   }
-  // iOS can leave the context suspended or "interrupted" after calls and app switches
-  if (audio.state !== 'running') audio.resume();
+  if (audio.state === 'running') tried = 0;
+  else {
+    if (!tried) tried = performance.now();
+    audio.resume().catch(() => { stale = true; });
+  }
   return audio;
 }
+document.addEventListener('visibilitychange', () => { if (document.hidden && audio) stale = true; });
 // a touch pointerdown doesn't count as a gesture, so start and resume audio from the ones that do
 ['pointerup', 'touchend', 'keydown'].forEach((t) =>
   document.addEventListener(t, () => { if (prefs.sound) ac(); }, { capture: true, passive: true }));
@@ -2947,6 +2962,7 @@ const ambient = { creak: 30, drip: 2 };
 // the steady sounds run the whole time, each turned up and down as you go. restarting them on a
 // timer would swell and fade on every restart, and that beat is what steady sounds avoid
 const held = {};
+let heldOn = null;
 const steady = (id, level, pitch = 1) => { held[id] ||= sustain(id); if (held[id]) held[id].set(level, pitch); };
 function listenTick(dt) {
   const a = live();
@@ -2954,6 +2970,8 @@ function listenTick(dt) {
     for (const id in held) { if (held[id]) held[id].stop(); delete held[id]; }
     return;
   }
+  // a new context, made after the old one got stuck, starts the steady sounds over on it
+  if (heldOn !== a) { for (const id in held) delete held[id]; heldOn = a; }
   const m = subDepth(), up = atSurface(), moving = Math.min(1, (Math.abs(sub.vx) + Math.abs(sub.vy)) / 40);
   for (const k in ambient) ambient[k] -= dt;
   // the wind gusts on its own slow noise, harder and higher in rough weather

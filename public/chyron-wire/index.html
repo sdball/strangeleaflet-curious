@@ -649,9 +649,20 @@ const SOUNDS = {
     { "kind": "tone", "wave": "sawtooth", "freq": 1460, "gain": 0.295, "attack": 0.001, "hold": 0.00633, "dur": 0.00772, "vary": 0.052 }
   ] }
 };
-let audio = null, master = null;
+let audio = null, master = null, stale = false, tried = 0;
 // called only from a click, tap, or key, since browsers start audio only from one of those
 function ac() {
+  // iOS can leave a context stuck after calls, app switches, and other apps' sound: "interrupted",
+  // suspended however often it's resumed, or running without a sound. reloading the page fixed it
+  // because it makes a new one, so after the page is hidden, or a resume that didn't take, the
+  // next tap makes a new one here instead
+  if (audio && (stale || audio.state === "interrupted" || audio.state === "closed"
+      || (audio.state !== "running" && tried && performance.now() - tried > 1000))) {
+    if (audio.close) audio.close().catch(() => {});
+    audio = null;
+    tried = 0;
+  }
+  stale = false;
   if (!audio) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -669,10 +680,14 @@ function ac() {
     master.gain.value = 0.8;
     master.connect(comp).connect(audio.destination);
   }
-  // iOS can leave the context suspended or "interrupted" after calls and app switches
-  if (audio.state !== "running") audio.resume();
+  if (audio.state === "running") tried = 0;
+  else {
+    if (!tried) tried = performance.now();
+    audio.resume().catch(() => { stale = true; });
+  }
   return audio;
 }
+document.addEventListener("visibilitychange", () => { if (document.hidden && audio) stale = true; });
 // a gain that jumps up over attack seconds, stays up for hold, then dies away by dur
 function env(a, t, peak, attack, dur, hold = 0) {
   const g = a.createGain();
