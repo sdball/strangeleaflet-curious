@@ -1267,7 +1267,7 @@ function ticketText() {
   const onFirst = first <= best ? " on the first ride" : "";
   const found = best < game.par ? `Found a shortcut ahead of the timetable${onFirst}!`
     : best === game.par ? `Found an express route${onFirst}!`
-    : "Found a lovely scenic route!";
+    : `Found a lovely scenic route of ${nStops(best)}!`;
   return [head, `${up(game.from)} → ${up(game.to)}`, found, expressLine(key, game.par, game.net.inner), bonusLine(key, game), url].filter(Boolean).join("\n");
 }
 // the ride the ticket shows when you come back to it: the fewest stops, then the first ride,
