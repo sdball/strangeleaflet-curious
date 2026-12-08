@@ -897,11 +897,13 @@ function endsFor(key) {
 }
 
 // ---------- Saved things ----------
-// sound, the typewriter, and every route you finish stay in this browser only. a day keeps
-// { par, stops, routes }: stops is your fewest, and routes are the distinct ones you've finished
-let saved = { sound: true, days: {} };
+// sound, the typewriter, every route you finish, and the one under way stay in this browser
+// only. a day keeps { par, stops, routes }: stops is your fewest, and routes are the distinct
+// ones you've finished
+let saved = { sound: true, days: {}, underway: {} };
 try { Object.assign(saved, JSON.parse(localStorage.getItem("departures") || "{}")); } catch (e) {}
 if (!saved.days || typeof saved.days !== "object") saved.days = {};
+if (!saved.underway || typeof saved.underway !== "object") saved.underway = {};
 function save() { try { localStorage.setItem("departures", JSON.stringify(saved)); } catch (e) {} }
 const ridden = (key) => (saved.days[key] && Array.isArray(saved.days[key].routes) ? saved.days[key].routes : []);
 const arrivedOn = (key) => !!saved.days[key] && (saved.days[key].stops != null || ridden(key).length > 0);
@@ -977,14 +979,23 @@ function record() {
 
 // ---------- State ----------
 let game = null;
-// a route part way along waits on its day while you look at another, for this visit
-const underway = {};
+// a route part way along waits on its day while you look at another, and through a reload,
+// which a phone's browser may do on its own when you come back to it
+function keep() {
+  if (!game.arrived && (game.route.length > 1 || game.hints)) saved.underway[game.date] = { route: game.route.slice(), hints: game.hints };
+  else delete saved.underway[game.date];
+  save();
+}
+// a kept ride, if it still starts where the train does and stops only at stations
+function keptRide(key, j) {
+  const k = saved.underway[key];
+  if (!k || !Array.isArray(k.route) || k.route[0] !== j.from || !k.route.every((w) => INDEX.has(w))) return null;
+  return { route: k.route.slice(), hints: Number(k.hints) || 0 };
+}
 // board a day's train. again starts it over from the first stop
 function start(key, again = false) {
-  if (game && !game.arrived && game.route.length > 1) underway[game.date] = { route: game.route, hints: game.hints };
   const j = trainFor(key);
-  const kept = !again && underway[key];
-  delete underway[key];
+  const kept = !again && keptRide(key, j);
   game = {
     ...j, date: key, ride: "",
     route: kept ? kept.route : [j.from], pend: null, sel: 0, hints: kept ? kept.hints : 0,
@@ -996,6 +1007,7 @@ function start(key, again = false) {
   history.replaceState(null, "", location.pathname + location.search + tail);
   $("timetable").setAttribute("aria-pressed", "false");
   for (let c = 0; c < 4; c++) setFlap(c, here()[c], false);
+  keep();
   paint();
   say(key === todayKey() ? "" : `${longDate(dateOf(key))}: ${up(j.from)} to ${up(j.to)}.`);
 }
@@ -1132,6 +1144,7 @@ function depart() {
   game.route.push(w);
   game.pend = null;
   if (w === game.to) return arrive();
+  keep();
   play("depart");
   paint();
   say(`${up(w)}.`);
@@ -1141,6 +1154,7 @@ function back() {
   if (game.route.length < 2) { say("You're at the start already."); return; }
   if (game.arrived) { game.arrived = false; closeAll(); }
   game.route.pop();
+  keep();
   for (let c = 0; c < 4; c++) setFlap(c, here()[c], false);
   paint();
   say(`Back at ${up(here())}.`);
@@ -1156,6 +1170,7 @@ function arrive() {
   const had = stationsFound(game.date, game.par, game.net.inner).length, hadStars = bonusFound(game.date, game.bpar, game.bonus).length;
   game.first = !ridden(game.date).length;
   game.ride = record();
+  keep();
   $("ticket-btn").disabled = false;
   game.punched = stationsFound(game.date, game.par, game.net.inner).length - had;
   game.starred = bonusFound(game.date, game.bpar, game.bonus).length - hadStars;
@@ -1173,6 +1188,7 @@ function hint() {
   // the hint turns the one flap that changes; you still press Depart
   const v = WORDS[i], col = [...v].findIndex((ch, c) => ch !== here()[c]);
   game.hints++;
+  keep();
   game.sel = col;
   turnTo(col, v[col]);
   say(`Hint: ${up(v)}.`);
@@ -1986,8 +2002,19 @@ function tickClock() {
 
 // ---------- Sound ----------
 // every sound is built on the spot from oscillators and filtered noise, so there are no audio files
-let audio = null, master = null, noiseBuf = null;
+let audio = null, master = null, noiseBuf = null, stale = false, tried = 0;
 function ac() {
+  // iOS can leave a context stuck after calls, app switches, and other apps' sound: "interrupted",
+  // suspended however often it's resumed, or running without a sound. reloading the page fixed it
+  // because it makes a new one, so after the page is hidden, or a resume that didn't take, the
+  // next tap makes a new one here instead
+  if (audio && (stale || audio.state === "interrupted" || audio.state === "closed"
+      || (audio.state !== "running" && tried && performance.now() - tried > 1000))) {
+    if (audio.close) audio.close().catch(() => {});
+    audio = null;
+    tried = 0;
+  }
+  stale = false;
   if (!audio) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -2008,10 +2035,14 @@ function ac() {
     const ch = noiseBuf.getChannelData(0);
     for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
   }
-  // iOS can leave the context suspended or "interrupted" after calls and app switches
-  if (audio.state !== "running") audio.resume();
+  if (audio.state === "running") tried = 0;
+  else {
+    if (!tried) tried = performance.now();
+    audio.resume().catch(() => { stale = true; });
+  }
   return audio;
 }
+document.addEventListener("visibilitychange", () => { if (document.hidden && audio) stale = true; });
 // a touch pointerdown doesn't count as a gesture, so start and resume audio from the ones that do
 ["pointerup", "touchend", "keydown"].forEach((t) =>
   document.addEventListener(t, () => { if (saved.sound) ac(); }, { capture: true, passive: true }));
