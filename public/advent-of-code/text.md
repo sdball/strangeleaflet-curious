@@ -70,11 +70,13 @@ A map lists the passages between caves, like `start-A` and `A-end`. Big caves, w
 
 <!-- #2021-12-part-1 -->
 
-**How many paths visit each small cave at most once?** The search walks one path at a time, depth first. It goes as deep as it can, counts a path when it reaches end, then backs up and tries the next passage. In a puzzle input no two big caves are joined, and that's what stops the search from bouncing between two of them forever.
+**How many paths visit each small cave at most once?** The search goes depth first, one cave a step. It takes the first exit it hasn't searched, and when it reaches end or a dead end it backs up to the last cave with an exit left. The number on an exit counts the paths found that way, and it fills in green once everything past that exit is searched. **A cave's count is the sum of its exits' counts**, so the answer is the sum at start.
+
+Walk it yourself, too. Tap any cave with a green ring to go there, or a cave behind you to back up. Step searches on from wherever you stop.
 
 <!-- #2021-12-part-2 -->
 
-**Now one small cave per path may be visited twice**, though start and end still only once. The search carries one more fact along each path: whether it has spent its second visit yet. That one fact multiplies the number of paths many times over. The cave visited twice is ringed in gold.
+**Now one small cave per path may be visited twice**, though start and end still only once. The search carries one more fact along each path: whether it has spent its second visit yet. Until it has, the small caves behind you stay open, and that multiplies the number of paths many times over. The cave visited twice is ringed in gold.
 
 <!-- #2021-13 -->
 
@@ -94,7 +96,9 @@ The cave walls are covered in chitons, and a map gives the risk of entering each
 
 <!-- #2021-15-part-1 -->
 
-The search is Dijkstra's algorithm. It settles squares in order of how cheaply they can be reached, so once a square is settled, its cost is final. Each step of the board settles every square that costs exactly one more than the last. The settled region spreads out faster where the risks are low, until it reaches the far corner. Then the path is traced back.
+The search is Dijkstra's algorithm. It settles squares in order of how cheaply they can be reached, so once a square is settled, its cost is final. Each step of the board settles every square that costs exactly one more than the last. The settled region spreads out faster where the risks are low, until it reaches the far corner.
+
+**Then the path is traced back, one square a step.** What a square costs is its own risk plus the cost of the square before it. Take the risk away, and the path came from a neighbor that costs exactly what's left. On a small map, the squares around the end of the line show their costs so you can check.
 
 <!-- #2021-15-part-2 -->
 

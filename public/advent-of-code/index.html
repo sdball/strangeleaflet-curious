@@ -230,6 +230,22 @@ h2 { font: 600 1.7rem/1.2 var(--serif); margin: 0 0 .75rem; }
 .speed input { width: 100%; min-height: 40px; accent-color: var(--accent); }
 .speed output { font: .85rem var(--mono); color: var(--muted); grid-column: 1 / -1; margin-top: -.4rem; }
 
+.walk-to { display: flex; flex-wrap: wrap; gap: .4rem; }
+.walk-to button {
+  font: 600 .9rem var(--mono);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .6rem;
+  color: var(--muted);
+  background: transparent;
+  border: 2px dashed var(--edge);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.walk-to button[aria-disabled="true"] { opacity: .6; cursor: default; }
+.walk-to .behind { color: var(--accent); border: 2px solid var(--edge); background: var(--sheet); }
+.walk-to .open { color: var(--ink); border: 2px solid var(--pine); background: var(--sheet); }
+
 .own { display: grid; gap: .5rem; }
 .own[hidden] { display: none; }
 .own textarea {
@@ -315,6 +331,8 @@ details.input pre {
   .calendar { padding: .6rem .55rem .7rem; }
   .doors { gap: .3rem; }
   .door .inside { font-size: 1.3rem; }
+  /* room for three lines, so a caption that changes length doesn't move the page */
+  .caption { min-height: 4.8em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .door .leaf { transition: none; }
@@ -476,12 +494,13 @@ details.input pre {
     </div>
     <div class="part-text" data-door="2021-12" data-part="1" hidden>
       <!-- md: text.md#2021-12-part-1 -->
-      <p><b>How many paths visit each small cave at most once?</b> The search walks one path at a time, depth first. It goes as deep as it can, counts a path when it reaches end, then backs up and tries the next passage. In a puzzle input no two big caves are joined, and that's what stops the search from bouncing between two of them forever.</p>
+      <p><b>How many paths visit each small cave at most once?</b> The search goes depth first, one cave a step. It takes the first exit it hasn't searched, and when it reaches end or a dead end it backs up to the last cave with an exit left. The number on an exit counts the paths found that way, and it fills in green once everything past that exit is searched. <b>A cave's count is the sum of its exits' counts</b>, so the answer is the sum at start.</p>
+      <p>Walk it yourself, too. Tap any cave with a green ring to go there, or a cave behind you to back up. Step searches on from wherever you stop.</p>
       <!-- /md -->
     </div>
     <div class="part-text" data-door="2021-12" data-part="2" hidden>
       <!-- md: text.md#2021-12-part-2 -->
-      <p><b>Now one small cave per path may be visited twice</b>, though start and end still only once. The search carries one more fact along each path: whether it has spent its second visit yet. That one fact multiplies the number of paths many times over. The cave visited twice is ringed in gold.</p>
+      <p><b>Now one small cave per path may be visited twice</b>, though start and end still only once. The search carries one more fact along each path: whether it has spent its second visit yet. Until it has, the small caves behind you stay open, and that multiplies the number of paths many times over. The cave visited twice is ringed in gold.</p>
       <!-- /md -->
     </div>
     <div class="part-text" data-door="2021-13" data-part="1" hidden>
@@ -496,7 +515,8 @@ details.input pre {
     </div>
     <div class="part-text" data-door="2021-15" data-part="1" hidden>
       <!-- md: text.md#2021-15-part-1 -->
-      <p>The search is Dijkstra's algorithm. It settles squares in order of how cheaply they can be reached, so once a square is settled, its cost is final. Each step of the board settles every square that costs exactly one more than the last. The settled region spreads out faster where the risks are low, until it reaches the far corner. Then the path is traced back.</p>
+      <p>The search is Dijkstra's algorithm. It settles squares in order of how cheaply they can be reached, so once a square is settled, its cost is final. Each step of the board settles every square that costs exactly one more than the last. The settled region spreads out faster where the risks are low, until it reaches the far corner.</p>
+      <p><b>Then the path is traced back, one square a step.</b> What a square costs is its own risk plus the cost of the square before it. Take the risk away, and the path came from a neighbor that costs exactly what's left. On a small map, the squares around the end of the line show their costs so you can check.</p>
       <!-- /md -->
     </div>
     <div class="part-text" data-door="2021-15" data-part="2" hidden>
@@ -547,6 +567,11 @@ details.input pre {
             <button type="button" class="btn" id="rewind" aria-keyshortcuts="R">Rewind<kbd>R</kbd></button>
             <button type="button" class="btn" id="end" aria-keyshortcuts="E">End<kbd>E</kbd></button>
           </div>
+        </div>
+
+        <div id="walk" hidden>
+          <p class="lbl" id="walk-l">Walk to</p>
+          <div class="walk-to" id="walk-to" role="group" aria-labelledby="walk-l"></div>
         </div>
 
         <div class="speed">
@@ -1507,32 +1532,24 @@ const OCTOPUS = {
 
 // ---------- 2021 Day 12: Passage Pathing ----------
 
-// walks every path from start to end, depth first, handing them out one at a time
-function* cavePaths(adj, allowTwice) {
-  const path = ["start"], visits = new Map([["start", 1]]);
-  function* go(node, twice) {
-    if (node === "end") { yield { nodes: path.slice(), twice }; return; }
-    for (const nb of adj.get(node)) {
-      if (nb === "start") continue;
-      const v = visits.get(nb) || 0;
-      let used = twice;
-      if (nb === nb.toLowerCase() && v >= 1) {
-        if (!allowTwice || twice) continue;
-        used = nb;
-      }
-      visits.set(nb, v + 1);
-      path.push(nb);
-      yield* go(nb, used);
-      path.pop();
-      visits.set(nb, v);
-    }
-  }
-  yield* go("start", null);
-}
-
+// counts the paths from start to end, giving up just past cap
 function countCavePaths(adj, allowTwice, cap) {
   let n = 0;
-  for (const _ of cavePaths(adj, allowTwice)) if (++n > cap) break;
+  const used = new Set();
+  const go = (cave, spent) => {
+    if (n > cap) return;
+    if (cave === "end") { n++; return; }
+    for (const nb of adj.get(cave)) {
+      if (nb === "start") continue;
+      const again = used.has(nb);
+      if (again && spent) continue;
+      const mark = !again && nb === nb.toLowerCase();
+      if (mark) used.add(nb);
+      go(nb, spent || again);
+      if (mark) used.delete(nb);
+    }
+  };
+  go("start", !allowTwice);
   return n;
 }
 
@@ -1596,7 +1613,8 @@ function readCaves(input) {
 const CAVES = {
   id: "2021-12", year: 2021, day: 12, title: "Passage Pathing", picture: "🧭",
   code: "lib/aoc/y2021/day12.ex",
-  speeds: { small: [2, 3], large: [5, 6] },
+  speeds: { small: [1, 2], large: [5, 6] },
+  tween: 350,
   generate(r, size) {
     const small = size === "small";
     for (;;) {
@@ -1632,60 +1650,192 @@ const CAVES = {
     return { adj, edges, nodes, pos: layoutCaves(nodes, edges) };
   },
   start({ adj, edges, nodes, pos }, part) {
-    const gen = cavePaths(adj, part === 2);
-    let ahead = gen.next();
-    const finished = (f) => !run.more() && f === run.frames[run.frames.length - 1];
+    // The search is a tree of moves: one node for each way of walking in from start. It grows as
+    // caves are entered. left counts the exits not searched yet, found the paths that went this way.
+    const cave = (name, up, twice) => ({ name, up, twice, depth: up ? up.depth + 1 : 0, kids: null, left: 0, found: 0, seen: false });
+    const onPath = (n, name) => { for (let p = n; p; p = p.up) if (p.name === name) return true; return false; };
+    const done = (n) => n.seen && n.left === 0;
+    const root = cave("start", null, null);
+    function exits(n) {
+      const kids = [];
+      if (n.name !== "end") for (const nb of adj.get(n.name)) {
+        if (nb === "start") continue;
+        const again = nb === nb.toLowerCase() && onPath(n, nb);
+        if (again && (part === 1 || n.twice)) continue;
+        kids.push(cave(nb, n, again ? nb : n.twice));
+      }
+      return kids;
+    }
+    // the tree holds the counts as of one frame, and moves forward or back to whichever frame is drawn
+    let live = -1;
+    function apply({ n, fresh }) {
+      if (!fresh) return;
+      n.seen = true;
+      n.kids ||= exits(n);
+      n.left = n.kids.length;
+      if (n.name === "end") for (let p = n; p; p = p.up) p.found++;
+      if (!n.left) for (let p = n; p.up && --p.up.left === 0;) p = p.up;
+    }
+    function undo({ n, fresh }) {
+      if (!fresh) return;
+      if (!n.left) for (let p = n; p.up && p.up.left++ === 0;) p = p.up;
+      if (n.name === "end") for (let p = n; p; p = p.up) p.found--;
+      n.seen = false;
+    }
+    function sync(k) {
+      while (live < k) apply(run.frames[++live]);
+      while (live > k) undo(run.frames[live--]);
+    }
+    const enter = (k, n) => ({ k, n, from: n.up, fresh: !n.seen });
+    const backUp = (k, n, from) => ({ k, n, from, fresh: false, back: true });
+
+    // where one tap can go: any open exit, or back to a cave already on the path
+    function moves({ n }) {
+      const to = new Map();
+      for (const kid of n.kids) to.set(kid.name, { n: kid });
+      for (let p = n.up; p; p = p.up) if (!to.has(p.name) && p.name !== n.name) to.set(p.name, { n: p, back: true });
+      return to;
+    }
+
+    const FOOT = 48;
+    const radius = () => Math.max(13, Math.min(24, Math.min(W, H) * .045));
+    const X = (name) => 38 + pos.get(name)[0] * (W - 76), Y = (name) => 34 + pos.get(name)[1] * (H - FOOT - 62);
+    const trail = (n) => { const l = []; for (let p = n; p; p = p.up) l.unshift(p.name); return l; };
+    const finished = (f) => f.n === root && done(root);
+
     const run = {
-      frames: [{ k: 0, nodes: null, twice: null }],
-      aspect: 4 / 3,
-      more: () => !ahead.done,
+      frames: [{ k: 0, n: root, from: null, fresh: true }],
+      aspect: 1,
+      caves: ["start", ...nodes.filter((n) => n !== "start" && n !== "end").sort(), "end"],
+      more() {
+        const f = run.frames[run.frames.length - 1];
+        sync(f.k);
+        return !finished(f);
+      },
+      // depth first: into the first exit not searched yet, or back up to the last cave that has one
       next() {
-        const p = ahead.value;
-        ahead = gen.next();
-        return { k: run.frames.length, nodes: p.nodes, twice: p.twice };
+        const { k, n } = run.frames[run.frames.length - 1];
+        sync(k);
+        const kid = n.kids.find((x) => !done(x));
+        if (kid) return enter(k + 1, kid);
+        let p = n.up;
+        while (p.up && done(p)) p = p.up;
+        return backUp(k + 1, p, n);
       },
-      draw(f) {
-        const pad = 34;
-        const X = (n) => pad + pos.get(n)[0] * (W - pad * 2), Y = (n) => pad + pos.get(n)[1] * (H - pad * 2);
-        const rad = Math.max(13, Math.min(24, Math.min(W, H) * .045));
-        g.strokeStyle = C.edge; g.lineWidth = 2; g.lineCap = "round";
-        for (const [a, b] of edges) { g.beginPath(); g.moveTo(X(a), Y(a)); g.lineTo(X(b), Y(b)); g.stroke(); }
-        const on = new Map();
-        if (f.nodes) {
-          g.strokeStyle = C.accent; g.lineWidth = Math.max(3, rad * .28); g.lineJoin = "round";
-          g.globalAlpha = .75;
-          g.beginPath();
-          f.nodes.forEach((n, i) => { i ? g.lineTo(X(n), Y(n)) : g.moveTo(X(n), Y(n)); on.set(n, (on.get(n) || 0) + 1); });
-          g.stroke();
-          g.globalAlpha = 1;
-        }
-        for (const n of nodes) {
-          const x = X(n), y = Y(n), big = n === n.toUpperCase(), ends = n === "start" || n === "end";
-          const fill = on.has(n) ? (ends ? C.gold : big ? C.pine : mix(C.sheet, C.accent, .35)) : ends ? mix(C.sheet, C.gold, .4) : big ? mix(C.sheet, C.pine, .35) : C.sheet;
-          g.fillStyle = fill; g.strokeStyle = big ? C.pine : C.muted; g.lineWidth = 1.5;
-          g.beginPath();
-          if (big) g.roundRect(x - rad * 1.15, y - rad * 1.15, rad * 2.3, rad * 2.3, 5); else g.arc(x, y, ends ? rad * 1.1 : rad, 0, 7);
-          g.fill(); g.stroke();
-          if (n === f.twice) { g.strokeStyle = C.gold; g.lineWidth = 3.5; g.beginPath(); g.arc(x, y, rad + 5, 0, 7); g.stroke(); }
-          text(n, x, y + .5, { size: ends ? Math.min(12, rad * .55) : Math.min(14, rad * .7), color: inkOn(fill), weight: 600 });
-          if (on.get(n) > 1 && big) text(`×${on.get(n)}`, x + rad * 1.2, y - rad * 1.2, { size: 11, color: C.pine, weight: 600, align: "left" });
-        }
+      moves(f) { sync(f.k); return moves(f); },
+      // the frame for walking to a cave by hand, or null when it's closed
+      walk(f, name) {
+        sync(f.k);
+        const m = moves(f).get(name);
+        return m ? (m.back ? backUp(f.k + 1, m.n, f.n) : enter(f.k + 1, m.n)) : null;
       },
+      // the cave under a tap, with room for a fingertip around each one
+      hit(f, x, y) {
+        let best = null, near = Math.max(26, radius() * 1.4);
+        for (const name of run.moves(f).keys()) {
+          const d = Math.hypot(X(name) - x, Y(name) - y);
+          if (d < near) { near = d; best = name; }
+        }
+        return best;
+      },
+      draw(f, t) {
+        sync(f.k);
+        const rad = radius(), n = f.n, still = t === 1;
+        const line = (a, b) => { g.beginPath(); g.moveTo(X(a), Y(a)); g.lineTo(X(b), Y(b)); g.stroke(); };
+        g.lineCap = g.lineJoin = "round";
+        g.strokeStyle = C.edge; g.lineWidth = 2;
+        for (const [a, b] of edges) line(a, b);
+
+        // the path so far, growing into a new cave or pulling back out of one
+        const names = trail(f.back ? f.from : n), was = f.from ? f.from.depth : 0;
+        const reach = was + (n.depth - was) * t, whole = Math.floor(reach), over = reach - whole;
+        let hx = X(names[whole]), hy = Y(names[whole]);
+        g.strokeStyle = C.accent; g.lineWidth = Math.max(3, rad * .28); g.globalAlpha = .75;
+        g.beginPath();
+        names.slice(0, whole + 1).forEach((c, i) => { i ? g.lineTo(X(c), Y(c)) : g.moveTo(X(c), Y(c)); });
+        if (over > 0) {
+          hx += (X(names[whole + 1]) - hx) * over; hy += (Y(names[whole + 1]) - hy) * over;
+          g.lineTo(hx, hy);
+        }
+        g.stroke();
+        g.globalAlpha = 1;
+
+        const open = new Map(still ? n.kids.map((k) => [k.name, k]) : []);
+        g.strokeStyle = C.pine; g.lineWidth = 3;
+        for (const name of open.keys()) line(n.name, name);
+
+        const on = new Set(names.slice(0, whole + 1));
+        for (const name of nodes) {
+          const x = X(name), y = Y(name), big = name === name.toUpperCase(), ends = name === "start" || name === "end";
+          const fill = on.has(name) ? (ends ? C.gold : big ? C.pine : mix(C.sheet, C.accent, .55)) : ends ? mix(C.sheet, C.gold, .4) : big ? mix(C.sheet, C.pine, .35) : C.sheet;
+          const shape = (r) => {
+            g.beginPath();
+            if (big) g.roundRect(x - r * 1.1, y - r * 1.1, r * 2.2, r * 2.2, 5); else g.arc(x, y, ends ? r * 1.1 : r, 0, 7);
+          };
+          g.fillStyle = fill;
+          g.strokeStyle = open.has(name) || big ? C.pine : C.muted;
+          g.lineWidth = open.has(name) ? 3 : 1.5;
+          shape(rad); g.fill(); g.stroke();
+          if (name === n.twice) { g.strokeStyle = C.gold; g.lineWidth = 3.5; shape(rad + 4); g.stroke(); }
+          if (still && name === n.name) { g.strokeStyle = C.accent; g.lineWidth = 3; shape(rad + (name === n.twice ? 8 : 4)); g.stroke(); }
+          text(name, x, y + .5, { size: ends ? Math.min(12, rad * .64) : Math.min(15, rad * .8), color: inkOn(fill), weight: 600 });
+        }
+        if (!still) { g.fillStyle = C.accent; g.beginPath(); g.arc(hx, hy, rad * .42, 0, 7); g.fill(); }
+
+        // the count of paths found by each exit: filled once everything past it is searched
+        for (const [name, kid] of open) {
+          if (!kid.seen) continue;
+          const s = fmt(kid.found), h = 18;
+          g.font = '600 12px "JetBrains Mono", monospace';
+          const w = Math.max(h, g.measureText(s).width + 10);
+          const x = Math.max(2, Math.min(W - w - 2, X(name) + rad * .5)), y = Math.max(2, Y(name) - rad * 1.1 - h * .7);
+          g.fillStyle = done(kid) ? C.pine : C.sheet; g.strokeStyle = C.pine; g.lineWidth = 1.5;
+          g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill(); g.stroke();
+          text(s, x + w / 2, y + h / 2 + .5, { size: 12, weight: 600, color: done(kid) ? C.sheet : C.pine });
+        }
+
+        // the path in words keeps its own two lines at the foot of the board, so nothing below it moves
+        const words = trail(n);
+        let size = 13, rows;
+        for (; ; size--) {
+          const room = Math.floor((W - 24) / (size * .6));
+          rows = [""];
+          words.forEach((c, i) => {
+            const bit = c + (i < words.length - 1 ? "," : "");
+            if ((rows[rows.length - 1] + bit).length > room) rows.push("");
+            rows[rows.length - 1] += bit;
+          });
+          if (rows.length <= 2 || size <= 6) break;
+        }
+        g.strokeStyle = C.edge; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(0, H - FOOT + .5); g.lineTo(W, H - FOOT + .5); g.stroke();
+        rows.forEach((row, i) => text(row, 12, H - FOOT + 15 + i * 18, { size, align: "left", weight: 600, color: n.name === "end" ? C.accent : C.ink }));
+      },
+      // kept to a couple of short lines, since the caption changes on every step
       say(f) {
-        if (!f.nodes) return `${plural(nodes.length, "cave")} and ${plural(edges.length, "passage")}. Every path starts at start, on the left, and finishes at end, on the right.`;
-        let s = `Path ${fmt(f.k)}: ${f.nodes.join(",")}.` + (f.twice ? ` It visits ${f.twice} twice.` : "");
-        if (finished(f)) s += ` <b>That's every path: ${fmt(f.k)}.</b>`;
-        return s;
+        const { n } = f;
+        sync(f.k);
+        if (finished(f)) {
+          const ways = n.kids.map((x) => fmt(x.found));
+          return `Every exit from start is searched: ${ways.length > 1 ? ways.join(" + ") + " = " : ""}<b>${plural(n.found, "path")}.</b>`;
+        }
+        if (f.k === 0) return "Every path begins at start. Press Step to search, or tap an open cave to go there yourself.";
+        if (n.name === "end") return f.fresh ? `<b>Path ${fmt(root.found)}.</b>` + (n.twice ? ` It visits ${n.twice} twice.` : "") : "You've already counted this path. Back up and try another way.";
+        if (!n.kids.length) return `${n.name} is a dead end. Every cave next to it is used up.`;
+        const untried = n.kids.filter((x) => !done(x)).length;
+        if (f.back) return untried ? `Back up to ${n.name}, with ${plural(untried, "exit")} left to search.` : `Back up to ${n.name}. Every exit from here is searched.`;
+        return `Into ${n.name}, with ${plural(n.kids.length, "open exit")}.` + (n.twice && n.twice !== n.up.twice ? " That's this path's one repeat." : "");
       },
       tally(f) {
-        const done = finished(f);
+        sync(f.k);
         return [
           ["Caves", `${nodes.length}, ${plural(edges.length, "passage")}`],
-          ["Paths found", fmt(f.k)],
-          [part === 1 ? "Part 1, paths" : "Part 2, paths with one repeat", done ? fmt(f.k) : "…", done],
+          ["Paths found", fmt(root.found)],
+          [part === 1 ? "Part 1, paths" : "Part 2, paths with one repeat", done(root) ? fmt(root.found) : "…", done(root)],
         ];
       },
     };
+    sync(0);
     return run;
   },
 };
@@ -1965,41 +2115,72 @@ const CHITON = {
     }
     const list = [];
     for (let d = 0; d <= D; d++) list.push({ d });
-    list.push({ d: D, path: true });
+    // then one step for each square of the path, from the corner back to the start
+    for (let i = 0; i < path.length; i++) list.push({ d: D, i });
     const big = total > 2500;
     const pic = big ? pixelImage(w, h) : null;
+    let traced = "";
     return listRun(list, {
       aspect: w / h,
       draw(f) {
+        const tracing = f.i !== undefined;
         const { cell, x0, y0 } = fitGrid(w, h, 10);
         const riskFill = (v) => mixRGB(C.sheet, C.ink, .06 + (v - 1) / 8 * .3);
         const settled = (k) => mixRGB(C.gold, C.pine, dist[k] / Math.max(D, 1));
         const front = rgb(C.accent);
         if (big) {
-          for (let k = 0; k < total; k++) setPixel(pic.data, k, dist[k] > f.d ? riskFill(risk[k]) : dist[k] > f.d - 3 && !f.path ? front : settled(k));
-          pic.put();
+          // the map holds still while the path is traced, so it's only painted once in each theme
+          if (!tracing || traced !== C.sheet) {
+            for (let k = 0; k < total; k++) setPixel(pic.data, k, dist[k] > f.d ? riskFill(risk[k]) : dist[k] > f.d - 3 && !tracing ? front : settled(k));
+            pic.put();
+          }
+          traced = tracing ? C.sheet : "";
           blit(pic, x0, y0, w, h, cell);
         } else {
           for (let k = 0; k < total; k++) {
             const x = x0 + (k % w) * cell, y = y0 + Math.floor(k / w) * cell;
-            const col = dist[k] > f.d ? riskFill(risk[k]) : dist[k] === f.d && !f.path ? front : settled(k);
+            const col = dist[k] > f.d ? riskFill(risk[k]) : dist[k] === f.d && !tracing ? front : settled(k);
             const fill = `rgb(${col.join(",")})`;
             g.fillStyle = fill;
             g.fillRect(x, y, cell - (cell > 6 ? 1 : 0), cell - (cell > 6 ? 1 : 0));
             if (cell >= 18) text(String(risk[k]), x + cell / 2, y + cell / 2, { size: cell * .42, color: inkOn(fill), weight: dist[k] <= f.d ? 600 : 400 });
           }
         }
-        if (f.path) {
+        if (tracing) {
+          const at = (k) => [x0 + (k % w + .5) * cell, y0 + (Math.floor(k / w) + .5) * cell];
+          const k = path[f.i], [hx, hy] = at(k);
           g.strokeStyle = C.accent; g.lineWidth = Math.max(2, Math.min(5, cell * .3)); g.lineJoin = "round"; g.lineCap = "round";
           g.beginPath();
-          path.forEach((k, i) => { const px = x0 + (k % w + .5) * cell, py = y0 + (Math.floor(k / w) + .5) * cell; i ? g.lineTo(px, py) : g.moveTo(px, py); });
+          g.moveTo(...at(path[0]));
+          for (let i = 1; i <= f.i; i++) g.lineTo(...at(path[i]));
           g.stroke();
+          if (cell >= 18 && k !== 0) {
+            // around the head of the line, show what each settled square costs to reach, with the one it came from ringed
+            const x = k % w, y = Math.floor(k / w);
+            for (const [dy, dx] of N4) {
+              const nx = x + dx, ny = y + dy, nk = ny * w + nx;
+              if (nx < 0 || ny < 0 || nx >= w || ny >= h || dist[nk] > D || nk === path[f.i - 1]) continue;
+              const [cx, cy] = at(nk), from = nk === path[f.i + 1], s = cell - 3;
+              g.fillStyle = C.sheet; g.strokeStyle = from ? C.accent : C.muted; g.lineWidth = from ? 3 : 1;
+              g.beginPath(); g.roundRect(cx - s / 2 - .5, cy - s / 2 - .5, s, s, 3); g.fill(); g.stroke();
+              text(String(dist[nk]), cx - .5, cy, { size: cell * (dist[nk] > 99 ? .36 : .42), weight: 600 });
+            }
+          }
+          if (f.i < path.length - 1) {
+            const r = Math.max(4, Math.min(cell * .42, 16));
+            g.fillStyle = C.accent; g.beginPath(); g.arc(hx, hy, r, 0, 7); g.fill();
+            if (cell >= 18) text(String(dist[k]), hx, hy + .5, { size: r * (dist[k] > 99 ? .85 : 1), color: inkOn(C.accent), weight: 600 });
+          }
         }
       },
       say(f) {
-        if (f.path) return `Tracing back from the corner, each square came from the neighbor that was cheaper by exactly its risk. <b>The lowest total risk is ${fmt(D)}.</b>`;
+        if (f.i !== undefined) {
+          const k = path[f.i];
+          if (k === 0) return `Back at the start, so the path is complete. <b>The lowest total risk is ${fmt(D)}.</b>`;
+          return `${f.i ? "This square" : "The corner"} costs ${fmt(dist[k])}, and ${risk[k]} of that is its own risk. The path came from the neighbor at ${fmt(dist[k] - risk[k])}.`;
+        }
         if (f.d === 0) return `The search starts in the top left, which costs nothing because you're already there. The map is ${w} × ${h}.`;
-        return `Every square that costs ${fmt(f.d)} or less to reach is settled: ${fmt(settledBy[f.d])} of ${fmt(total)}.` + (f.d === D ? ` <b>The bottom right corner is settled at ${fmt(D)}.</b>` : "");
+        return `Every square that costs ${fmt(f.d)} or less to reach is settled: ${fmt(settledBy[f.d])} of ${fmt(total)}.` + (f.d === D ? ` <b>The corner costs ${fmt(D)}.</b>` : "");
       },
       tally(f) {
         const done = f.d === D;
@@ -2007,7 +2188,8 @@ const CHITON = {
           ["Map", `${w} × ${h}`],
           ["Cost reached", fmt(f.d)],
           ["Squares settled", `${fmt(settledBy[f.d])} of ${fmt(total)}`],
-          [`Part ${part}, lowest total risk`, done ? fmt(D) : "…", done],
+          ["Squares traced", f.i === undefined ? "…" : fmt(f.i + 1)],
+          [`Part ${part}, lowest risk`, done ? fmt(D) : "…", done],
         ];
       },
     });
@@ -2334,6 +2516,8 @@ function startPart(keepSpeed = false) {
     showSpeed();
   }
   document.querySelector(".split").style.setProperty("--ar", run.aspect);
+  canvas.style.cursor = "";
+  drawWalk();
   sizeBoard();
   paint();
   writeHash();
@@ -2357,6 +2541,7 @@ function paint(t = 1) {
   $("step").disabled = last;
   $("end").disabled = last;
   $("rewind").disabled = at === 0;
+  if (run.caves) paintWalk(f);
 }
 
 function forward() {
@@ -2411,8 +2596,9 @@ function tick(now) {
 
 const ease = (t) => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 
-function step() {
-  if (!forward()) return;
+function step() { if (forward()) animate(); }
+// draws the step just taken, moving into it when the door has a tween
+function animate() {
   if (tweens()) { anim = { start: performance.now(), dur: door.tween }; schedule(); }
   else paint();
 }
@@ -2435,6 +2621,53 @@ function switchPart(p) {
 function showSpeed() {
   $("speed-out").textContent = `${plural(SPEEDS[$("speed").value], "step")} a second`;
 }
+
+// ---------- Walking by hand ----------
+
+// a door whose run has caves can be walked: tap one on the board, or press its button
+
+// the buttons stay put for the whole run, so stepping never moves what's below them
+function drawWalk() {
+  $("walk").hidden = !run.caves;
+  $("walk-to").replaceChildren(...(run.caves || []).map((name) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = name;
+    b.addEventListener("click", () => walkTo(name));
+    return b;
+  }));
+}
+
+// aria-disabled and not disabled, so a button keeps the focus when its cave closes
+function paintWalk(f) {
+  const moves = run.moves(f);
+  for (const b of $("walk-to").children) {
+    const name = b.textContent, m = moves.get(name);
+    b.className = !m ? "" : m.back ? "behind" : "open";
+    b.setAttribute("aria-disabled", !m);
+    b.setAttribute("aria-label", name === f.n.name && !(m && !m.back) ? `${name}, you are here` : !m ? `${name}, can't go there` : m.back ? `${name}, back up to it` : `${name}, open`);
+  }
+}
+
+// a walk by hand replaces the steps after this one, and Step searches on from wherever it leads
+function walkTo(name) {
+  const f = run.walk(run.frames[at], name);
+  if (!f) return;
+  if (playing) setPlaying(false);
+  run.frames.length = at + 1;
+  run.frames.push(f);
+  at++;
+  animate();
+}
+
+canvas.addEventListener("click", (e) => {
+  if (!run.caves) return;
+  const name = run.hit(run.frames[at], e.offsetX, e.offsetY);
+  if (name) walkTo(name);
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (run.caves) canvas.style.cursor = run.hit(run.frames[at], e.offsetX, e.offsetY) ? "pointer" : "";
+});
 
 // ---------- Controls ----------
 
