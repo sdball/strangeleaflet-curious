@@ -135,12 +135,17 @@ h1 { margin: 0; font: 700 1.25rem/1.1 var(--serif); }
 .dates { color: var(--soft); }
 .count { font: italic 500 1.2rem/1.3 var(--serif); }
 .people:empty { display: none; }
+.reading { padding-top: 12px; border-top: 1.5px solid var(--rule); }
+.reading p { margin-top: 6px; }
+.reading .aside { color: var(--soft); }
+/* a person's years and their reading are one block */
+.person:not([hidden]) + .reading { margin-top: -8px; padding-top: 0; border-top: 0; }
 #made { padding-top: 12px; border-top: 1.5px solid var(--rule); }
 .story { padding-top: 12px; border-top: 1.5px solid var(--rule); }
 .person { padding-top: 12px; border-top: 1.5px solid var(--rule); }
 .person-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.person h3 { margin: 0; font: 700 1.3rem/1.2 var(--serif); }
-.years { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.person h3, .reading h3 { margin: 0; font: 700 1.3rem/1.2 var(--serif); }
+.years { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 .years button {
   min-width: 50px; min-height: 46px; padding: 3px 7px; border: 1.5px solid var(--rule); border-radius: 8px;
   background: none; line-height: 1.1; font-size: 1rem; font-variant-numeric: lining-nums;
@@ -262,7 +267,11 @@ dialog li + li { margin-top: 5px; }
       <div class="person-head"><h3 id="person-h"></h3><button class="btn small" id="edit" type="button">Edit</button></div>
       <p id="person-born"></p>
       <ul class="years" id="person-years"></ul>
-      <p id="person-note"></p>
+    </section>
+    <section class="reading" aria-labelledby="reading-h">
+      <h3 id="reading-h"></h3>
+      <div id="reading"></div>
+      <p class="aside" id="person-note"></p>
     </section>
     <p id="made"></p>
     <p class="story" id="story" hidden></p>
@@ -295,6 +304,14 @@ dialog li + li { margin-top: 5px; }
   <p>The outer rim counts the pairs. There are sixty of them, not a hundred and twenty. Both rings have an even number of places, so a yang stem only ever meets every other animal. There is no yin Rat and no yang Ox. Press <b>Sixty years</b> to watch the animals go round five times and the elements six before the same pair comes back.</p>
   <h3>Your years</h3>
   <p>Your animal returns every twelve years. In China that year is your <i>běnmìngnián</i>, traditionally an unlucky one, and people wear red to get through it. The wheel marks those years on the rim, and the red line just inside it is the years you've lived so far. At sixty the whole sign returns, element and all. That birthday is <i>kanreki</i> in Japan and <i>hwangap</i> in Korea.</p>
+  <h3>Where the readings come from</h3>
+  <p>With a birthday on the wheel, its birth year describes the sign and every later year says how the sign gets on. This page puts the sentences together from rules almanacs have long used, and the wording is our own. It's folklore to enjoy, and it can't tell you what will happen.</p>
+  <ul>
+    <li><b>Elements</b> feed each other in a circle: Wood, Fire, Earth, Metal, Water, and back to Wood. Each one also checks the next but one, as Water puts out Fire.</li>
+    <li><b>Animals</b> each have an element of their own. The Horse is always Fire at heart, so a Fire Horse is Fire twice and a Water Horse is held in check.</li>
+    <li><b>Across the wheel</b>, six places apart, two animals clash. Four places apart they make trios that get on. Six more pairs are natural friends, and six rub each other the wrong way.</li>
+    <li><b>Nàyīn</b>, 納音, gives each pair of years a name of its own, like Gold in the Sea.</li>
+  </ul>
   <h3>Born in January or February?</h3>
   <p>The year turns at Lunar New Year, between 21 January and 20 February, so an early birthday often belongs to the year before. Some astrologers turn it at the start of spring instead, around 4 February. This wheel uses Lunar New Year.</p>
   <h3>One pair, four voices</h3>
@@ -310,6 +327,7 @@ dialog li + li { margin-top: 5px; }
     <li>Vietnam's calendar and its 1985 new year: <a href="https://en.wikipedia.org/wiki/Vietnamese_calendar">“Vietnamese calendar”</a>, Wikipedia. The Cat: <a href="https://www.npr.org/2023/01/21/1150216367/lunar-new-year-vietnam-year-of-cat">NPR</a>, 2023.</li>
     <li>Japan's calendar: <a href="https://www.ndl.go.jp/koyomi/e/history/calendar.html">National Diet Library, The Japanese Calendar</a>.</li>
     <li>Fire Horse births: <a href="https://www.nippon.com/en/japan-topics/g02550/">“The Year of the Fire Horse: Why Did Births Plummet in Japan in 1966?”</a>, Nippon.com; for 2026, <a href="https://taipeitimes.com/News/editorials/archives/2026/11/29/2003868569">Taipei Times</a>, 29 November 2026.</li>
+    <li>Elements and animals: <a href="https://en.wikipedia.org/wiki/Wuxing_(Chinese_philosophy)">“Wuxing”</a> and <a href="https://en.wikipedia.org/wiki/Earthly_Branches">“Earthly Branches”</a>, Wikipedia. Trios, pairs, and clashes: <a href="https://en.wikibooks.org/wiki/Ba_Zi/Earthly_Branches">“Ba Zi/Earthly Branches”</a>, Wikibooks; the six awkward pairs: <a href="https://www.masterseanchan.com/bazi-branch-harms/">Sean Chan</a>. The animals' characters follow popular accounts such as <a href="https://studycli.org/chinese-zodiac">CLI's</a>.</li>
     <li>Kōshien: <a href="https://nippon.com/en/in-depth/d00975">“A Century at Kōshien”</a>, Nippon.com. Years that name events: <a href="https://en.wikipedia.org/wiki/Sexagenary_cycle">“Sexagenary cycle”</a>, Wikipedia.</li>
     <li>Sixtieth birthdays: <a href="https://en.wikipedia.org/wiki/Sixtieth_birthday_in_the_Sinosphere">“Sixtieth birthday in the Sinosphere”</a>, Wikipedia. Your own animal's year: <a href="https://www.chinahighlights.com/travelguide/ben-ming-nian.htm">China Highlights</a>.</li>
   </ul>
@@ -545,6 +563,109 @@ const ART = {
     CS("M100 44V66", 4) + C("M100 84L107 100L100 116L93 100Z"),
 };
 
+// ---------- Readings ----------
+// Put together from the tradition's own rules: what each animal and element is
+// like, which elements feed or check each other, and which animals get along.
+// {A} is the animal and {a} the same with its article, by the country's name for it.
+const NATURE = {
+  Rat: "The {A} is quick-witted and thrifty, the first to spot a chance and the first to put something by for winter.",
+  Ox: "The {A} is patient and dependable. It does the heavy work without fuss, and once its mind is made up it won't be moved.",
+  Tiger: "The {A} is bold and warm-hearted, quick to take the lead and quicker to take offense.",
+  Rabbit: "The {A} is gentle and tactful. It would rather go round an argument than through one, and it notices everything on the way.",
+  Cat: "The {A} is graceful and private: gentle company, hard to corner, and good at landing on its feet.",
+  Dragon: "The {A} is the one animal here that nobody has met. It's proud, lucky, and full of plans, and it expects a crowd.",
+  Snake: "The {A} is a thinker: calm, elegant, quiet about its plans, and seldom wrong about people.",
+  Horse: "The {A} is quick, cheerful, and hard to fence in. It loves company and an open road, and it hates to wait.",
+  Goat: "The {A} is kind and artistic, happiest among friends, and more easily hurt than it lets on.",
+  Monkey: "The {A} is clever and playful. It solves the puzzle, then hides a piece to see what you'll do.",
+  Rooster: "The {A} is exact and outspoken. It's up early, neatly dressed, and glad to tell you the time.",
+  Dog: "The {A} is loyal and fair. It stands by its friends, worries on their behalf, and can't let an injustice pass.",
+  Pig: "The {A} is generous and easygoing. It enjoys a good table, trusts people, and forgives more than it should.",
+  Boar: "The {A} charges straight ahead. It's honest and brave, and it has no patience for corners.",
+};
+const TEMPER = [
+  "Wood makes it grow: generous, curious, always putting out new shoots.",
+  "Fire gives it heat: bolder, faster, and harder to ignore.",
+  "Earth gives it weight: steadier, more practical, slow to be talked into things.",
+  "Metal gives it an edge: determined, disciplined, and sure of its own rules.",
+  "Water gives it depth: thoughtful, adaptable, good at finding a way round.",
+];
+const YEARS_ARE = [
+  "{a} year opens the twelve, so it's a time for starting things.",
+  "{a} year rewards steady work and finds out shortcuts.",
+  "{a} year is a stormy one, full of sudden moves.",
+  "{a} year is a quiet one, good for mending and making peace.",
+  "{a} year thinks big, and many families hope for a baby in it.",
+  "{a} year turns inward and favors patience and planning.",
+  "{a} year runs fast and doesn't like to wait.",
+  "{a} year slows to a gentler pace, with home and friends up front.",
+  "{a} year is full of tricks, and the clever idea wins.",
+  "{a} year likes order, early starts, and straight accounts.",
+  "{a} year turns on loyalty and fairness.",
+  "{a} year closes the twelve with plenty, a time to rest and share.",
+];
+const YEAR_TEMPER = ["The Wood in this one favors growth.", "The Fire in this one turns up the heat.", "The Earth in this one keeps things steady.",
+  "The Metal in this one hardens decisions.", "The Water in this one keeps everything moving."];
+// each element feeds the next one round, and checks the one after that
+const FEEDS = ["Wood feeds Fire", "Fire leaves ash, which is Earth", "Earth holds the ore for Metal", "Metal gathers Water like dew", "Water grows Wood"];
+const CHECKS = ["Wood breaks up Earth", "Fire melts Metal", "Earth dams Water", "Metal cuts Wood", "Water puts out Fire"];
+// every animal has an element of its own, whatever the year brings
+const HOME = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+// the names almanacs give each pair of years, 納音
+const NAYIN = `海中金 Gold in the Sea|爐中火 Fire in the Furnace|大林木 Wood of the Great Forest|路旁土 Earth by the Roadside|劍鋒金 Metal of the Sword's Edge
+山頭火 Fire on the Mountaintop|澗下水 Water in the Ravine|城頭土 Earth of the City Wall|白蠟金 White Wax Metal|楊柳木 Wood of the Willow
+泉中水 Water in the Spring|屋上土 Earth on the Roof|霹靂火 Fire of the Thunderbolt|松柏木 Wood of Pine and Cypress|長流水 Water of the Long River
+沙中金 Gold in the Sand|山下火 Fire below the Mountain|平地木 Wood of the Plain|壁上土 Earth on the Wall|金箔金 Gold Leaf
+覆燈火 Fire of the Covered Lamp|天河水 Water of the Heavenly River|大驛土 Earth of the Great Post Road|釵釧金 Gold of Hairpins and Bracelets|桑柘木 Wood of the Mulberry
+大溪水 Water of the Great Stream|沙中土 Earth in the Sand|天上火 Fire in the Sky|石榴木 Wood of the Pomegranate|大海水 Water of the Great Sea`.split(/[|\n]/);
+
+const fill = (text, name) => text.replace("{A}", name).replace("{a}", an(name).replace(/^a/, "A"));
+// where element b stands from a: 0 the same, 1 a feeds b, 2 a checks b, 3 b checks a, 4 b feeds a
+const between = (a, b) => mod(b - a, 5);
+
+// what someone born in year y is like
+function birthReading(y) {
+  const b = branchOf(y), name = animalOf(y), el = stemOf(y) >> 1, home = HOME[b];
+  const own = `The ${name}'s own element is ${ELEMENTS[home]}`;
+  const meet = [
+    `${own} too, so this is the animal twice over, with everything about it turned up.`,
+    `${own}, and ${FEEDS[el]}. The year feeds the animal, so its gifts come easily.`,
+    `${own}, and ${CHECKS[el]}. The year keeps a rein on the animal, and this is ${an(name)} with more self-control than most.`,
+    `${own}, and ${CHECKS[home]}. The animal has the upper hand over its year, and this one likes to get its way.`,
+    `${own}, and ${FEEDS[home]}. The animal pours itself into its year: openhanded, and sometimes worn out by it.`,
+  ][between(el, home)];
+  const twin = y + (stemOf(y) % 2 ? -1 : 1), [chars, ...words] = NAYIN[mod(y - 4, 60) >> 1].split(" ");
+  return [
+    fill(NATURE[name] || NATURE[ANIMALS[b]], name),
+    `${TEMPER[el]} ${stemOf(y) % 2 ? "The sign is yin, so it works quietly." : "The sign is yang, so it shows."}`,
+    meet,
+    { aside: true, lang: chars, text: `, ${words.join(" ")}, is the almanac's name for this year and the ${signOf(twin)} year ${twin > y ? "after" : "before"} it.` },
+  ];
+}
+
+// how the sign born in year y fares in a later year
+function yearReading(y, later) {
+  const a = branchOf(y), b = branchOf(later), me = animalAt(a), it = animalAt(b), gap = mod(b - a, 12);
+  const mine = stemOf(y) >> 1, its = stemOf(later) >> 1, E1 = ELEMENTS[mine], E2 = ELEMENTS[its];
+  const trio = [a, a + 4, a + 8].map((i) => animalAt(mod(i, 12)));
+  let meet;
+  if ((later - y) % 60 === 0) meet = `The whole sign comes home, ${E1} and ${me} together, for the first time in sixty years. It's kept as a second beginning.`;
+  else if (gap === 0) meet = `The ${me} meets its own year. In China that's the unlucky one, when you draw too much notice from above, and the answer is to wear red.`;
+  else if (gap === 6) meet = `The ${me} and the ${it} stand straight across the wheel and clash. It's read as a year of upheaval: moves, endings, and changed plans.`;
+  else if (gap === 4 || gap === 8) meet = `The ${trio[0]}, the ${trio[1]}, and the ${trio[2]} are one of four trios that work well together. It's read as a year of good company, when things get moving.`;
+  else if (mod(a + b, 12) === 1) meet = `The ${me} and the ${it} are one of six natural pairs. It's read as a year when help turns up.`;
+  else if (mod(a + b, 12) === 7) meet = `The ${me} and the ${it} are one of six pairs that rub each other the wrong way. It's read as a year of small misunderstandings.`;
+  else meet = `The ${me} and the ${it} have no quarrel and no special bond, so the elements decide.`;
+  const feel = [
+    `${E1} meets ${E1}: a year among equals, who can be allies or rivals.`,
+    `${FEEDS[mine]}, so the sign feeds the year. Good for making things and giving them away, and tiring.`,
+    `${CHECKS[mine]}, so the sign has the upper hand. Good for taking charge, and for money.`,
+    `${CHECKS[its]}, so the year leans on the sign. There's pressure and hard work, and they can be the making of it.`,
+    `${FEEDS[its]}, so the year feeds the sign. Good for learning, resting, and letting others help.`,
+  ][between(mine, its)];
+  return [`${fill(YEARS_ARE[b], it)} ${YEAR_TEMPER[its]}`, meet, feel];
+}
+
 // ---------- State ----------
 let land = "china";
 let year = 2026;        // the year at the top
@@ -728,12 +849,41 @@ function paint() {
   wheel.setAttribute("aria-valuetext", `${y}, ${signOf(y)}`);
   for (const btn of $("lands").children) btn.setAttribute("aria-pressed", btn.dataset.land === land);
   paintPerson();
+  paintReading();
   draw();
+}
+
+function paintReading() {
+  const p = people[chosen], born = p ? yearOf(at(p.date)) : year, n = year - born;
+  let lines;
+  if (n > 0) {
+    $("reading-h").textContent = `${signOf(born)} in ${an(signOf(year))} year`;
+    lines = yearReading(born, year);
+  } else if (n < 0) {
+    $("reading-h").textContent = `Before ${p.name || "you"}`;
+    lines = [`This is ${-n} ${n === -1 ? "year" : "years"} before ${born}, the ${signOf(born)} year. Turn to any year after it to see how the sign gets on.`];
+  } else {
+    $("reading-h").textContent = p ? `The ${signOf(year)}` : `Born in ${an(signOf(year))} year`;
+    lines = birthReading(year);
+    if (!p) lines.push("Add a birthday, and every year after it tells you how your sign gets on.");
+  }
+  $("reading").replaceChildren(...lines.map((line) => {
+    const el = document.createElement("p");
+    if (line.aside) {
+      const chars = document.createElement("span");
+      chars.lang = "zh-Hant";
+      chars.textContent = line.lang;
+      el.className = "aside";
+      el.append(chars, line.text);
+    } else el.textContent = line;
+    return el;
+  }));
 }
 
 function paintPerson() {
   const p = people[chosen];
   $("person").hidden = !p;
+  $("person-note").textContent = "";
   $("people").replaceChildren(...people.map((q, i) => {
     const li = document.createElement("li"), btn = document.createElement("button"), name = document.createElement("span");
     const sign = signOf(yearOf(at(q.date)));
