@@ -273,6 +273,10 @@ dialog li + li { margin-top: 5px; }
       <div id="reading"></div>
       <p class="aside" id="person-note"></p>
     </section>
+    <section class="reading" id="itself" aria-labelledby="itself-h" hidden>
+      <h3 id="itself-h"></h3>
+      <div id="itself-text"></div>
+    </section>
     <p id="made"></p>
     <p class="story" id="story" hidden></p>
     <footer class="credit">Stephen Ball · <a href="/">The Cabinet of Curios</a></footer>
@@ -305,7 +309,7 @@ dialog li + li { margin-top: 5px; }
   <h3>Your years</h3>
   <p>Your animal returns every twelve years. In China that year is your <i>běnmìngnián</i>, traditionally an unlucky one, and people wear red to get through it. The wheel marks those years on the rim, and the red line just inside it is the years you've lived so far. At sixty the whole sign returns, element and all. That birthday is <i>kanreki</i> in Japan and <i>hwangap</i> in Korea.</p>
   <h3>Where the readings come from</h3>
-  <p>With a birthday on the wheel, its birth year describes the sign and every later year says how the sign gets on. This page puts the sentences together from rules almanacs have long used, and the wording is our own. It's folklore to enjoy, and it can't tell you what will happen.</p>
+  <p>With a birthday on the wheel, its birth year describes the sign and every later year says how the sign gets on, then describes the year's own sign. This page puts the sentences together from rules almanacs have long used, and the wording is our own. It's folklore to enjoy, and it can't tell you what will happen.</p>
   <ul>
     <li><b>Elements</b> feed each other in a circle: Wood, Fire, Earth, Metal, Water, and back to Wood. Each one also checks the next but one, as Water puts out Fire.</li>
     <li><b>Animals</b> each have an element of their own. The Horse is always Fire at heart, so a Fire Horse is Fire twice and a Water Horse is held in check.</li>
@@ -623,7 +627,7 @@ const fill = (text, name) => text.replace("{A}", name).replace("{a}", an(name).r
 // where element b stands from a: 0 the same, 1 a feeds b, 2 a checks b, 3 b checks a, 4 b feeds a
 const between = (a, b) => mod(b - a, 5);
 
-// what someone born in year y is like
+// what the sign of year y is like, and anyone born in it
 function birthReading(y) {
   const b = branchOf(y), name = animalOf(y), el = stemOf(y) >> 1, home = HOME[b];
   const own = `The ${name}'s own element is ${ELEMENTS[home]}`;
@@ -867,7 +871,14 @@ function paintReading() {
     lines = birthReading(year);
     if (!p) lines.push("Add a birthday, and every year after it tells you how your sign gets on.");
   }
-  $("reading").replaceChildren(...lines.map((line) => {
+  fillLines("reading", lines);
+  // a reading about someone's sign in this year leaves out the year's own, so that follows it
+  $("itself").hidden = n === 0;
+  $("itself-h").textContent = `The ${signOf(year)} itself`;
+  fillLines("itself-text", n === 0 ? [] : birthReading(year));
+}
+function fillLines(id, lines) {
+  $(id).replaceChildren(...lines.map((line) => {
     const el = document.createElement("p");
     if (line.aside) {
       const chars = document.createElement("span");
