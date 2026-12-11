@@ -530,7 +530,7 @@ body.keys .chev { display: none; }
     <h2 id="card-h">How to ride</h2>
     <p>Get from the <b>From</b> word to the <b>To</b> word by changing one letter at a time. Every board you stop at has to be a real word.</p>
     <p>Take as many stops as you like. When you arrive, your ticket counts them. It's stamped <b>Express route</b> if you matched the timetable's route through everyday words, <b>Ahead of the timetable</b> if a rarer word got you there sooner, and <b>Scenic route</b> if you took the long way round. Rarer words are stations too, and now and then one of them makes a shortcut.</p>
-    <p>Any route as fast as the timetable's is an <b>express route</b>, whatever words it takes. Some days have one through everyday words and some have dozens, and between them they call at a handful of <b>express stations</b>. Your ticket has a hole for each, and the conductor punches one for every express station you reach by express, on an express route or a faster one. Find more express routes to reach the rest. You won't need every one to reach them all.</p>
+    <p>Any route as fast as the timetable's is an <b>express route</b>, whatever words it takes. Weekday trains have at least five through everyday words, and weekend trains have at least twelve and often run longer. (Trains before 11 December can have just one.) Between them, a day's express routes call at its <b>express stations</b>. Your ticket has a hole for each, and the conductor punches one for every express station you reach by express, on an express route or a faster one. Find more express routes to reach the rest. You won't need every one to reach them all.</p>
     <p>A rarer word can open more routes as fast as the express, through stations the everyday ones never call at, and now and then a shortcut that beats it. Those are <b>bonus stations</b>. Each one gets a star on your ticket, and the conductor punches it when you stop there on a route at least as fast as the one it's on.</p>
     <p>The <b>route map</b> (the button right of Depart, or <kbd>/</kbd>) draws every express route through everyday words as dotted track, with its express stations blacked out until you stop at them. One you've only reached on a slow train, any longer ride, shows in grey until you reach it by express. Stations off the express are ticks on the line. Your ride so far is pencilled in, and every route you finish goes on as a coloured line. Look as often as you like: it never counts as a hint. Routes through rarer words show as dashed track, with a star by each bonus station. Once you've found an express route, the map can show you a shortcut, if the day has one.</p>
     <p>The lamp under a flap lights when it reads the destination's letter.</p>
@@ -771,6 +771,9 @@ const N = WORDS.length;
 const INDEX = new Map(WORDS.map((w, i) => [w, i]));
 const COMMONSET = new Set(COMMON);
 const QUIETSET = new Set(QUIET);
+// the same two by number, since picking a train searches the words many times over
+const EVERYDAY = WORDS.map((w) => COMMONSET.has(w));
+const LOUD = WORDS.map((w) => !QUIETSET.has(w));
 const A = 97;
 const letter = (n) => String.fromCharCode(A + ((n % 26) + 26) % 26);
 // how far a flap turns forward from one letter to another, for the spin
@@ -803,9 +806,16 @@ function distancesTo(target, only = () => true) {
   }
   return dist;
 }
+// the same through everyday words alone, kept for each destination, since picking a train tries
+// the same ones again and again
+const everydayDist = new Map();
+function everydayTo(target) {
+  if (!everydayDist.has(target)) everydayDist.set(target, distancesTo(target, (v) => EVERYDAY[v]));
+  return everydayDist.get(target);
+}
 // the best next stop from a word, alphabetical among ties, and never a quiet word
 function bestNext(u, dist) {
-  for (const v of LINKS[u]) if (dist[v] !== NONE && dist[v] === dist[u] - 1 && (dist[v] === 0 || !QUIETSET.has(WORDS[v]))) return v;
+  for (const v of LINKS[u]) if (dist[v] !== NONE && dist[v] === dist[u] - 1 && (dist[v] === 0 || LOUD[v])) return v;
   return -1;
 }
 function parRoute(from, dist) {
@@ -818,7 +828,7 @@ function parRoute(from, dist) {
 // from the departure, with the links between them
 // by default through everyday words; given which words to allow, their distances to the destination,
 // and how many stops the fastest route takes that way, through those words instead
-function network(j, ok = (v) => COMMONSET.has(WORDS[v]), dist = j.dist, par = j.par) {
+function network(j, ok = (v) => EVERYDAY[v], dist = j.dist, par = j.par) {
   const f = INDEX.get(j.from), t = INDEX.get(j.to);
   const fd = distancesTo(f, (v) => v === t || ok(v));
   const col = new Map();
@@ -850,31 +860,57 @@ function journey(from, to, check) {
   const f = INDEX.get(from), t = INDEX.get(to);
   // a train never starts or ends on a quiet word, even from a link
   if (f === undefined || t === undefined || f === t || QUIETSET.has(from) || QUIETSET.has(to)) return null;
-  let dist = distancesTo(t, (v) => v === f || COMMONSET.has(WORDS[v]));
+  let dist = EVERYDAY[f] ? everydayTo(t) : distancesTo(t, (v) => v === f || EVERYDAY[v]);
   const rare = dist[f] === NONE;
-  if (rare) dist = distancesTo(t, (v) => v === f || !QUIETSET.has(WORDS[v]));
+  if (rare) dist = distancesTo(t, (v) => v === f || LOUD[v]);
   if (dist[f] === NONE) return null;
   const j = { from, to, dist, rare, par: dist[f] };
-  j.any = distancesTo(t);
   if (check && !check(j)) return null;
+  j.any = distancesTo(t);
   j.parRoute = parRoute(f, dist).map((i) => WORDS[i]);
   // how far every word is from the destination through any word the board would offer, rare
   // ones included, and every fastest route that way. where that's no faster than the express it's
   // the express routes and more besides; where a rarer word runs shorter it's that shortcut alone.
   // its stations the express doesn't call at are the bonus stations
-  j.open = distancesTo(t, (v) => !QUIETSET.has(WORDS[v]));
+  j.open = distancesTo(t, (v) => LOUD[v]);
   j.net = network(j);
   j.bpar = j.open[f];
-  j.wide = network(j, (v) => !QUIETSET.has(WORDS[v]), j.open, j.bpar);
+  j.wide = network(j, (v) => LOUD[v], j.open, j.bpar);
   j.bonus = j.wide.inner.filter((w) => !j.net.words.has(w));
   return j;
 }
-// a fair train: three to seven stops at par, and no rare shortcut of fewer than three
-function pickTrain(rand) {
+// how much choice a train gives: how many express routes it has, how many stations they call at,
+// and how many of those there are to pick from at the narrowest stop along the way
+function choice(j) {
+  let at = new Map([[INDEX.get(j.from), 1]]), stations = 0, narrow = Infinity;
+  for (let left = j.par - 1; left >= 0; left--) {
+    const on = new Map();
+    for (const [u, n] of at) for (const v of LINKS[u]) if (j.dist[v] === left) on.set(v, (on.get(v) || 0) + n);
+    if (left) { stations += on.size; narrow = Math.min(narrow, on.size); }
+    at = on;
+  }
+  return { routes: at.get(INDEX.get(j.to)), stations, narrow };
+}
+// what a day asks of its train: the stops at par, the express routes, the most stations (each is a
+// hole on the ticket, two rows of them at most), the fewest to pick from at any stop, and the most
+// bonus stations, a row of stars.
+// the first trains asked nothing of their routes, and half of them had one or two. a weekend's
+// always has more than a weekday's
+const OPENING = { par: [3, 7] };
+const WEEKDAY = { par: [4, 6], routes: [5, 10], stations: 14, narrow: 2, bonus: 12 };
+const WEEKEND = { par: [5, 7], routes: [12, 24], stations: 24, narrow: 2, bonus: 12 };
+function suits(j, want) {
+  if (j.par < want.par[0] || j.par > want.par[1]) return false;
+  if (!want.routes) return true;
+  const c = choice(j);
+  return c.routes >= want.routes[0] && c.routes <= want.routes[1] && c.stations <= want.stations && c.narrow >= want.narrow;
+}
+// a fair train: as long and as branching as the day asks, and no rare shortcut of fewer than three
+function pickTrain(rand, want) {
   for (let tries = 0; tries < 2000; tries++) {
     const from = ENDS[Math.floor(rand() * ENDS.length)], to = ENDS[Math.floor(rand() * ENDS.length)];
-    const j = journey(from, to, (j) => COMMONSET.has(from) && COMMONSET.has(to) && !j.rare && j.par >= 3 && j.par <= 7 && j.any[INDEX.get(from)] >= 3);
-    if (j) return j;
+    const j = journey(from, to, (j) => COMMONSET.has(from) && COMMONSET.has(to) && !j.rare && suits(j, want));
+    if (j && j.any[INDEX.get(from)] >= 3 && !(j.bonus.length > want.bonus)) return j;
   }
   return journey("cold", "warm");
 }
@@ -890,7 +926,14 @@ const FIRST = "2026-11-25";
 function dateOf(key) { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d, 12); }
 function shiftDay(key, n) { const d = dateOf(key); d.setDate(d.getDate() + n); return todayKey(d); }
 const trainNo = (key) => Math.round((dateOf(key) - dateOf(FIRST)) / 864e5) + 1;
-const trainFor = (key) => pickTrain(seeded("departures:" + key));
+// from this day on a train has to have a choice of routes. the days before it keep the trains they
+// ran with, so a day already ridden never changes
+const BRANCHING = "2026-12-11";
+function wantFor(key) {
+  if (key < BRANCHING) return OPENING;
+  return dateOf(key).getDay() % 6 ? WEEKDAY : WEEKEND;
+}
+const trainFor = (key) => pickTrain(seeded("departures:" + key), wantFor(key));
 // the list of trains only needs each one's ends, so keep those and let the rest go
 const endsCache = new Map();
 function endsFor(key) {
@@ -907,6 +950,13 @@ try { Object.assign(saved, JSON.parse(localStorage.getItem("departures") || "{}"
 if (!saved.days || typeof saved.days !== "object") saved.days = {};
 if (!saved.underway || typeof saved.underway !== "object") saved.underway = {};
 function save() { try { localStorage.setItem("departures", JSON.stringify(saved)); } catch (e) {} }
+// the first branching day ran a simpler train that morning. a ride saved from that one doesn't
+// belong to the train the day has now, so the day starts fresh
+if (saved.days[BRANCHING]) {
+  const { from, to } = trainFor(BRANCHING), routes = saved.days[BRANCHING].routes;
+  const fits = (r) => r.stops[0] === from && r.stops[r.stops.length - 1] === to;
+  if (!Array.isArray(routes) || !routes.every(fits)) delete saved.days[BRANCHING];
+}
 const ridden = (key) => (saved.days[key] && Array.isArray(saved.days[key].routes) ? saved.days[key].routes : []);
 const arrivedOn = (key) => !!saved.days[key] && (saved.days[key].stops != null || ridden(key).length > 0);
 // found once any route you've finished is as short as the timetable's, counting every stop you made
