@@ -911,7 +911,7 @@ function paintPerson() {
   }));
   if (!p) return;
 
-  const t = at(p.date), born = yearOf(t), you = !p.name, whose = you ? "Your" : "Their";
+  const t = at(p.date), born = yearOf(t);
   $("person-h").textContent = `${nameOf(p)}: ${signOf(born)}`;
   const turn = newYear(new Date(t).getUTCFullYear());
   let line = `Born ${sayDate(t)}.`;
@@ -936,16 +936,13 @@ function paintPerson() {
   }
   $("person-years").replaceChildren(...years);
 
-  const away = now - born, next = now + mod(born - now, 12);
-  const notes = [away && away % 60 === 0 ? `This year ${whose.toLowerCase()} whole sign is back.`
-    : away && away % 12 === 0 ? `This is ${whose.toLowerCase()} animal's year.`
-    : away ? `${whose} animal's next year is ${next}.` : ""];
+  const notes = [];
   const others = people.filter((q, i) => i !== chosen).map((q) => ({ name: q.name || "you", y: yearOf(at(q.date)) }));
   const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
   const same = others.filter((q) => branchOf(q.y) === branchOf(born)), across = others.filter((q) => mod(q.y - born, 12) === 6);
   if (same.length) notes.push(`Same animal: ${list(same.map((q) => q.name))}.`);
   if (across.length) notes.push(`Straight across the wheel: ${list(across.map((q) => q.name))}, ${an(animalOf(across[0].y))}.`);
-  $("person-note").textContent = notes.filter(Boolean).join(" ");
+  $("person-note").textContent = notes.join(" ");
 }
 
 // ---------- Turning ----------
