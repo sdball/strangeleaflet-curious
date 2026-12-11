@@ -1081,8 +1081,9 @@ const nStops = (n) => (n === 1 ? "one stop" : `${n} stops`);
 function fastest(n = stops()) {
   if (n < game.par) return { stamp: "Ahead of the timetable", still: "" };
   if (n > game.par) return null;
-  const rare = game.bpar;
-  return { stamp: "Express route", still: rare < n ? `A rarer word gets there in ${nStops(rare)}.` : "" };
+  // once you've reached every bonus station, the shortcut is old news
+  const rare = game.bpar, all = bonusFound(game.date, rare, game.bonus).length === game.bonus.length;
+  return { stamp: "Express route", still: rare < n && !all ? `A rarer word gets there in ${nStops(rare)}.` : "" };
 }
 const hintWords = (n = game.hints) => (n ? (n === 1 ? "one hint" : `${n} hints`) : "");
 const up = (w) => w.toUpperCase();
