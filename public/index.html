@@ -96,7 +96,7 @@ a:focus-visible {
     "mathematics     computer-science games"
     "sound-and-music hall             workshop"
     "sound-and-music hall             languages"
-    "sound-and-music hall             current-events";
+    "history         hall             current-events";
   gap: var(--wall);
   padding: var(--wall);
   margin: 0 0 3.5rem;
@@ -195,7 +195,7 @@ a.room:hover .case {
       "mathematics     computer-science"
       "games           sound-and-music"
       "workshop        languages"
-      "current-events  current-events"
+      "history         current-events"
       "hall            hall";
   }
   .hall { min-height: 5rem; }
@@ -387,6 +387,8 @@ const ROOMS = [
     note: "Draw pixel art and arrange a little world of your own." },
   { id: "languages", name: "Languages and Culture", doors: ["l", "b"],
     note: "Two characters that name a year, said four different ways." },
+  { id: "history", name: "History", doors: ["r", "b"],
+    note: "Old voyages to take again, with the evidence laid out beside them." },
   { id: "current-events", name: "Current Events", doors: ["l", "b"],
     note: "Live feeds from newsrooms and cockpits, typed out as they arrive." },
 ];
@@ -452,6 +454,8 @@ const CURIOS = [
     blurb: "Open a door on a calendar of Advent of Code puzzles and watch a solution work through each one, step by step." },
   { id: "chinese-zodiac", name: "Chinese Zodiac", kind: "toy", room: "languages", href: "chinese-zodiac/",
     blurb: "Turn a papercut wheel to the year you were born and find your animal, your element, and your place in a cycle of sixty." },
+  { id: "treasure-fleet", name: "Treasure Fleet", kind: "exhibit", room: "history", href: "treasure-fleet/",
+    blurb: "Count Zheng He's crew, measure his disputed ships, and sail the last Ming treasure voyage on the monsoon." },
 ];
 
 const $ = (id) => document.getElementById(id);
