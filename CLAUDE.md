@@ -180,7 +180,7 @@ stories/check-saves game.z5 commands.txt  # any story file and commands of your 
    ```
 
    - `kind` is `exhibit` (learn something by playing with it), `toy` (just for fun), `guide` (a walkthrough), or `gadget` (a working instrument, often fed by outside data, like `chyron-wire`). It shows on the tag.
-   - `room` is the gallery it hangs in, one of the `ROOMS` ids: `mathematics`, `computer-science`, `games`, `sound-and-music`, `workshop`, or `current-events`. Each curio goes in one room. The hub's map draws a numbered case in that room for it.
+   - `room` is the gallery it hangs in, one of the `ROOMS` ids: `mathematics`, `computer-science`, `games`, `sound-and-music`, `workshop`, `languages`, or `current-events`. Each curio goes in one room. The hub's map draws a numbered case in that room for it.
    - The tag's "No. N" counts gallery by gallery in `ROOMS` order, then by array position within a gallery, so the numbers on the map's cases match the tags. Adding a curio renumbers the ones after its gallery.
    - A new gallery needs an entry in `ROOMS` (its `note` line and which wall its doorway is in, wide and on a phone) and a place in the map's `grid-template-areas`, both the wide plan and the phone's two-column one.
    - `href` is relative with a trailing slash.

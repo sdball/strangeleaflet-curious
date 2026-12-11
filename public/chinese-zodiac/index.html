@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chinese Zodiac — The Cabinet of Curios</title>
+<meta name="description" content="Turn a great papercut wheel to the year you were born and find your animal, your element, and your place in a cycle of sixty years.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5&display=swap" rel="stylesheet">
+<style>
+/* Red papercuts on rice paper. The room around the wheel takes the color of
+   the year's element, in the five colors the elements traditionally carry. */
+:root {
+  color-scheme: light;
+  --disc: #f8efdc; --disc-2: #efe2c6; --line: #cdb48a; --disc-ink: #3a2418; --disc-soft: #7b6248;
+  --cutting: #b8261a; --mark: #b8261a; --on-mark: #fff6e6;
+  --wood: #1d6a4c; --fire: #bb2619; --earth: #a06a10; --metal: #dedbd3; --water: #1b2d4d;
+  --on-wood: #fff6e6; --on-fire: #fff6e6; --on-earth: #fff6e6; --on-metal: #2c2a28; --on-water: #fff6e6;
+  --room: #a92216; --ink: #fff3de; --soft: #ffdcc4; --rule: rgba(255, 243, 222, .38); --focus: #ffd76a;
+  --key: rgba(255, 243, 222, .13);
+  --serif: "Alegreya", Georgia, "Times New Roman", serif;
+  --sans: "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif;
+  --brush: "Ma Shan Zheng", "Kaiti SC", "KaiTi", "STKaiti", serif;
+}
+:root[data-el="wood"] { --room: #17573e; --soft: #cfe9d8; }
+:root[data-el="earth"] { --room: #825208; --soft: #ffe6b8; }
+:root[data-el="metal"] { --room: #cfccc5; --ink: #2c2a28; --soft: #514d48; --rule: rgba(44, 42, 40, .34); --focus: #8a1c12; --key: rgba(44, 42, 40, .08); }
+:root[data-el="water"] { --room: #17263f; --soft: #c9d8ee; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --disc: #1b1412; --disc-2: #281c18; --line: #5d4434; --disc-ink: #f3dfc1; --disc-soft: #c0a283;
+    --cutting: #f2654a; --mark: #f2654a; --on-mark: #1b0d09;
+    --wood: #2c8a65; --fire: #d4402e; --earth: #c08a2a; --metal: #cfccc5; --water: #35558c;
+    --on-earth: #1c1204; --on-wood: #04150e; --on-fire: #fff6e6;
+    --room: #34100c; --ink: #f8e4c8; --soft: #deb79d; --rule: rgba(248, 228, 200, .28); --focus: #ffd76a; --key: rgba(248, 228, 200, .08);
+  }
+  :root:not([data-theme="light"])[data-el="wood"] { --room: #0c2a1f; --soft: #a9cbb9; }
+  :root:not([data-theme="light"])[data-el="earth"] { --room: #32220a; --soft: #dcc094; }
+  :root:not([data-theme="light"])[data-el="metal"] { --room: #2b2c2f; --soft: #c2bfb9; }
+  :root:not([data-theme="light"])[data-el="water"] { --room: #0c1526; --soft: #aebfd9; }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --disc: #1b1412; --disc-2: #281c18; --line: #5d4434; --disc-ink: #f3dfc1; --disc-soft: #c0a283;
+  --cutting: #f2654a; --mark: #f2654a; --on-mark: #1b0d09;
+  --wood: #2c8a65; --fire: #d4402e; --earth: #c08a2a; --metal: #cfccc5; --water: #35558c;
+  --on-earth: #1c1204; --on-wood: #04150e; --on-fire: #fff6e6;
+  --room: #34100c; --ink: #f8e4c8; --soft: #deb79d; --rule: rgba(248, 228, 200, .28); --focus: #ffd76a; --key: rgba(248, 228, 200, .08);
+}
+:root[data-theme="dark"][data-el="wood"] { --room: #0c2a1f; --soft: #a9cbb9; }
+:root[data-theme="dark"][data-el="earth"] { --room: #32220a; --soft: #dcc094; }
+:root[data-theme="dark"][data-el="metal"] { --room: #2b2c2f; --soft: #c2bfb9; }
+:root[data-theme="dark"][data-el="water"] { --room: #0c1526; --soft: #aebfd9; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; background: var(--room); }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  background: var(--room); color: var(--ink);
+  font: 500 1.0625rem/1.45 var(--sans); -webkit-font-smoothing: antialiased;
+  transition: background-color .9s, color .9s;
+}
+button, input { font: inherit; color: inherit; }
+button { touch-action: manipulation; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+p { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#hall {
+  min-height: 100vh; min-height: 100dvh;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px);
+  align-items: center; gap: 0 clamp(16px, 3vw, 48px);
+  padding: max(10px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+
+/* ---------- the wheel ---------- */
+.stage {
+  display: grid; place-items: center; align-self: start; position: sticky; top: 10px;
+  min-height: calc(100vh - 20px); min-height: calc(100dvh - 20px);
+}
+#wheel {
+  display: block; width: min(100%, calc(100vh - 20px)); width: min(100%, calc(100dvh - 20px)); height: auto;
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  border-radius: 50%;
+}
+#wheel.held { cursor: grabbing; }
+#wheel:focus { outline: none; }
+#wheel:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; }
+#wheel text { text-anchor: middle; dominant-baseline: central; }
+.disc { fill: var(--disc); stroke: var(--line); stroke-width: 3; }
+.band { fill: var(--disc-2); }
+.ring-line { fill: none; stroke: var(--line); stroke-width: 2; }
+.tick { stroke: var(--line); stroke-width: 2; }
+.rim-year { fill: var(--disc-soft); font: 500 21px var(--sans); }
+.own { fill: var(--mark); }
+.own + .rim-year, .rim-year.on { fill: var(--on-mark); font-weight: 700; }
+.lap { fill: none; stroke: var(--mark); stroke-width: 6; }
+.brush { font-family: var(--brush); fill: var(--disc-ink); }
+.frame { fill: none; stroke: var(--mark); stroke-width: 4; stroke-linejoin: round; }
+.plate { fill: var(--mark); }
+.plate-year { fill: var(--on-mark); font: 800 54px var(--serif); font-variant-numeric: lining-nums; }
+.who-dot { fill: var(--disc-ink); stroke: var(--disc); stroke-width: 3; }
+.who-dot.on { fill: var(--mark); }
+.who-letter { fill: var(--disc); font: 700 24px var(--sans); }
+.p, .pc { fill: var(--cutting); }
+.c { fill: var(--cut, var(--disc)); }
+.pc { stroke: var(--cut, var(--disc)); stroke-width: 5; }
+.ps, .cs { fill: none; stroke: var(--cutting); stroke-linecap: round; stroke-linejoin: round; }
+.cs { stroke: var(--cut, var(--disc)); }
+
+/* ---------- the reading beside it ---------- */
+.side {
+  display: flex; flex-direction: column; gap: 14px; max-width: 30rem; align-self: start;
+  /* centered for a usual reading, so the sign stays put as the rest comes and goes */
+  padding: max(8px, calc(50vh - 370px)) 0 10px;
+}
+h1 { margin: 0; font: 700 1.25rem/1.1 var(--serif); }
+.lands { display: flex; border: 1.5px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.lands button {
+  flex: 1; min-height: 42px; padding: 0 4px; border: 0; border-left: 1.5px solid var(--rule);
+  background: none; font-size: 1rem;
+}
+.lands button:first-child { border-left: 0; }
+.lands button[aria-pressed="true"] { background: var(--ink); color: var(--room); font-weight: 700; }
+.lands button:focus-visible { outline-offset: -4px; }
+.sign { margin: 0; font: 800 clamp(2.5rem, 4.3vw, 3.4rem)/1 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.said { margin-top: 6px; font: italic 500 1.35rem/1.2 var(--serif); }
+.said [lang] { font-style: normal; }
+.dates { color: var(--soft); }
+.count { font: italic 500 1.2rem/1.3 var(--serif); }
+.people:empty { display: none; }
+#made { padding-top: 12px; border-top: 1.5px solid var(--rule); }
+.story { padding-top: 12px; border-top: 1.5px solid var(--rule); }
+.person { padding-top: 12px; border-top: 1.5px solid var(--rule); }
+.person-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.person h3 { margin: 0; font: 700 1.3rem/1.2 var(--serif); }
+.years { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.years button {
+  min-width: 50px; min-height: 46px; padding: 3px 7px; border: 1.5px solid var(--rule); border-radius: 8px;
+  background: none; line-height: 1.1; font-size: 1rem; font-variant-numeric: lining-nums;
+}
+.years small { display: block; color: var(--soft); font-size: .85rem; }
+.years .full { border-color: var(--ink); border-width: 2.5px; }
+.years button[aria-current] { background: var(--ink); color: var(--room); }
+.years button[aria-current] small { color: inherit; }
+.people { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.people button {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; max-width: 14rem; padding: 2px 13px 2px 4px;
+  border: 0; border-radius: 22px; background: var(--disc); color: var(--disc-ink); font-weight: 700;
+}
+.people button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.people svg { width: 36px; height: 36px; flex: none; }
+.people button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--room), 0 0 0 5px var(--ink); }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  min-height: 44px; padding: 0 13px; border: 1.5px solid var(--rule); border-radius: 8px; background: var(--key);
+  font-weight: 700; display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+}
+.btn.main { background: var(--ink); border-color: var(--ink); color: var(--room); }
+.btn.small { min-height: 40px; padding: 0 11px; font-weight: 500; }
+.btn.step { min-width: 44px; padding: 0; font-size: 1.3rem; }
+@media (hover: hover) { .btn:hover, .lands button:hover, .years button:hover { text-decoration: underline; text-underline-offset: 3px; } }
+kbd { font: 500 .82rem/1 var(--sans); padding: 3px 5px; border: 1px solid currentColor; border-radius: 4px; opacity: .8; }
+@media (hover: none) and (pointer: coarse) { .keys kbd { display: none; } }
+.credit { color: var(--soft); font-size: .95rem; }
+
+/* ---------- dialogs ---------- */
+dialog {
+  width: min(38rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: auto;
+  padding: 22px clamp(18px, 4vw, 32px) 26px; border: 0; border-radius: 12px; background: var(--disc); color: var(--disc-ink);
+  --ink: var(--disc-ink); --room: var(--disc); --soft: var(--disc-soft); --rule: var(--line); --focus: var(--mark); --key: transparent;
+}
+dialog::backdrop { background: rgba(12, 6, 4, .62); }
+dialog h2 { margin: 0 44px 10px 0; font: 800 1.9rem/1.1 var(--serif); }
+dialog h3 { margin: 20px 0 4px; font: 700 1.25rem/1.2 var(--serif); }
+dialog p + p { margin-top: 8px; }
+dialog ul { margin: 8px 0 0; padding-left: 1.2em; }
+dialog li + li { margin-top: 5px; }
+.close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; background: none; font-size: 1.8rem; line-height: 1; }
+.field { display: block; margin-top: 14px; font-weight: 700; }
+.field input {
+  display: block; width: 100%; min-height: 46px; margin-top: 4px; padding: 6px 12px; font-size: 1.1rem; font-weight: 500;
+  border: 1.5px solid var(--disc-soft); border-radius: 8px; background: var(--disc-2); color: var(--disc-ink);
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.err { margin-top: 10px; color: var(--mark); font-weight: 700; }
+.err:empty { display: none; }
+.fine { font-size: 1rem; color: var(--disc-soft); }
+
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  #hall { grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 10px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  #wheel { width: min(100%, 66vh); width: min(100%, 66dvh); }
+  .stage, .side { width: 100%; }
+  .stage { position: static; min-height: 0; }
+  .side { padding-top: 0; }
+  .side { max-width: 36rem; }
+}
+@media (max-width: 560px) {
+  /* too small to read on a phone, so the plate at the top carries the year */
+  .rim-year { display: none; }
+  .who-letter { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<script>
+  // Count the page once someone moves a pointer, touches, wheels, or types.
+  // Scrapers run pages in a real Chrome, so GoatCounter can't tell them from
+  // people, but they load a page and leave without doing any of that.
+  // Not scroll, since a page can scroll itself.
+  window.goatcounter = {
+    no_onload: true,
+    path: function(p) { return location.host + p }
+  }
+  ;(function() {
+    var events = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"]
+    function count() { if (window.goatcounter.count) window.goatcounter.count() }
+    function human() {
+      events.forEach(function(type) { removeEventListener(type, human, true) })
+      if (window.goatcounter.count || document.readyState === "complete") count()
+      else addEventListener("load", count, { once: true })
+    }
+    events.forEach(function(type) { addEventListener(type, human, { capture: true, passive: true }) })
+  })()
+</script>
+<script data-goatcounter="https://sdball.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main id="hall">
+  <div class="stage">
+    <svg id="wheel" viewBox="-545 -545 1090 1090" role="slider" tabindex="0" aria-label="Zodiac wheel, by year"
+         aria-valuemin="1901" aria-valuemax="2100" aria-valuenow="2026" aria-describedby="wheel-help"></svg>
+    <p class="sr-only" id="wheel-help">Left and right arrows turn one year. Up and down turn twelve.</p>
+  </div>
+
+  <div class="side">
+    <h1>Chinese Zodiac</h1>
+    <div class="lands" id="lands" role="group" aria-label="Whose zodiac"></div>
+
+    <section aria-labelledby="sign">
+      <h2 class="sign" id="sign"></h2>
+      <p class="said" id="said"></p>
+      <p class="dates" id="dates"></p>
+    </section>
+    <div class="keys">
+      <button class="btn main" id="add" type="button" aria-keyshortcuts="B">Add a birthday <kbd>B</kbd></button>
+      <button class="btn step" id="prev" type="button" aria-label="The year before" aria-keyshortcuts="ArrowLeft">←</button>
+      <button class="btn step" id="next" type="button" aria-label="The year after" aria-keyshortcuts="ArrowRight">→</button>
+      <button class="btn" id="today" type="button" aria-keyshortcuts="T">Today <kbd>T</kbd></button>
+      <button class="btn" id="sixty" type="button" aria-keyshortcuts="S" aria-pressed="false">Sixty years <kbd>S</kbd></button>
+      <button class="btn" id="about-btn" type="button" aria-keyshortcuts="?" aria-haspopup="dialog">About <kbd>?</kbd></button>
+    </div>
+    <p class="count" id="count" hidden></p>
+    <ul class="people" id="people" aria-label="Birthdays on the wheel"></ul>
+    <section class="person" id="person" aria-labelledby="person-h" hidden>
+      <div class="person-head"><h3 id="person-h"></h3><button class="btn small" id="edit" type="button">Edit</button></div>
+      <p id="person-born"></p>
+      <ul class="years" id="person-years"></ul>
+      <p id="person-note"></p>
+    </section>
+    <p id="made"></p>
+    <p class="story" id="story" hidden></p>
+    <footer class="credit">Stephen Ball · <a href="/">The Cabinet of Curios</a></footer>
+  </div>
+</main>
+<p class="sr-only" id="status" aria-live="polite"></p>
+
+<dialog id="born" aria-labelledby="born-h">
+  <button class="close" type="button" data-close aria-label="Close">×</button>
+  <h2 id="born-h">Add a birthday</h2>
+  <p>The wheel turns to the year it belongs to. Birthdays stay in this browser, and a shared link only carries a year.</p>
+  <form id="born-form" novalidate>
+    <label class="field">Date of birth<input type="date" id="born-date" min="1901-02-19" required></label>
+    <label class="field">Name, or leave it empty for you<input type="text" id="born-name" maxlength="24" autocomplete="off"></label>
+    <p class="err" id="born-err" role="alert"></p>
+    <div class="actions">
+      <button class="btn main" type="submit" id="born-save">Turn the wheel</button>
+      <button class="btn" type="button" id="born-remove" hidden>Take it off the wheel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="about" aria-labelledby="about-h">
+  <button class="close" type="button" data-close aria-label="Close">×</button>
+  <h2 id="about-h">How the wheel works</h2>
+  <p>Drag any ring to turn all three, or tap an animal, an element, or a year on the rim to bring it to the top. On a keyboard, <kbd>←</kbd> <kbd>→</kbd> turn one year and <kbd>↑</kbd> <kbd>↓</kbd> turn twelve.</p>
+  <h3>Three rings, one click a year</h3>
+  <p>The wide ring has twelve animals. The ring inside it has ten stems: the five elements, Wood, Fire, Earth, Metal, and Water, each once as yang (a solid disc) and once as yin (an open circle). Every new year both rings move on by one, and the pair that meets at the top names the year.</p>
+  <p>The outer rim counts the pairs. There are sixty of them, not a hundred and twenty. Both rings have an even number of places, so a yang stem only ever meets every other animal. There is no yin Rat and no yang Ox. Press <b>Sixty years</b> to watch the animals go round five times and the elements six before the same pair comes back.</p>
+  <h3>Your years</h3>
+  <p>Your animal returns every twelve years. In China that year is your <i>běnmìngnián</i>, traditionally an unlucky one, and people wear red to get through it. The wheel marks those years on the rim, and the red line just inside it is the years you've lived so far. At sixty the whole sign returns, element and all. That birthday is <i>kanreki</i> in Japan and <i>hwangap</i> in Korea.</p>
+  <h3>Born in January or February?</h3>
+  <p>The year turns at Lunar New Year, between 21 January and 20 February, so an early birthday often belongs to the year before. Some astrologers turn it at the start of spring instead, around 4 February. This wheel uses Lunar New Year.</p>
+  <h3>One pair, four voices</h3>
+  <p>China, Korea, Vietnam, and Japan write the year with the same two characters and each say them in their own way. Switch country and the characters stay put while the sound changes.</p>
+  <ul>
+    <li>Vietnam has a Cat where China has a Rabbit, and a Buffalo for the Ox.</li>
+    <li>Japan has a Boar for the Pig, and has turned the year on 1 January since it took up the Gregorian calendar in 1873.</li>
+    <li>The new year falls on a new moon, and each country goes by its own clock. When the moon is new around midnight, they can start the year on different days.</li>
+  </ul>
+  <h3>Sources</h3>
+  <ul class="fine">
+    <li>New year dates: <a href="https://www.hko.gov.hk/en/gts/time/conversion1_text.htm">Hong Kong Observatory, Gregorian-Lunar Calendar Conversion Table</a>, 1901–2100. Vietnam's and Korea's different dates are worked out here from the new moons, on Vietnam's clock from 1968 and Korea's from 1912.</li>
+    <li>Vietnam's calendar and its 1985 new year: <a href="https://en.wikipedia.org/wiki/Vietnamese_calendar">“Vietnamese calendar”</a>, Wikipedia. The Cat: <a href="https://www.npr.org/2023/01/21/1150216367/lunar-new-year-vietnam-year-of-cat">NPR</a>, 2023.</li>
+    <li>Japan's calendar: <a href="https://www.ndl.go.jp/koyomi/e/history/calendar.html">National Diet Library, The Japanese Calendar</a>.</li>
+    <li>Fire Horse births: <a href="https://www.nippon.com/en/japan-topics/g02550/">“The Year of the Fire Horse: Why Did Births Plummet in Japan in 1966?”</a>, Nippon.com; for 2026, <a href="https://taipeitimes.com/News/editorials/archives/2026/11/29/2003868569">Taipei Times</a>, 29 November 2026.</li>
+    <li>Kōshien: <a href="https://nippon.com/en/in-depth/d00975">“A Century at Kōshien”</a>, Nippon.com. Years that name events: <a href="https://en.wikipedia.org/wiki/Sexagenary_cycle">“Sexagenary cycle”</a>, Wikipedia.</li>
+    <li>Sixtieth birthdays: <a href="https://en.wikipedia.org/wiki/Sixtieth_birthday_in_the_Sinosphere">“Sixtieth birthday in the Sinosphere”</a>, Wikipedia. Your own animal's year: <a href="https://www.chinahighlights.com/travelguide/ben-ming-nian.htm">China Highlights</a>.</li>
+  </ul>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs = {}, text) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+const mod = (n, m) => ((n % m) + m) % m;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ---------- The calendar ----------
+// Lunar New Year for 1901 to 2100, one character a year, ten years a group:
+// days after 20 January in base 36. From the Hong Kong Observatory's tables.
+// Browsers have a Chinese calendar of their own in Intl, but it puts some new
+// years a day off when the moon is new near midnight (1954, 2027, 2030).
+const FIRST = 1901, LAST = 2100;
+const NEW_YEARS = (`
+uj9rf5od2l ath6pe3mcv j8rg4od3la sh6pf4mbuj 7qg5od2l9s
+h7pe4nbtj8 qg5od1kash 7qe3mbti8r g5odvk9sh7 qf3lbui8rg
+4nc2k9ti6p e3lbuj8rg5 nc2l9sh6oe 3mbuj8qf4n c2lash6pd3
+mcuj8qf4nd 1k9sg6pe3m bui7qg4nd2 k9sh6pe4la ti7qg5nc1k
+`).replace(/\s/g, "");
+// years whose new moon falls on another date by Hanoi's or Seoul's clock
+const ELSEWHERE = {
+  vietnam: { 1968: "01-29", 1969: "02-16", 1985: "01-21", 2007: "02-17", 2030: "02-02", 2053: "02-18" },
+  korea: { 1916: "02-04", 1944: "01-26", 1954: "02-04", 1958: "02-19", 1966: "01-22", 1988: "02-18", 1997: "02-08",
+    2027: "02-07", 2028: "01-27", 2061: "01-22", 2089: "02-11", 2092: "02-08" },
+};
+const DAY = 864e5;
+// dates are whole days at midnight UTC, so no time zone can move them
+const at = (iso) => Date.parse(iso + "T00:00:00Z");
+function newYear(y, where = land) {
+  if (where === "japan") return Date.UTC(y, 0, 1);
+  if (y < FIRST || y > LAST) return null;
+  const other = ELSEWHERE[where]?.[y];
+  return other ? at(`${y}-${other}`) : Date.UTC(y, 0, 20 + parseInt(NEW_YEARS[y - FIRST], 36));
+}
+function yearOf(t, where = land) {
+  const y = new Date(t).getUTCFullYear();
+  return t < newYear(y, where) ? y - 1 : y;
+}
+function todayUTC() {
+  const d = new Date();
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+}
+const MONTHS = "January February March April May June July August September October November December".split(" ");
+const sayDate = (t, year = true) => {
+  const d = new Date(t);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year ? " " + d.getUTCFullYear() : ""}`;
+};
+
+// ---------- The names ----------
+const STEMS = [..."甲乙丙丁戊己庚辛壬癸"], BRANCHES = [..."子丑寅卯辰巳午未申酉戌亥"];
+const ELEMENTS = ["Wood", "Fire", "Earth", "Metal", "Water"];
+const ANIMALS = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
+const ORDINALS = "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth".split(" ");
+const LANDS = {
+  china: { name: "China", lang: "zh-Hant", tongue: "Mandarin", animals: {}, join: "",
+    stems: "jiǎ yǐ bǐng dīng wù jǐ gēng xīn rén guǐ", branches: "zǐ chǒu yín mǎo chén sì wǔ wèi shēn yǒu xū hài" },
+  korea: { name: "Korea", lang: "ko", tongue: "Korean", animals: { 7: "Sheep" }, join: "-",
+    stems: "gap eul byeong jeong mu gi gyeong sin im gye", branches: "ja chuk in myo jin sa o mi sin yu sul hae",
+    script: ["갑을병정무기경신임계", "자축인묘진사오미신유술해"] },
+  vietnam: { name: "Vietnam", lang: "vi-Hani", tongue: "Vietnamese", animals: { 1: "Buffalo", 3: "Cat" }, join: " ",
+    stems: "Giáp Ất Bính Đinh Mậu Kỷ Canh Tân Nhâm Quý", branches: "Tý Sửu Dần Mão Thìn Tỵ Ngọ Mùi Thân Dậu Tuất Hợi" },
+  japan: { name: "Japan", lang: "ja", tongue: "Japanese", animals: { 7: "Sheep", 11: "Boar" }, join: "-",
+    stems: "kinoe kinoto hinoe hinoto tsuchinoe tsuchinoto kanoe kanoto mizunoe mizunoto", branches: "ne ushi tora u tatsu mi uma hitsuji saru tori inu i" },
+};
+const stemOf = (y) => mod(y - 4, 10), branchOf = (y) => mod(y - 4, 12);
+const elementOf = (y) => ELEMENTS[stemOf(y) >> 1];
+const animalAt = (b) => LANDS[land].animals[b] || ANIMALS[b];
+const animalOf = (y) => animalAt(branchOf(y));
+const signOf = (y) => `${elementOf(y)} ${animalOf(y)}`;
+const charsOf = (y) => STEMS[stemOf(y)] + BRANCHES[branchOf(y)];
+const an = (word) => (/^[AEIOU]/.test(word) ? "an " : "a ") + word;
+// the goat and the sheep are one animal in Chinese, 羊, so they share a papercut
+const artOf = (name) => "#cut-" + (name === "Sheep" ? "goat" : name.toLowerCase());
+function readingOf(y) {
+  const l = LANDS[land], s = stemOf(y), b = branchOf(y);
+  return l.stems.split(" ")[s] + l.join + l.branches.split(" ")[b];
+}
+
+const STORIES = {
+  1905: "Korea calls the treaty that gave Japan control of its foreign affairs the Eulsa Treaty. Eulsa is this year's name, 乙巳, said in Korean.",
+  1911: "The revolution that ended China's last dynasty is the Xinhai Revolution. Xinhai is this year's name, 辛亥, said in Mandarin.",
+  1924: "The first year of a cycle. A baseball stadium opened near Osaka that August and took the year's name: 甲子 with 園, garden, makes Kōshien.",
+  1966: "An old superstition in Japan says women born in a Fire Horse year bring their husbands bad luck. Births there fell by about a quarter for this one year.",
+  1968: "The Tet Offensive began at this new year. In Vietnam it's remembered as Tết Mậu Thân, after the year's name, 戊申.",
+  1984: "The first year of the cycle we're in now. The next one starts in 2044.",
+  1985: "Vietnam's new year came on 21 January and China's on 20 February. A baby born between them is a Buffalo in Hanoi and a Rat in Beijing.",
+  2026: "The first Fire Horse year since 1966. Japan watched for another drop in births, and this time the old superstition hardly showed.",
+  2044: "The first year of the next cycle. Everyone born in 1984 gets their whole sign back.",
+};
+
+// ---------- The papercuts ----------
+// Drawn like folded paper: half a face on a 200 × 200 sheet, then its mirror.
+// p is paper, c is cut away; ps and cs are the same as lines.
+const fold = (s) => s + `<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
+const P = (d) => `<path class="p" d="${d}"/>`;
+const C = (d) => `<path class="c" d="${d}"/>`;
+const PS = (d, w = 4) => `<path class="ps" stroke-width="${w}" d="${d}"/>`;
+const CS = (d, w = 4) => `<path class="cs" stroke-width="${w}" d="${d}"/>`;
+const E = (k, x, y, rx, ry = rx, turn = 0) =>
+  `<ellipse class="${k}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"${turn ? ` transform="rotate(${turn} ${x} ${y})"` : ""}/>`;
+const eye = (x, y, r = 10, turn = -12) => E("c", x, y, r * 1.25, r, turn) + E("p", x - 1, y, r * .5);
+
+const ART = {
+  rat:
+    fold(PS("M116 152 L172 138 M117 158 L176 157 M115 163 L168 176", 3.5) + E("p", 153, 58, 37)) +
+    fold(P("M98 50C134 50 153 84 147 112C141 140 120 166 98 176Z")) +
+    P("M90 170H110V190Q100 196 90 190Z") +
+    fold(E("c", 155, 57, 23) + P("M140 72C138 52 148 40 162 42C150 50 148 62 152 76Z") + eye(125, 106, 9)
+      + C("M112 70C122 72 130 78 134 88C124 84 116 80 112 70Z")) +
+    C("M100 58L106 74L100 92L94 74Z") + E("c", 100, 160, 9, 7) + CS("M100 174V192", 3),
+  ox:
+    fold(P("M110 64C142 64 166 50 168 10C194 44 180 86 126 88Z") + E("p", 160, 98, 27, 12, 16)) +
+    fold(P("M98 50C130 50 142 70 139 98C136 122 136 134 141 150C145 178 122 188 98 188Z")) +
+    fold(CS("M139 74C158 68 170 56 174 40", 3.5) + E("c", 162, 99, 15, 5, 16) + eye(122, 100, 9) + E("c", 119, 164, 6, 9, 24)
+      + CS("M98 140C114 134 130 138 141 148", 4)) +
+    C("M100 58C108 66 112 74 112 80C106 78 102 80 100 88C98 80 94 78 88 80C88 74 92 66 100 58Z")
+      + PS("M88 182C84 204 116 204 112 182", 6),
+  tiger:
+    fold(E("p", 151, 48, 25)) +
+    fold(P("M98 34C142 34 176 62 176 106C176 152 142 180 98 180Z")) +
+    fold(E("c", 154, 45, 12) + eye(136, 102, 12)
+      + C("M177 88L154 92L177 101ZM177 113L152 112L174 127ZM169 139L146 130L158 155Z")
+      + C("M146 45L132 74L158 55Z")
+      + CS("M100 138C100 156 122 160 132 144", 4.5) + C("M112 157L118 170L123 156Z")
+      + E("c", 122, 136, 2.4) + E("c", 130, 131, 2.4)) +
+    CS("M84 48H116M86 61H114M82 74H118M100 48V74", 5.5) + C("M84 120H116C114 132 106 138 100 140C94 138 86 132 84 120Z"),
+  rabbit:
+    fold(P("M102 82C98 42 106 4 127 2C152 2 150 50 132 88Z")) +
+    fold(P("M98 68C136 68 158 96 155 128C152 162 126 182 98 182Z")) +
+    fold(C("M115 72C111 42 117 16 127 15C139 16 136 48 125 74Z") + eye(130, 118, 10, 0)
+      + C("M152 134C146 148 138 152 126 152C136 146 142 140 152 134Z")
+      + CS("M100 150C102 160 114 162 120 154", 4)) +
+    C("M90 138H110C108 146 104 150 100 152C96 150 92 146 90 138Z") + C("M93 163H107V176H93Z") + PS("M100 162V177", 2.5)
+      + C("M100 78L106 90L100 104L94 90Z"),
+  dragon:
+    fold(PS("M117 60C122 38 136 26 148 4M131 34L160 26", 8)
+      + P("M122 62L180 48L163 78L196 88L166 103L192 128L157 128L170 158L130 148Z")
+      + PS("M124 154C150 150 160 186 190 170", 5)) +
+    P("M82 164L90 186L100 198L110 186L118 164Z") +
+    fold(P("M98 46C126 46 146 62 147 88C148 108 136 118 137 138C140 164 122 178 98 178Z")) +
+    fold(CS("M147 74C150 100 138 116 139 142", 4) + C("M104 82C112 62 134 58 146 72C132 70 118 76 108 90Z")
+      + E("c", 124, 94, 12) + E("p", 123, 95, 6) + E("c", 119, 142, 8, 6, -20)
+      + C("M98 158L106 166L112 158L120 165L126 154L130 160C124 172 112 174 98 174Z")
+      + CS("M160 70L170 60M166 94L182 92M158 118L174 121", 3)) +
+    CS("M91 58C94 66 106 66 109 58M90 106C94 114 106 114 110 106M89 119C93 127 107 127 111 119", 3.5),
+  snake:
+    E("p", 100, 162, 82, 28) +
+    `<ellipse class="pc" cx="100" cy="134" rx="62" ry="25"/><ellipse class="pc" cx="100" cy="109" rx="42" ry="20"/>` +
+    `<path class="pc" d="M82 74H118C114 90 120 104 122 112H78C80 104 86 90 82 74Z"/>` +
+    fold(P("M98 10C126 10 144 34 138 56C132 78 114 90 98 92Z")) +
+    fold(eye(120, 48, 9, 24) + C("M104 18C114 20 122 26 126 34C116 32 108 28 104 18Z")
+      + E("c", 106, 74, 2.6, 4) + C("M114 172L124 165L134 170L124 178ZM146 165L155 157L164 161L156 170Z")
+      + C("M112 143L121 137L130 141L121 148ZM140 137L147 130L153 133L147 141Z")) +
+    C("M100 166L110 174L100 182L90 174Z") + C("M100 138L108 145L100 152L92 145Z") + C("M100 22L106 34L100 48L94 34Z")
+      + CS("M100 90V106M100 105L92 118M100 105L108 118", 4),
+  horse:
+    fold(P("M108 54L121 6C138 18 142 40 134 60Z")
+      + P("M120 36C152 34 168 58 158 80C178 86 178 110 162 118C174 132 164 154 146 152C150 166 140 176 126 174L120 90Z")) +
+    fold(`<path class="pc" d="M98 38C124 38 139 54 138 78C137 104 125 120 127 146C130 178 118 194 98 194Z"/>`) +
+    P("M90 34H110V190H90Z") +
+    fold(C("M119 46L123 24C130 32 131 42 127 52Z") + eye(123, 88, 8, 24) + E("c", 113, 174, 5, 8, 14)
+      + CS("M98 148H127M129 102L127 148", 4)
+      + CS("M146 60C150 68 150 74 146 82M154 92C156 100 154 106 148 112M148 126C152 134 150 140 144 144", 3.5)) +
+    C("M100 78L109 102L100 140L91 102Z") + C("M100 30C114 40 114 58 100 70C104 54 98 46 90 42C92 36 96 32 100 30Z"),
+  goat:
+    fold(PS("M112 56C120 16 184 14 182 66C180 98 144 98 146 72C147 62 156 60 160 66", 17)
+      + E("p", 146, 112, 26, 11, 22)) +
+    fold(P("M98 44C124 44 136 64 134 88C132 116 121 134 119 152C116 166 108 170 98 170Z")) +
+    P("M84 156L90 182L100 199L110 182L116 156Z") +
+    fold(CS("M122 30L130 44M142 19L145 35M164 22L159 38M180 40L166 48M183 66L166 66M174 88L162 78", 3.5)
+      + E("c", 149, 113, 14, 4.5, 22) + E("c", 118, 96, 11, 8, -10) + E("p", 118, 96, 6, 2.8, -10) + E("c", 109, 146, 4, 6, 24)
+      + CS("M106 168L104 184", 3)) +
+    CS("M100 154V160M100 160L90 166M100 160L110 166", 3.5) + E("c", 100, 60, 6) + E("c", 88, 68, 5) + E("c", 112, 68, 5) + E("c", 100, 77, 5),
+  monkey:
+    fold(E("p", 163, 94, 25)) +
+    P("M78 40C84 22 92 22 94 6C102 18 112 10 118 4C114 22 122 26 122 40Z") +
+    fold(P("M98 28C146 28 164 64 162 100C160 148 132 180 98 180Z")) +
+    fold(E("c", 168, 94, 12) + C("M98 72C110 50 146 56 146 88C146 106 136 110 140 128C142 152 120 166 98 166Z")) +
+    fold(E("p", 123, 92, 10, 12) + PS("M108 74C116 66 130 66 138 76", 5) + E("p", 107, 120, 3.5, 5, -20)
+      + PS("M98 146C112 147 124 142 130 132", 5)) +
+    fold(E("c", 122, 93, 4.5)),
+  rooster:
+    fold(P("M98 12C108 4 116 12 114 24C124 14 136 20 132 34C142 30 150 40 142 50L128 60H98Z")) +
+    fold(`<path class="pc" d="M98 46C130 46 148 66 145 94C143 112 156 134 176 150C160 152 154 160 156 176C140 168 132 176 128 192C118 180 108 182 98 198Z"/>`) +
+    P("M92 50H108V190H92Z") +
+    fold(E("c", 125, 82, 13) + E("p", 124, 82, 6)
+      + C("M142 120C146 132 154 142 162 147C148 146 140 136 142 120ZM128 136C130 152 138 162 146 168C130 166 124 152 128 136ZM114 160C114 172 120 180 124 184C110 180 108 170 114 160Z")) +
+    C("M100 80L120 100L100 126L80 100Z") + P("M100 86L113 99H87Z") + P("M89 104H111L100 118Z")
+      + fold(C("M103 130C116 130 120 148 110 154C102 154 101 142 103 130Z")),
+  dog:
+    fold(P("M98 36C134 36 150 62 148 96C148 120 144 134 138 148C130 172 114 180 98 180Z")) +
+    fold(`<path class="pc" d="M122 40C156 22 186 54 180 104C177 130 154 130 150 108C146 84 136 70 120 60Z"/>`) +
+    fold(C("M146 52C162 56 170 78 168 104C164 112 160 110 159 104C158 82 154 66 146 52Z") + eye(124, 94, 10)
+      + CS("M110 76C116 70 124 70 130 74", 4) + CS("M100 140C100 160 122 162 132 148", 4.5)) +
+    C("M82 118C88 112 112 112 118 118C118 132 108 140 100 142C92 140 82 132 82 118Z") + C("M91 157H109V168C109 182 91 182 91 168Z")
+      + PS("M100 158V170", 2.5) + C("M100 44L106 58L100 76L94 58Z"),
+  pig:
+    fold(P("M116 54L172 22C184 56 172 88 148 96Z")) +
+    fold(P("M98 42C146 42 174 76 172 114C170 156 138 182 98 182Z")) +
+    fold(C("M136 56L164 40C168 58 162 72 152 80C148 70 144 62 136 56Z") + eye(138, 102, 8.5, 0) + E("c", 112, 130, 6, 10)
+      + CS("M100 100C122 100 136 112 136 129C136 146 122 157 100 157", 4.5)
+      + CS("M100 170C114 170 124 166 130 160", 4) + E("c", 156, 130, 3) + E("c", 148, 140, 3) + E("c", 158, 142, 3)) +
+    C("M100 52C110 60 112 70 108 78C104 74 102 76 100 84C98 76 96 74 92 78C88 70 90 60 100 52Z"),
+  cat:
+    fold(PS("M140 134L192 124M140 142L194 144M138 149L186 162", 3.5) + P("M112 56L164 8C174 40 174 66 168 92Z")) +
+    fold(P("M98 44C142 44 170 70 170 110C170 154 138 180 98 180Z")) +
+    fold(C("M136 52L158 28C162 46 162 58 158 72C152 64 146 58 136 52Z") + E("c", 133, 106, 15, 12, -14) + E("p", 132, 106, 3.6, 11)
+      + CS("M100 140C100 156 120 158 128 146", 4.5) + C("M112 52L114 80L122 56Z")) +
+    C("M100 50L105 82L95 82Z") + C("M88 126H112C110 134 106 140 100 142C94 140 90 134 88 126Z"),
+  buffalo:
+    fold(P("M108 62C150 76 182 60 174 18C206 60 192 108 124 98Z") + E("p", 158, 114, 25, 11, 24)) +
+    fold(P("M98 58C130 58 142 76 138 104C135 126 134 136 139 152C143 180 122 190 98 190Z")) +
+    fold(CS("M138 88C162 88 178 76 184 56M150 78L152 90M166 72L172 82", 3.5) + E("c", 160, 115, 14, 4.5, 24) + eye(121, 108, 8.5)
+      + E("c", 118, 168, 7, 9, 24) + CS("M98 146C112 140 128 142 139 152", 4)) +
+    C("M100 70L112 84L100 98L88 84Z") + P("M100 77L106 84L100 91L94 84Z") + CS("M90 183H110", 3.5),
+  boar:
+    fold(P("M98 8L106 24L118 12L122 32L138 24L138 46L154 44L148 64H98Z") + P("M128 60L176 40C178 70 168 90 152 98Z")) +
+    fold(P("M98 40C140 40 164 72 160 108C158 130 148 138 144 154C138 180 120 188 98 188Z")) +
+    fold(C("M144 66L166 55C166 70 160 80 154 85C152 76 150 72 144 66Z") + eye(130, 98, 8, 16) + E("c", 111, 150, 6, 9)
+      + CS("M100 126C118 126 128 136 128 150C128 164 118 174 100 174", 4.5)
+      + C("M128 166C148 164 156 142 148 120C146 138 138 148 127 152Z")
+      + CS("M112 50L116 66M126 56L130 70", 4)) +
+    CS("M100 44V66", 4) + C("M100 84L107 100L100 116L93 100Z"),
+};
+
+// ---------- State ----------
+let land = "china";
+let year = 2026;        // the year at the top
+let pos = 2026;         // the same, but it can stand between two years while turning
+let people = [];        // { name, date: "YYYY-MM-DD" }
+let chosen = -1;        // index into people
+let anim = 0;           // the running frame, or 0
+let sixtyFrom = null;   // the year a sixty-year turn set off from
+const STORE = "chinese-zodiac";
+
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({ land, people, chosen })); } catch {}
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE)) || {};
+    if (LANDS[s.land]) land = s.land;
+    if (Array.isArray(s.people)) people = s.people.filter((p) => p && typeof p.name === "string" && validDate(p.date));
+    if (people[s.chosen]) chosen = s.chosen;
+  } catch {}
+}
+function validDate(iso) {
+  const t = /^\d{4}-\d\d-\d\d$/.test(iso || "") ? at(iso) : NaN;
+  return t >= at("1901-02-19") && t <= todayUTC();
+}
+function writeHash() {
+  const q = new URLSearchParams();
+  if (year !== yearOf(todayUTC())) q.set("year", year);
+  if (land !== "china") q.set("land", land);
+  history.replaceState(null, "", q.size ? "#" + q : location.pathname + location.search);
+}
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (LANDS[q.get("land")]) land = q.get("land");
+  const y = +q.get("year");
+  return Number.isInteger(y) && y >= FIRST && y <= LAST ? y : null;
+}
+
+// ---------- The wheel ----------
+// radii, from the hub out: stems, animals, and the rim of sixty
+const R = { hub: 176, stems: 264, animals: 434, rim: 500 };
+const polar = (r, deg) => [r * Math.sin(deg * Math.PI / 180), -r * Math.cos(deg * Math.PI / 180)];
+const arc = (r, a, b) => {
+  const [x1, y1] = polar(r, a), [x2, y2] = polar(r, b);
+  return `M${x1} ${y1}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${x2} ${y2}`;
+};
+const sector = (r1, r2, a, b) => {
+  const [x1, y1] = polar(r1, b), [x2, y2] = polar(r1, a);
+  return `${arc(r2, a, b)}L${x1} ${y1}A${r1} ${r1} 0 0 0 ${x2} ${y2}Z`;
+};
+const wheel = $("wheel");
+const ring = {};
+const rimYears = [], rimCells = [], animalCuts = [];
+let hubCut, hubText, plateYear, lapPath, dots;
+
+function buildWheel() {
+  const defs = svgEl("defs");
+  for (const k in ART) {
+    const s = svgEl("symbol", { id: "cut-" + k, viewBox: "0 0 200 200" });
+    s.innerHTML = ART[k];
+    defs.append(s);
+  }
+  wheel.append(defs, svgEl("circle", { class: "disc", r: R.rim }));
+  wheel.append(svgEl("path", { class: "band", "fill-rule": "evenodd",
+    d: `M0 ${-R.stems}a${R.stems} ${R.stems} 0 1 0 .01 0ZM0 ${-R.hub}a${R.hub} ${R.hub} 0 1 0 .01 0Z` }));
+
+  ring.rim = svgEl("g");
+  for (let i = 0; i < 60; i++) {
+    const g = svgEl("g", { transform: `rotate(${i * 6})` });
+    const [x1, y1] = polar(448, 3), [x2, y2] = polar(R.rim, 3);
+    const cell = svgEl("path", { d: sector(448, R.rim - 1, -3, 3), fill: "none" });
+    const label = svgEl("text", { class: "rim-year", transform: "translate(0 -474) rotate(-90)" });
+    g.append(cell, svgEl("line", { class: "tick", x1, y1, x2, y2 }), label);
+    ring.rim.append(g);
+    rimCells.push(cell); rimYears.push(label);
+  }
+  lapPath = svgEl("path", { class: "lap" });
+  dots = svgEl("g");
+  ring.rim.append(lapPath, dots);
+
+  ring.animals = svgEl("g");
+  for (let i = 0; i < 12; i++) {
+    const g = svgEl("g", { transform: `rotate(${i * 30})` });
+    const cut = svgEl("use", { x: -69, y: -435, width: 138, height: 138 });
+    g.append(cut, svgEl("text", { class: "brush", y: -281, "font-size": 36 }, BRANCHES[i]));
+    ring.animals.append(g); animalCuts.push(cut);
+  }
+
+  ring.stems = svgEl("g");
+  for (let i = 0; i < 10; i++) {
+    const el = ELEMENTS[i >> 1].toLowerCase(), yin = i % 2;
+    const g = svgEl("g", { transform: `rotate(${i * 36})` });
+    g.append(svgEl("circle", { cy: -221, r: yin ? 33 : 36, style: yin ? `fill:var(--disc);stroke:var(--${el});stroke-width:7` : `fill:var(--${el})` }));
+    g.append(svgEl("text", { class: "brush", y: -220, "font-size": 46, style: yin ? "" : `fill:var(--on-${el})` }, STEMS[i]));
+    ring.stems.append(g);
+  }
+
+  wheel.append(ring.rim, ring.animals, ring.stems);
+  for (const r of [448, R.hub, R.stems]) wheel.append(svgEl("circle", { class: "ring-line", r }));
+  wheel.append(svgEl("path", { class: "frame", d: sector(R.stems + 2, R.animals + 4, -15, 15) }));
+  wheel.append(svgEl("path", { class: "frame", d: sector(R.hub + 2, R.stems + 2, -18, 18) }));
+  hubCut = svgEl("use", { x: -105, y: -142, width: 210, height: 210 });
+  hubText = svgEl("text", { class: "brush", y: 112, "font-size": 62, "letter-spacing": 4 });
+  wheel.append(hubCut, hubText);
+  wheel.append(svgEl("path", { class: "plate", d: "M-86 -541H86V-462L0 -440L-86 -462Z" }));
+  plateYear = svgEl("text", { class: "plate-year", y: -501 });
+  wheel.append(plateYear);
+}
+
+let shown = null; // the year the labels were last written for
+function draw() {
+  ring.rim.setAttribute("transform", `rotate(${-mod(pos - 4, 60) * 6})`);
+  ring.animals.setAttribute("transform", `rotate(${-mod(pos - 4, 12) * 30})`);
+  ring.stems.setAttribute("transform", `rotate(${-mod(pos - 4, 10) * 36})`);
+  const y = Math.round(pos);
+  if (y === shown) return;
+  shown = y;
+  plateYear.textContent = y;
+  hubCut.setAttribute("href", artOf(animalOf(y)));
+  hubText.textContent = charsOf(y);
+  // each place on the rim shows whichever of its years is nearest the top
+  for (let i = 0; i < 60; i++) {
+    const v = y + mod(i - (y - 4) + 29, 60) - 29;
+    rimYears[i].textContent = v < FIRST || v > LAST ? "" : v;
+  }
+  paintSign(y);
+}
+
+// marks that only change with the person or the country
+function drawMarks() {
+  animalCuts.forEach((cut, i) => cut.setAttribute("href", artOf(animalAt(i))));
+  const p = people[chosen], born = p ? yearOf(at(p.date)) : null;
+  rimCells.forEach((cell, i) => {
+    const own = p && mod(i - (born - 4), 12) === 0;
+    cell.setAttribute("class", own ? "own" : "");
+    cell.setAttribute("fill", own ? "" : "none");
+    cell.style.opacity = own && mod(i - (born - 4), 60) !== 0 ? .86 : "";
+    rimYears[i].classList.toggle("on", !!own);
+  });
+  // the years lived so far, as a line inside the rim
+  let d = "";
+  if (p) {
+    const lived = yearOf(todayUTC()) - born, a = mod(born - 4, 60) * 6;
+    for (let lap = 0; lap * 60 <= lived; lap++) {
+      const n = Math.min(60, lived - lap * 60);
+      if (n) d += arc(443 - lap * 9, a, a + Math.min(n * 6, 359.9));
+    }
+  }
+  lapPath.setAttribute("d", d);
+  // everyone's place on the rim, stacked inwards when they share one
+  dots.replaceChildren();
+  const used = {};
+  people.forEach((q, i) => {
+    const place = mod(yearOf(at(q.date)) - 4, 60), depth = (used[place] = (used[place] || 0) + 1) - 1;
+    const g = svgEl("g", { transform: `rotate(${place * 6}) translate(0 ${-517 + depth * 40})` });
+    g.append(svgEl("circle", { class: "who-dot" + (i === chosen ? " on" : ""), r: 21 }),
+      svgEl("text", { class: "who-letter" }, [...nameOf(q)][0].toUpperCase()));
+    dots.append(g);
+  });
+  shown = null;
+}
+
+// ---------- The reading ----------
+const nameOf = (p) => p.name || "You";
+// the part that ticks along with the wheel
+function paintSign(y) {
+  const l = LANDS[land], s = stemOf(y), b = branchOf(y), from = newYear(y), to = newYear(y + 1);
+  $("sign").textContent = signOf(y);
+  const script = l.script ? ` ${l.script[0][s]}${l.script[1][b]}` : "";
+  $("said").innerHTML = `<span lang="${l.lang}">${charsOf(y)}${script}</span> ${readingOf(y)}<span class="sr-only"> in ${l.tongue}</span>`;
+  $("dates").textContent = (to ? `${sayDate(from)} to ${sayDate(to - DAY)}` : `From ${sayDate(from)}`)
+    + (land === "vietnam" && (y === 1968 || y === 1969) ? " in the North. The South's new year was a day later." : "");
+}
+function paint() {
+  const y = year, s = stemOf(y), b = branchOf(y);
+  document.documentElement.dataset.el = elementOf(y).toLowerCase();
+  $("made").textContent = `${STEMS[s]} is ${s % 2 ? "yin" : "yang"} ${elementOf(y)}, the ${ORDINALS[s]} of ten stems. ${BRANCHES[b]} is the ${animalOf(y)}, the ${ORDINALS[b]} of twelve animals. Together they make year ${mod(y - 4, 60) + 1} of 60.`;
+  $("story").hidden = !STORIES[y];
+  $("story").textContent = STORIES[y] || "";
+  wheel.setAttribute("aria-valuenow", y);
+  wheel.setAttribute("aria-valuetext", `${y}, ${signOf(y)}`);
+  for (const btn of $("lands").children) btn.setAttribute("aria-pressed", btn.dataset.land === land);
+  paintPerson();
+  draw();
+}
+
+function paintPerson() {
+  const p = people[chosen];
+  $("person").hidden = !p;
+  $("people").replaceChildren(...people.map((q, i) => {
+    const li = document.createElement("li"), btn = document.createElement("button"), name = document.createElement("span");
+    const sign = signOf(yearOf(at(q.date)));
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", i === chosen);
+    btn.setAttribute("aria-label", `${nameOf(q)}, ${sign}`);
+    const pic = svgEl("svg", { viewBox: "-12 -12 224 224", "aria-hidden": "true" });
+    pic.append(svgEl("use", { href: artOf(animalOf(yearOf(at(q.date)))), width: 200, height: 200 }));
+    name.textContent = nameOf(q);
+    btn.append(pic, name);
+    btn.onclick = () => choose(i);
+    li.append(btn);
+    return li;
+  }));
+  if (!p) return;
+
+  const t = at(p.date), born = yearOf(t), you = !p.name, whose = you ? "Your" : "Their";
+  $("person-h").textContent = `${nameOf(p)}: ${signOf(born)}`;
+  const turn = newYear(new Date(t).getUTCFullYear());
+  let line = `Born ${sayDate(t)}.`;
+  if (t < turn) line += ` That was before the new year on ${sayDate(turn, false)}, so it belongs to ${born}.`;
+  if (land !== "japan" && Math.abs(t - turn) <= DAY) line += " It's right at the turn of the year, where almanacs can differ by a day.";
+  $("person-born").textContent = line;
+
+  const now = yearOf(todayUTC()), end = Math.max(60, Math.ceil((now - born) / 12) * 12);
+  const years = [];
+  for (let n = 0; n <= end && born + n <= LAST; n += 12) {
+    const li = document.createElement("li"), btn = document.createElement("button"), small = document.createElement("small");
+    btn.type = "button";
+    btn.append(String(born + n));
+    small.textContent = n ? (n % 60 ? n : `${n}, full`) : "born";
+    btn.append(small);
+    if (n && n % 60 === 0) btn.className = "full";
+    if (born + n === year) btn.setAttribute("aria-current", "true");
+    btn.setAttribute("aria-label", n ? `${born + n}, ${n} years on, ${n % 60 ? "the " + animalOf(born) + " again" : "the whole sign again"}` : `${born}, born`);
+    btn.onclick = () => go(born + n);
+    li.append(btn);
+    years.push(li);
+  }
+  $("person-years").replaceChildren(...years);
+
+  const away = now - born, next = now + mod(born - now, 12);
+  const notes = [away && away % 60 === 0 ? `This year ${whose.toLowerCase()} whole sign is back.`
+    : away && away % 12 === 0 ? `This is ${whose.toLowerCase()} animal's year.`
+    : away ? `${whose} animal's next year is ${next}.` : ""];
+  const others = people.filter((q, i) => i !== chosen).map((q) => ({ name: q.name || "you", y: yearOf(at(q.date)) }));
+  const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+  const same = others.filter((q) => branchOf(q.y) === branchOf(born)), across = others.filter((q) => mod(q.y - born, 12) === 6);
+  if (same.length) notes.push(`Same animal: ${list(same.map((q) => q.name))}.`);
+  if (across.length) notes.push(`Straight across the wheel: ${list(across.map((q) => q.name))}, ${an(animalOf(across[0].y))}.`);
+  $("person-note").textContent = notes.filter(Boolean).join(" ");
+}
+
+// ---------- Turning ----------
+function count(text) {
+  $("count").hidden = !text;
+  $("count").textContent = text;
+}
+function stop() {
+  cancelAnimationFrame(anim);
+  clearTimeout(anim);
+  anim = 0;
+  sixtyFrom = null;
+  count("");
+  $("sixty").setAttribute("aria-pressed", "false");
+}
+function settle(y, say) {
+  stop();
+  year = pos = y;
+  paint();
+  writeHash();
+  $("status").textContent = say || `${y}, ${signOf(y)}`;
+}
+const clampYear = (y) => Math.min(LAST, Math.max(FIRST, y));
+function go(target, say) {
+  target = clampYear(target);
+  stop();
+  const from = pos, by = target - from;
+  if (still.matches || !by) return settle(target, say);
+  year = target;
+  const t0 = performance.now(), long = Math.min(4200, 340 + Math.abs(by) * 60);
+  const step = (t) => {
+    const k = Math.min(1, Math.max(0, (t - t0) / long)), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+    pos = from + by * e;
+    if (k === 1) return settle(target, say);
+    draw();
+    anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+// arrows add up, so holding one keeps the wheel moving
+const nudge = (n) => go((anim && sixtyFrom === null ? year : Math.round(pos)) + n);
+
+function sixty() {
+  if (sixtyFrom !== null) return settle(Math.round(pos));
+  stop();
+  const from = year + 60 <= LAST ? year : year - 60;
+  const done = `Sixty years on. The animals went round five times, the elements six, and ${charsOf(from)} is back at the top.`;
+  const finish = () => { settle(from + 60, done); count(done); };
+  sixtyFrom = from;
+  $("sixty").setAttribute("aria-pressed", "true");
+  if (still.matches) {
+    // no spinning: five still pictures, a turn of the animals apart
+    let n = 0;
+    const hop = () => {
+      pos = from + n * 12;
+      draw();
+      count(`Year ${n * 12} of 60.`);
+      if (n++ === 5) return finish();
+      anim = setTimeout(hop, 1100);
+    };
+    return hop();
+  }
+  const t0 = performance.now(), long = 15000;
+  const step = (t) => {
+    const k = Math.min(1, Math.max(0, (t - t0) / long));
+    pos = from + 60 * k;
+    if (k === 1) return finish();
+    draw();
+    const n = Math.floor(60 * k);
+    count(`Year ${n}. Animals round ${Math.floor(n / 12)} of 5, elements ${Math.floor(n / 10)} of 6.`);
+    anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+
+// ---------- Dragging and tapping ----------
+let held = null;
+function where(e) {
+  const box = wheel.getBoundingClientRect(), k = 1090 / box.width;
+  const x = (e.clientX - box.left - box.width / 2) * k, y = (e.clientY - box.top - box.height / 2) * k;
+  return { r: Math.hypot(x, y), deg: Math.atan2(x, -y) * 180 / Math.PI };
+}
+wheel.addEventListener("pointerdown", (e) => {
+  if (e.button) return;
+  const w = where(e);
+  if (w.r < 60 || w.r > 545) return;
+  stop();
+  // a year is a different angle on each ring
+  held = { deg: w.deg, per: w.r > R.animals ? 6 : w.r > R.stems ? 30 : 36, start: w, moved: 0, hub: w.r < R.hub };
+  wheel.setPointerCapture(e.pointerId);
+  wheel.classList.add("held");
+});
+wheel.addEventListener("pointermove", (e) => {
+  if (!held) return;
+  const w = where(e), by = mod(w.deg - held.deg + 180, 360) - 180;
+  held.deg = w.deg;
+  held.moved += Math.abs(by);
+  if (held.moved * w.r < 400) return; // a tap that wobbled
+  pos = clampYear(pos - by / held.per);
+  draw();
+});
+function letGo(e) {
+  if (!held) return;
+  const h = held;
+  held = null;
+  wheel.classList.remove("held");
+  const tapped = e.type === "pointerup" && h.moved * h.start.r < 400;
+  go(Math.round(pos) + (tapped && !h.hub ? Math.round(h.start.deg / h.per) : 0));
+}
+wheel.addEventListener("pointerup", letGo);
+wheel.addEventListener("pointercancel", letGo);
+
+// ---------- Birthdays ----------
+let editing = -1;
+function openBorn(i = -1) {
+  const p = people[i];
+  editing = i;
+  $("born-h").textContent = p ? "Change a birthday" : "Add a birthday";
+  $("born-date").max = new Date(todayUTC()).toISOString().slice(0, 10);
+  $("born-date").value = p ? p.date : "";
+  $("born-name").value = p ? p.name : "";
+  $("born-err").textContent = "";
+  $("born-remove").hidden = !p;
+  $("born").showModal();
+  $("born-date").focus();
+}
+function choose(i) {
+  chosen = i;
+  save();
+  drawMarks();
+  draw();
+  paintPerson();
+  go(yearOf(at(people[i].date)));
+}
+$("born-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const date = $("born-date").value, name = $("born-name").value.trim();
+  if (!validDate(date)) {
+    $("born-err").textContent = "Pick a date between 19 February 1901 and today.";
+    $("born-date").focus();
+    return;
+  }
+  if (!name && people.some((p, i) => !p.name && i !== editing)) {
+    $("born-err").textContent = "You're already on the wheel, so give this one a name.";
+    $("born-name").focus();
+    return;
+  }
+  const i = editing < 0 ? people.length : editing;
+  people[i] = { name, date };
+  $("born").close();
+  choose(i);
+});
+$("born-remove").onclick = () => {
+  people.splice(editing, 1);
+  chosen = -1;
+  $("born").close();
+  save();
+  drawMarks();
+  paint();
+  $("add").focus();
+};
+
+// ---------- Controls ----------
+for (const k in LANDS) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.dataset.land = k;
+  btn.textContent = LANDS[k].name;
+  btn.onclick = () => {
+    // a birthday near the new year can change signs at the border, so follow it
+    const born = () => people[chosen] && yearOf(at(people[chosen].date));
+    const follow = born() === year;
+    land = k;
+    save();
+    drawMarks();
+    settle(follow ? born() : Math.round(pos));
+  };
+  $("lands").append(btn);
+}
+$("add").onclick = () => openBorn();
+$("edit").onclick = () => openBorn(chosen);
+$("prev").onclick = () => nudge(-1);
+$("next").onclick = () => nudge(1);
+$("today").onclick = () => go(yearOf(todayUTC()));
+$("sixty").onclick = sixty;
+$("about-btn").onclick = () => $("about").showModal();
+for (const d of document.querySelectorAll("dialog")) {
+  d.querySelector("[data-close]").onclick = () => d.close();
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); // the backdrop
+}
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (document.querySelector("dialog[open]")) return;
+  if (e.target.matches("input:not([type=range]), textarea, select")) return;
+  const turn = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 12, ArrowDown: -12 }[e.key];
+  const press = { b: "add", t: "today", s: "sixty", "?": "about-btn" }[e.key.toLowerCase()];
+  if (!turn && !press) return;
+  e.preventDefault();
+  if (turn) nudge(turn);
+  else if (!e.repeat) $(press).click();
+});
+addEventListener("hashchange", () => {
+  const y = readHash();
+  drawMarks();
+  go(y ?? yearOf(todayUTC()));
+});
+
+// ---------- Start ----------
+load();
+const linked = readHash();
+buildWheel();
+drawMarks();
+settle(linked ?? (people[chosen] ? yearOf(at(people[chosen].date)) : yearOf(todayUTC())));
+</script>
+</body>
+</html>

@@ -91,10 +91,11 @@ a:focus-visible {
   --wall: 5px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: minmax(9rem, auto) minmax(6rem, auto) minmax(6rem, auto);
+  grid-template-rows: minmax(9rem, auto) repeat(3, minmax(6rem, auto));
   grid-template-areas:
     "mathematics     computer-science games"
     "sound-and-music hall             workshop"
+    "sound-and-music hall             languages"
     "sound-and-music hall             current-events";
   gap: var(--wall);
   padding: var(--wall);
@@ -193,7 +194,8 @@ a.room:hover .case {
     grid-template-areas:
       "mathematics     computer-science"
       "games           sound-and-music"
-      "workshop        current-events"
+      "workshop        languages"
+      "current-events  current-events"
       "hall            hall";
   }
   .hall { min-height: 5rem; }
@@ -383,6 +385,8 @@ const ROOMS = [
     note: "Synths, sound effects, and Morse to play and take apart." },
   { id: "workshop", name: "The Workshop", doors: ["l", "b"],
     note: "Draw pixel art and arrange a little world of your own." },
+  { id: "languages", name: "Languages and Culture", doors: ["l", "b"],
+    note: "Two characters that name a year, said four different ways." },
   { id: "current-events", name: "Current Events", doors: ["l", "b"],
     note: "Live feeds from newsrooms and cockpits, typed out as they arrive." },
 ];
@@ -446,6 +450,8 @@ const CURIOS = [
     blurb: "Count the hops from 1 to any number. Watch logs count digits, turn multiplying into adding, and fill a book of tables." },
   { id: "advent-of-code", name: "Interactive Advent of Code", kind: "exhibit", room: "computer-science", href: "advent-of-code/",
     blurb: "Open a door on a calendar of Advent of Code puzzles and watch a solution work through each one, step by step." },
+  { id: "chinese-zodiac", name: "Chinese Zodiac", kind: "toy", room: "languages", href: "chinese-zodiac/",
+    blurb: "Turn a papercut wheel to the year you were born and find your animal, your element, and your place in a cycle of sixty." },
 ];
 
 const $ = (id) => document.getElementById(id);
