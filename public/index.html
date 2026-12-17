@@ -95,7 +95,7 @@ a:focus-visible {
   grid-template-areas:
     "mathematics     computer-science games"
     "sound-and-music hall             workshop"
-    "sound-and-music hall             languages"
+    "engineering     hall             languages"
     "history         hall             current-events";
   gap: var(--wall);
   padding: var(--wall);
@@ -194,9 +194,9 @@ a.room:hover .case {
     grid-template-areas:
       "mathematics     computer-science"
       "games           sound-and-music"
-      "workshop        languages"
-      "history         current-events"
-      "hall            hall";
+      "workshop        engineering"
+      "languages       history"
+      "current-events  hall";
   }
   .hall { min-height: 5rem; }
   .room[data-door-sm="b"]::after { left: calc(50% - 1.2rem); bottom: calc(-1 * var(--wall)); width: 2.4rem; height: var(--wall); }
@@ -385,11 +385,13 @@ const ROOMS = [
     note: "Synths, sound effects, and Morse to play and take apart." },
   { id: "workshop", name: "The Workshop", doors: ["l", "b"],
     note: "Draw pixel art and arrange a little world of your own." },
+  { id: "engineering", name: "Engineering", doors: ["r", "b"],
+    note: "Raise a water tower and keep a whole town's water pressure in range." },
   { id: "languages", name: "Languages and Culture", doors: ["l", "b"],
     note: "Two characters that name a year, said four different ways." },
   { id: "history", name: "History", doors: ["r", "b"],
     note: "Old voyages to take again, with the evidence laid out beside them." },
-  { id: "current-events", name: "Current Events", doors: ["l", "b"],
+  { id: "current-events", name: "Current Events", doors: ["l", "r"],
     note: "Live feeds from newsrooms and cockpits, typed out as they arrive." },
 ];
 
@@ -456,6 +458,8 @@ const CURIOS = [
     blurb: "Turn a papercut wheel to the year you were born and find your animal, your element, and your place in a cycle of sixty." },
   { id: "treasure-fleet", name: "Treasure Fleet", kind: "exhibit", room: "history", href: "treasure-fleet/",
     blurb: "Count Zheng He's crew, measure his disputed ships, and sail the last Ming treasure voyage on the monsoon." },
+  { id: "water-towers", name: "Water Towers", kind: "exhibit", room: "engineering", href: "water-towers/",
+    blurb: "Raise a water tower, run a town through a day of water, and keep a hilly town's pressure in range." },
 ];
 
 const $ = (id) => document.getElementById(id);

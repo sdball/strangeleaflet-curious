@@ -1,0 +1,1861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Water Towers — The Cabinet of Curios</title>
+<meta name="description" content="Raise the water in a tower and watch the pressure at the bottom, run a town through a day of water, and keep a hilly town's pressure in range with towers, booster pumps, and valves.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:opsz,wght@10..72,700;10..72,800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Page: a water department's plan sheet, blue ink on drafting paper */
+  --bg: #E7EDF0;
+  --paper: #F8F9F5;
+  --sheet: #FCFDFB;
+  --ink: #13304D;
+  --muted: #50667A;
+  --edge: #C3CFD8;
+  --rule: rgba(30, 90, 140, .07);
+  --rule-strong: rgba(30, 90, 140, .13);
+  --grid: #E0E8ED;
+  --axis: #7E93A6;
+  --focus: #C2410C;
+  --line: #1F4E79;     /* linework, station labels */
+  --steel: #5F7488;    /* legs, walls, pipes */
+  --water: #1971C2;
+  --water-soft: rgba(25, 113, 194, .26);
+  --water-dead: rgba(25, 113, 194, .11);
+  --hgl: #E8590C;      /* the hydraulic grade line, the same on every board */
+  --good: #2B8A3E;
+  --low: #C92A2A;
+  --high: #7048E8;
+  --weak: #D9480F;
+  --earth: #E2D6BE;
+  --earth-edge: #A68A5B;
+  --house: #F4EBDD;
+  --brick: #B9A88E;
+
+  --display: "Big Shoulders Stencil", "Arial Narrow", Impact, sans-serif;
+  --text: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* a blueprint: white lines on blue */
+    --bg: #0A2240; --paper: #0F2C52; --sheet: #0C274A; --ink: #E6F0FA; --muted: #9DB6D0; --edge: #2A4F7D;
+    --rule: rgba(180, 215, 255, .05); --rule-strong: rgba(180, 215, 255, .09);
+    --grid: #173A64; --axis: #6F8FB3; --focus: #FFB067; --line: #BFD7F2; --steel: #8FA8C4;
+    --water: #4DABF7; --water-soft: rgba(77, 171, 247, .34); --water-dead: rgba(77, 171, 247, .13);
+    --hgl: #FF922B; --good: #69DB7C; --low: #FF6B6B; --high: #B197FC; --weak: #FFA94D;
+    --earth: #22374F; --earth-edge: #4F6A86; --house: #1B3557; --brick: #3E5878;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A2240; --paper: #0F2C52; --sheet: #0C274A; --ink: #E6F0FA; --muted: #9DB6D0; --edge: #2A4F7D;
+  --rule: rgba(180, 215, 255, .05); --rule-strong: rgba(180, 215, 255, .09);
+  --grid: #173A64; --axis: #6F8FB3; --focus: #FFB067; --line: #BFD7F2; --steel: #8FA8C4;
+  --water: #4DABF7; --water-soft: rgba(77, 171, 247, .34); --water-dead: rgba(77, 171, 247, .13);
+  --hgl: #FF922B; --good: #69DB7C; --low: #FF6B6B; --high: #B197FC; --weak: #FFA94D;
+  --earth: #22374F; --earth-edge: #4F6A86; --house: #1B3557; --brick: #3E5878;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--rule-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule-strong) 1px, transparent 1px),
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+/* up to 1240px on a wide screen, so the boards can grow; the prose keeps its own reading width */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+kbd { font: 500 .85em var(--mono); border: 1px solid var(--edge); border-radius: 4px; padding: 0 .3em; background: var(--paper); }
+
+.back { display: inline-block; color: var(--muted); font-size: .95rem; margin-bottom: 1rem; }
+h1 {
+  font: 800 clamp(2.8rem, 9vw, 4.6rem)/.95 var(--display);
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  margin: 0 0 .8rem;
+}
+.lede { margin: 0 0 .6rem; max-width: 66ch; }
+.howto { margin: 0 0 1rem; color: var(--muted); font-size: .95rem; max-width: 66ch; }
+h2 { font: 700 2rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 .75rem; }
+
+.units { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 1.6rem; }
+.units .lbl { font: 500 .8rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Panels ---------- */
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-top: 4px solid var(--line);
+  border-radius: 4px 4px 10px 10px;
+  padding: 1.1rem 1.2rem 1.25rem;
+  margin-bottom: 1.6rem;
+  box-shadow: 0 1px 0 rgba(0,0,0,.03), 0 16px 30px -26px rgba(10,40,80,.6);
+}
+.station { font: 500 .78rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--line); margin: 0 0 .1rem; }
+.panel-head h2 { margin: 0; }
+.panel-head p { margin: .45rem 0 0; max-width: 70ch; }
+
+.split {
+  display: grid;
+  /* the board's column grows with the window */
+  grid-template-columns: minmax(0, clamp(420px, 56%, 660px)) minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+.split.wide { grid-template-columns: minmax(0, clamp(560px, 66%, 780px)) minmax(0, 1fr); }
+@media (max-width: 820px) { .split, .split.wide { grid-template-columns: minmax(0, 1fr); } }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; align-content: start; min-width: 0; }
+
+/* ---------- Boards ---------- */
+.board {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
+  /* --u is board units per screen pixel, so labels keep one size however wide the board is drawn */
+  --u: 1;
+}
+.board text { font-family: var(--mono); font-size: calc(12.5px * var(--u)); fill: var(--ink); }
+.board .lab { paint-order: stroke; stroke: var(--sheet); stroke-width: calc(4px * var(--u)); stroke-linejoin: round; pointer-events: none; }
+.board .lab.under { stroke: var(--earth); }
+.board .tick { fill: var(--muted); font-size: calc(11.5px * var(--u)); }
+.board .title { fill: var(--muted); font-family: var(--text); font-size: calc(12.5px * var(--u)); }
+.board .big { font-size: calc(15px * var(--u)); font-weight: 500; }
+.board.narrow text { font-size: calc(10.5px * var(--u)); }
+.board.narrow .tick, .board.narrow .title { font-size: calc(10px * var(--u)); }
+.board.narrow .big { font-size: calc(12.5px * var(--u)); }
+.board .grid { stroke: var(--grid); stroke-width: 1; }
+.board .axis { stroke: var(--axis); stroke-width: 1.25; }
+.board .ground { fill: var(--earth); stroke: var(--earth-edge); stroke-width: 1.5; }
+.board .wall { fill: none; stroke: var(--steel); stroke-width: 2; stroke-linejoin: round; }
+.board .wallfill { fill: var(--sheet); stroke: var(--steel); stroke-width: 2; stroke-linejoin: round; }
+.board .legs { stroke: var(--steel); stroke-width: 2; fill: none; }
+.board .pipe { stroke: var(--steel); stroke-width: 4; stroke-linecap: round; fill: none; }
+.board .pipe.thin { stroke-width: 2.5; }
+.board .water { fill: var(--water-soft); stroke: var(--water); stroke-width: 1.5; }
+.board .water-dead { fill: var(--water-dead); stroke: none; }
+.board .surface { stroke: var(--water); stroke-width: 2.5; }
+.board .jet { stroke: var(--water); stroke-width: 4; stroke-linecap: round; }
+.board .drop { fill: var(--water); }
+.board .hgl { fill: none; stroke: var(--hgl); stroke-width: 2.5; stroke-dasharray: 9 6; stroke-linejoin: round; }
+.board .hgl-lab { fill: var(--hgl); font-weight: 500; }
+.board .now { stroke: var(--ink); stroke-width: 1.25; stroke-opacity: .55; }
+.board .area { fill: var(--water-soft); stroke: var(--water); stroke-width: 1.75; stroke-linejoin: round; }
+.board .pumpline { fill: none; stroke: var(--ink); stroke-width: 2.25; stroke-linejoin: round; }
+.board .dry { fill: var(--low); fill-opacity: .2; }
+.board .dryline { stroke: var(--low); stroke-width: 4; }
+.board .curve { fill: none; stroke-width: 2.75; stroke-linejoin: round; }
+.board .curve.stand { stroke: var(--steel); }
+.board .curve.bowl { stroke: var(--water); }
+.board .floorline { stroke: var(--hgl); stroke-width: 1.25; stroke-dasharray: 3 4; }
+.board .dot { stroke: var(--sheet); stroke-width: 2; }
+.board .st-good { fill: var(--good); }
+.board .st-low, .board .st-dry { fill: var(--low); }
+.board .st-high { fill: var(--high); }
+.board .st-weak { fill: var(--weak); }
+.board .gap { stroke-width: 2; }
+.board .gap.st-good { stroke: var(--good); } .board .gap.st-low, .board .gap.st-dry { stroke: var(--low); }
+.board .gap.st-high { stroke: var(--high); } .board .gap.st-weak { stroke: var(--weak); }
+.board text.st-good { fill: var(--good); } .board text.st-low, .board text.st-dry { fill: var(--low); }
+.board text.st-high { fill: var(--high); } .board text.st-weak { fill: var(--weak); }
+.board .house { fill: var(--house); stroke: var(--ink); stroke-width: 1.25; stroke-linejoin: round; }
+.board .bldg { fill: var(--house); stroke: var(--ink); stroke-width: 1.5; }
+.board .floor { stroke: var(--brick); stroke-width: 1; }
+.board .win { stroke: none; }
+.board .piece { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.75; stroke-linejoin: round; }
+.board .piece-mark { fill: var(--ink); }
+.board .hydrant { fill: var(--low); stroke: var(--ink); stroke-width: 1.25; }
+.board .spray { fill: none; stroke: var(--water); stroke-width: 2; stroke-linecap: round; }
+.board .tie { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; stroke-opacity: .6; }
+.board .hit-area { fill: transparent; cursor: crosshair; }
+
+.handle { cursor: grab; outline: none; touch-action: none; color: var(--ink); }
+.handle.drag { cursor: grabbing; }
+.handle.fixed { cursor: default; }
+.handle .hit { fill: transparent; }
+.handle .knob { fill: currentColor; stroke: var(--sheet); stroke-width: 2; }
+.handle .halo { fill: none; stroke: var(--focus); stroke-width: 2.5; opacity: 0; transition: opacity .15s; }
+.handle:hover .halo { opacity: .45; }
+.handle:focus-visible .halo, .handle.drag .halo { opacity: 1; }
+.handle.tower { color: var(--water); }
+
+/* ---------- Controls ---------- */
+.btn {
+  font: 600 1rem var(--text);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: .35rem .9rem;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--line); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn[aria-pressed="true"] { color: var(--paper); background: var(--line); border-color: var(--line); }
+.btn.small { font-size: .9rem; min-height: 40px; padding: .2rem .7rem; }
+
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips button {
+  font: 500 .9rem var(--mono);
+  color: var(--muted);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  padding: 0 .85rem;
+  min-height: 40px;
+  min-width: 44px;
+  cursor: pointer;
+}
+.chips button:hover { border-color: var(--line); }
+.chips button[aria-pressed="true"] { color: var(--paper); background: var(--line); border-color: var(--line); }
+.chips button .tick-mark { color: var(--good); }
+.chips button[aria-pressed="true"] .tick-mark { color: inherit; }
+
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+.seg button {
+  font: 500 .95rem var(--text);
+  color: var(--muted);
+  background: var(--paper);
+  border: 0;
+  padding: .4rem .9rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--edge); }
+.seg button[aria-pressed="true"] { background: var(--line); color: var(--paper); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.row > .lbl { font-size: .95rem; color: var(--muted); }
+
+.slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; }
+.slider label { font-size: .95rem; color: var(--muted); white-space: nowrap; }
+.slider input { min-width: 0; margin: 0; accent-color: var(--line); height: 40px; width: 100%; }
+.slider output { font: 500 .95rem var(--mono); white-space: nowrap; min-width: 5.5rem; text-align: right; }
+.check { display: inline-flex; align-items: center; gap: .55rem; font-size: .95rem; min-height: 44px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--line); flex: none; }
+
+/* ---------- Readouts ---------- */
+.pair { margin: 0; display: grid; gap: .4rem; }
+.pair > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); align-items: baseline; gap: .7rem; }
+.pair dt { font-size: .9rem; color: var(--muted); text-align: right; }
+.pair dd { margin: 0; font: 500 .95rem var(--mono); overflow-wrap: anywhere; }
+.pair dd small { display: block; font: 400 .88rem var(--text); color: var(--muted); }
+
+.note { margin: 0; font-size: .97rem; }
+.small-note { margin: 0; font-size: .9rem; color: var(--muted); }
+.goal { margin: 0; padding: .6rem .8rem; background: var(--sheet); border: 1px solid var(--edge); border-left: 4px solid var(--line); border-radius: 6px; font-size: .97rem; }
+.goal b { font-family: var(--display); font-size: 1.15rem; letter-spacing: .02em; text-transform: uppercase; display: block; }
+.status { margin: 0; font-weight: 600; }
+.status.ok { color: var(--good); }
+.status.no { color: var(--low); }
+.pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.pieces li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .93rem; }
+.pieces li span { font-family: var(--mono); font-size: .88rem; }
+
+.sw { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .35em; vertical-align: .02em; }
+.sw.good { background: var(--good); } .sw.low, .sw.dry { background: var(--low); } .sw.high { background: var(--high); } .sw.weak { background: var(--weak); }
+.c-good { color: var(--good); } .c-low, .c-dry { color: var(--low); } .c-high { color: var(--high); } .c-weak { color: var(--weak); }
+.c-hgl { color: var(--hgl); font-weight: 600; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--edge); border-radius: 8px; background: var(--sheet); max-height: 22rem; }
+table.houses { border-collapse: collapse; font: 400 .9rem var(--mono); width: 100%; }
+.houses th, .houses td { padding: .25rem .6rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--edge); }
+.houses th:first-child, .houses td:first-child { text-align: left; }
+.houses thead th { font: 600 .8rem var(--text); color: var(--muted); position: sticky; top: 0; background: var(--sheet); }
+.houses tr:last-child td { border-bottom: 0; }
+
+/* ---------- Prose ---------- */
+.notes { max-width: 70ch; margin-top: 2.4rem; }
+.notes li { margin-bottom: .7rem; }
+.sources { max-width: 70ch; margin-top: 2.4rem; color: var(--muted); font-size: .93rem; }
+.sources h2 { color: var(--ink); }
+.sources li { margin-bottom: .5rem; }
+
+/* ---------- Bigger boards ---------- */
+.board-box { display: grid; gap: .4rem; min-width: 0; }
+.grow { display: none; }
+@media (min-width: 821px) {
+  .grow {
+    display: grid;
+    place-items: center;
+    justify-self: end;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--muted);
+    background: var(--paper);
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .grow:hover { color: var(--ink); border-color: var(--line); }
+  .grow[aria-pressed="true"] { color: var(--paper); background: var(--line); border-color: var(--line); }
+  .grow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .grow .in, .grow[aria-pressed="true"] .out { display: none; }
+  .grow[aria-pressed="true"] .in { display: inline; }
+  /* the board stays in view while the controls and readouts beside it scroll past */
+  .split > .board-box { position: sticky; top: 1rem; }
+  /* enlarged, the station spreads past the page's column to nearly the whole window */
+  .panel:has(> .split.big) { --bw: min(1640px, 100vw - 2rem); width: var(--bw); margin-left: calc((100% - var(--bw)) / 2); }
+  /* the board is as tall as the window allows, and the controls keep their place beside it */
+  .split.big { grid-template-columns: minmax(0, calc((100dvh - 5.5rem) * var(--ar))) minmax(18rem, 26rem); justify-content: center; }
+  .split.big .board-box { width: 100%; max-width: none; }
+}
+
+@media (max-width: 480px) {
+  .panel { padding: 1rem .85rem 1.1rem; }
+  .pair > div { grid-template-columns: 7.4rem minmax(0, 1fr); gap: .5rem; }
+  .slider { grid-template-columns: minmax(0, 1fr) auto; }
+  .slider input { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .handle .halo { transition: none; }
+}
+</style>
+<script>
+  // Count the page once someone moves a pointer, touches, wheels, or types.
+  // Scrapers run pages in a real Chrome, so GoatCounter can't tell them from
+  // people, but they load a page and leave without doing any of that.
+  // Not scroll, since a page can scroll itself.
+  window.goatcounter = {
+    no_onload: true,
+    path: function(p) { return location.host + p }
+  }
+  ;(function() {
+    var events = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"]
+    function count() { if (window.goatcounter.count) window.goatcounter.count() }
+    function human() {
+      events.forEach(function(type) { removeEventListener(type, human, true) })
+      if (window.goatcounter.count || document.readyState === "complete") count()
+      else addEventListener("load", count, { once: true })
+    }
+    events.forEach(function(type) { addEventListener(type, human, { capture: true, passive: true }) })
+  })()
+</script>
+<script data-goatcounter="https://sdball.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">The Cabinet of Curios</a>
+  <h1>Water Towers</h1>
+  <!-- md: text.md#intro -->
+  <p class="lede">Climb a water tower and you'll find a big tank of water and not much else. No motor pushes the water out of it. The tank only has to sit high, and gravity pushes the water down to every tap in town, all day. Here you'll raise the water and see why its height is the only thing that matters, run a town through a day of showers and dishes, find out why towers are shaped like a golf ball on a tee, keep a hilly town's pressure in range, and follow the water up a building taller than the tower.</p>
+  <p class="howto">Drag any round handle on a board, or Tab to it and use the arrow keys (<kbd>Shift</kbd> moves further). The units switch changes every reading between feet and psi and meters and kilopascals. On a wide screen, the button under each board enlarges it.</p>
+  <!-- /md -->
+  <div class="units" role="group" aria-label="Units">
+    <span class="lbl">Units</span>
+    <div class="seg" id="units">
+      <button type="button" data-units="us" aria-pressed="true">feet, psi, gallons</button>
+      <button type="button" data-units="metric" aria-pressed="false">meters, kPa, m³</button>
+    </div>
+  </div>
+
+  <!-- 1. Height makes pressure -->
+  <section class="panel" aria-labelledby="s1-h">
+    <div class="panel-head">
+      <p class="station">Station 1</p>
+      <h2 id="s1-h">Height makes pressure</h2>
+      <!-- md: text.md#station-1 -->
+      <p>Three containers stand on the same ground, joined by a pipe underneath, so the water finds the same level in all three. One is a thin pipe, one is a funnel, and one is a bowl on a tall stand. Drag the water level. <b>The pressure at the bottom is the same in all three</b>, even when one holds a hundred times as much water as another. Pressure depends only on how far the water's surface sits above you: every 2.31 feet of water adds 1 pound per square inch, or psi. In meters, every 10.2 m adds 100 kilopascals (kPa), about the pressure of the air around you.</p>
+      <p>The dashed orange line, level with the water's surface, is the <b>hydraulic grade line</b>. Engineers draw it over every plan of a water system, and it's on every board on this page. The pressure anywhere along a pipe is the gap between the line and the pipe. Open a fountain at the bottom and, with nothing to slow it, the jet would rise all the way to the line.</p>
+      <!-- /md -->
+    </div>
+    <div class="split wide">
+      <svg class="board" id="board1" role="group" aria-label="Three containers joined at the bottom, a pipe, a funnel, and a bowl on a stand, filled to the same level, with a fountain whose jet reaches that level"></svg>
+      <div class="side">
+        <div class="chips" id="s1-presets" role="group" aria-label="Set the water level to"></div>
+        <dl class="pair" id="s1-out"></dl>
+        <p class="note" id="s1-note" aria-live="polite"></p>
+        <p class="small-note">Station 2 puts a town under the tank, and the tank starts to drain.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. A day of water -->
+  <section class="panel" aria-labelledby="s2-h">
+    <div class="panel-head">
+      <p class="station">Station 2</p>
+      <h2 id="s2-h">A day of water</h2>
+      <!-- md: text.md#station-2 -->
+      <p>A town doesn't use water evenly. Hardly anyone runs a tap at 3 in the morning, everyone showers around 7, and there's a second rush at dinner. Pumps, though, work best at a steady rate. <b>The tower sits between the two.</b> It fills while the town sleeps and drains while the town is busy. This town uses <span class="q" data-q="gal:1000000">1,000,000 gallons</span> on an average day, about <span class="q" data-q="gpm:700">700 gallons a minute</span>. Set how fast the pumps run and how much the tank holds, then drag across the chart or press Play to run through the day.</p>
+      <!-- /md -->
+    </div>
+    <div class="split wide">
+      <svg class="board" id="board2" role="group" aria-label="A day in a town: the water it uses each hour and the pumps' rate above, the water in the tower's tank below, and the tower itself at the side"></svg>
+      <div class="side">
+        <div class="slider">
+          <label for="s2-pump">Pumps</label>
+          <input type="range" id="s2-pump" min="0" max="2500" step="25" value="750">
+          <output id="s2-pumpOut" for="s2-pump"></output>
+        </div>
+        <div class="slider">
+          <label for="s2-tank">Tank holds</label>
+          <input type="range" id="s2-tank" min="50000" max="1000000" step="25000" value="200000">
+          <output id="s2-tankOut" for="s2-tank"></output>
+        </div>
+        <label class="check"><input type="checkbox" id="s2-night"> Pump only at night, 10 pm to 6 am</label>
+        <div class="slider">
+          <label for="s2-time">Time</label>
+          <input type="range" id="s2-time" min="0" max="1439" step="5" value="450">
+          <output id="s2-timeOut" for="s2-time"></output>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="s2-play" aria-pressed="false">Play the day</button>
+        </div>
+        <dl class="pair" id="s2-out"></dl>
+        <p class="note" id="s2-note" aria-live="polite"></p>
+        <p class="small-note">The chart shows the seventh day after starting with a full tank, once the tank has settled into its daily rhythm. Station 3 asks what shape that tank should be.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Why the bowl is wide -->
+  <section class="panel" aria-labelledby="s3-h">
+    <div class="panel-head">
+      <p class="station">Station 3</p>
+      <h2 id="s3-h">Why the bowl is wide</h2>
+      <!-- md: text.md#station-3 -->
+      <p>These two tanks hold the same <span class="q" data-q="gal:500000">500,000 gallons</span>. On the left is a <b>standpipe</b>, a tall cylinder standing on the ground. On the right is an <b>elevated tank</b>, a wide bowl on a stand. Both stand on the same ground as the houses they serve. Drain them together and watch the pressure at a house. Once the standpipe's level falls below <span class="q" data-q="ft:92.3">92 feet</span>, the house gets less than <span class="q" data-q="psi:40">40 psi</span>. The water below that line mostly holds up the water above it. <b>The bowl keeps all its water high</b>, so the pressure barely moves as it drains.</p>
+      <!-- /md -->
+    </div>
+    <div class="split wide">
+      <svg class="board" id="board3" role="group" aria-label="A tall standpipe and an elevated tank holding the same water, beside a chart of the pressure at a house as each one drains"></svg>
+      <div class="side">
+        <div class="slider">
+          <label for="s3-used">Water drawn</label>
+          <input type="range" id="s3-used" min="0" max="500000" step="5000" value="150000">
+          <output id="s3-usedOut" for="s3-used"></output>
+        </div>
+        <dl class="pair" id="s3-out"></dl>
+        <p class="note" id="s3-note" aria-live="polite"></p>
+        <p class="small-note">Station 4 spreads the houses up and down a hill.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. A town on a hill -->
+  <section class="panel" aria-labelledby="s4-h">
+    <div class="panel-head">
+      <p class="station">Station 4</p>
+      <h2 id="s4-h">A town on a hill</h2>
+      <!-- md: text.md#station-4 -->
+      <p>A real town isn't flat. Every house gets the pressure of the gap between it and the grade line, so <b>houses on a hill get less and houses in a valley get more</b>. This page calls <span class="q" data-q="psin:40">40</span> to <span class="q" data-q="psi:80">80 psi</span> good. Below that a shower turns weak, and above it the plumbing code wants a valve at the house to bring it down. That's a band only <span class="q" data-q="ft:92.3">92 feet</span> tall, so a town spread over more height than that can't be served by one tower alone. Engineers split it into <b>pressure zones</b>. A <b>booster pump</b> lifts the line for the houses past it, and a <b>pressure-reducing valve</b> lowers it.</p>
+      <p>Water flows out from the tower, so a pump or valve works on every house farther from the tower than it is. Drag a pump or valve sideways to move it, and up or down to set how far it lifts or lowers the line. Work through the five puzzles, or pick Free play to build your own.</p>
+      <!-- /md -->
+    </div>
+    <div class="split wide">
+      <svg class="board" id="board4" role="group" aria-label="A side view of a town along one water main, with the tower, the houses, and the grade line above them"></svg>
+      <div class="side">
+        <div class="chips" id="s4-modes" role="group" aria-label="Puzzle"></div>
+        <div class="goal" id="s4-goal"></div>
+        <p class="status" id="s4-status" aria-live="polite"></p>
+        <div class="chips" id="s4-towns" role="group" aria-label="Town" hidden></div>
+        <div class="row" id="s4-add">
+          <button type="button" class="btn small" id="s4-addPump">Add a pump</button>
+          <button type="button" class="btn small" id="s4-addValve">Add a valve</button>
+        </div>
+        <ul class="pieces" id="s4-pieces"></ul>
+        <div class="row" id="s4-fireRow">
+          <button type="button" class="btn" id="s4-fire" aria-pressed="false">Open the hydrant</button>
+        </div>
+        <div class="row" id="s4-pipeRow">
+          <span class="lbl">Main</span>
+          <div class="seg" id="s4-pipe" role="group" aria-label="Size of the main"></div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn small" id="s4-reset">Start over</button>
+          <button type="button" class="btn small" id="s4-toFree">Keep tinkering in free play</button>
+        </div>
+        <div class="table-wrap">
+          <table class="houses" id="s4-table"></table>
+        </div>
+        <p class="small-note">Heights on the board are stretched about <span id="s4-stretch">5</span> times. The link in your address bar keeps your units and this station's town, so you can share it.</p>
+        <p class="small-note">Station 5 asks what to do about a building taller than the tower.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Taller than the tower -->
+  <section class="panel" aria-labelledby="s5-h">
+    <div class="panel-head">
+      <p class="station">Station 5</p>
+      <h2 id="s5-h">Taller than the tower</h2>
+      <!-- md: text.md#station-5 -->
+      <p>The pressure in a city main can lift water only so high. Add floors to the building and watch the top ones go dry. In New York, most buildings taller than six stories carry their own answer on the roof: <b>a pump lifts the water to a wooden tank, and gravity feeds the floors below</b>. Add the tank and the floors the main can't reach get a grade line of their own.</p>
+      <!-- /md -->
+    </div>
+    <div class="split">
+      <svg class="board" id="board5" role="group" aria-label="A building beside a street with a water main under it, each floor colored by the pressure at its taps, and a tank on the roof when it's turned on"></svg>
+      <div class="side">
+        <div class="slider">
+          <label for="s5-floors">Floors</label>
+          <input type="range" id="s5-floors" min="1" max="30" step="1" value="12">
+          <output id="s5-floorsOut" for="s5-floors"></output>
+        </div>
+        <div class="slider">
+          <label for="s5-main">Main</label>
+          <input type="range" id="s5-main" min="30" max="80" step="1" value="45">
+          <output id="s5-mainOut" for="s5-main"></output>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="s5-tank" aria-pressed="false">Add a roof tank</button>
+        </div>
+        <dl class="pair" id="s5-out"></dl>
+        <p class="note" id="s5-note" aria-live="polite"></p>
+        <p class="small-note"><span class="sw good"></span>good <span class="sw weak"></span>under <span class="q" data-q="psi:20">20 psi</span>, weak <span class="sw low"></span>dry <span class="sw high"></span>over <span class="q" data-q="psi:80">80 psi</span>. Each floor is 11 feet, with its taps a few feet above the floor.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-labelledby="notice-h">
+    <h2 id="notice-h">Things to notice</h2>
+    <!-- md: text.md#notes -->
+    <ul>
+      <li><b>The shape of a tank doesn't change the pressure.</b> Only the height of the water does. A pipe 6 feet across and a bowl 70 feet across, filled to the same level, press equally hard on the bottom. It surprises people often enough to have a name: the hydrostatic paradox.</li>
+      <li><b>A tower is mostly a timer.</b> It lets the pumps run at the town's average rate while the town draws at its peak. With a big enough tank, the pumps can do their work at night, when electricity often costs less.</li>
+      <li><b>The pressure floor is for firefighters.</b> Most states set <span class="q" data-q="psi:20">20 psi</span> as the least a main may hold, so a fire engine hooked to a hydrant still gets water. Station 4's fire puzzle holds the whole town to it with a hydrant wide open.</li>
+      <li><b>Friction only shows up when water moves.</b> With the town at rest, the grade line from a tower is flat. Open a hydrant and the line tilts, and doubling the flow tilts it nearly four times as much. A wider pipe flattens it again.</li>
+      <li><b>A full tank isn't the goal.</b> Water that sits too long uses up its chlorine, and microbes can start to grow. The EPA's advice for keeping water fresh includes sizing tanks to their towns and managing how they fill and drain.</li>
+      <li><b>A hill is a tower you don't have to build.</b> A reservoir on high ground works the same way. Towers go up where the land is flat.</li>
+      <li><b>Roof tanks are made of wood.</b> A new tank leaks until it's filled, then the wood swells and seals itself. The wood is left unpainted and untreated so it can't taint the water.</li>
+    </ul>
+    <!-- /md -->
+  </section>
+
+  <section class="sources" aria-labelledby="sources-h">
+    <h2 id="sources-h">Sources</h2>
+    <!-- md: text.md#sources -->
+    <ul>
+      <li>US Environmental Protection Agency, <a href="https://www.epa.gov/system/files/documents/2021-12/ds-toolbox-fact-sheets_pressure-management.pdf"><i>Protecting Water Quality Through Distribution System Pressure Management</i></a>, EPA 815-F-21-005 (October 2021). The 20 psi floor most states set, and why.</li>
+      <li>US Environmental Protection Agency, <a href="https://www.epa.gov/system/files/documents/2022-04/ds-toolbox-fact-sheets_water-age-mgt_final-508_revised.pdf"><i>Protecting Water Quality Through Water Age Management</i></a>, EPA 815-F-22-002 (April 2022). Chlorine lost to stale water, and right-sizing and cycling tanks.</li>
+      <li>International Code Council, <i>International Plumbing Code</i>, section 604.8, <a href="https://up.codes/s/water-pressure-reducing-valve-or-regulator">“Water pressure-reducing valve or regulator”</a>: a valve is required where the static pressure supplied exceeds 80 psi.</li>
+      <li>Sean Joseph, <a href="https://www.amny.com/real-estate/city-living/water-towers-nyc-s-misunderstood-icons-1.6982696">“Water towers: NYC's misunderstood icons”</a>, <i>amNY</i> (April 7, 2009). Buildings over six stories, wood that swells watertight and is left untreated, and the size of a typical tank.</li>
+      <li>Thomas M. Walski and others, <i>Advanced Water Distribution Modeling and Management</i> (Haestad Press, 2003). The Hazen-Williams formula Station 4 uses for friction in the main, with a roughness coefficient of 120.</li>
+      <li>The towns, their tanks, and the shape of their day are made up for this page, sized to look like an ordinary small American town.</li>
+    </ul>
+    <!-- /md -->
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ---------- Units ----------
+
+// everything is kept in feet, psi, gallons, and gallons a minute, and converted only for show
+const FT_PER_PSI = 2.307;
+const M_PER_FT = 0.3048;
+const KPA_PER_PSI = 6.89476;
+const L_PER_GAL = 3.78541;
+const GAL_PER_FT3 = 7.48052;
+
+let metric = false;
+const comma = (n) => Math.round(n).toLocaleString("en-US");
+// three significant figures, for volumes that shouldn't look more exact than they are
+const sig3 = (n) => {
+  if (!n) return 0;
+  const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.abs(n))) - 2));
+  return Math.round(n / p) * p;
+};
+const U = {
+  len: (ft) => (metric ? `${(ft * M_PER_FT).toFixed(ft * M_PER_FT < 20 ? 1 : 0)} m` : `${comma(ft)} ft`),
+  p: (psi) => (metric ? `${comma(psi * KPA_PER_PSI)} kPa` : `${comma(psi)} psi`),
+  pn: (psi) => (metric ? comma(psi * KPA_PER_PSI) : comma(psi)),
+  vol: (gal) => (metric ? `${comma(sig3(gal * L_PER_GAL / 1000))} m³` : `${comma(sig3(gal))} gal`),
+  flow: (gpm) => (metric ? `${comma(gpm * L_PER_GAL / 60)} L/s` : `${comma(gpm)} gpm`),
+  pipe: (inch) => (metric ? `${{ 6: 150, 8: 200, 12: 300 }[inch]} mm` : `${inch} in`),
+  lenUnit: () => (metric ? "m" : "ft"),
+  flowUnit: () => (metric ? "L/s" : "gpm"),
+};
+// pressure at a depth of water, and a status for it
+const psiOf = (ft) => ft / FT_PER_PSI;
+const pressureText = (psi) => (psi <= 0 ? "dry" : U.p(psi));
+
+// the prose's own quantities, written in the Markdown as <span class="q" data-q="gal:500000">
+const LONG = {
+  gal: (v) => (metric ? `${comma(sig3(v * L_PER_GAL / 1000))} cubic meters` : `${comma(v)} gallons`),
+  gpm: (v) => (metric ? `${comma(v * L_PER_GAL / 60)} liters a second` : `${comma(v)} gallons a minute`),
+  ft: (v) => (metric ? `${comma(v * M_PER_FT)} meters` : `${comma(v)} feet`),
+  psi: (v) => U.p(v),
+  psin: (v) => U.pn(v),
+};
+function paintQuantities() {
+  document.querySelectorAll(".q[data-q]").forEach((el) => {
+    const [kind, v] = el.dataset.q.split(":");
+    el.textContent = LONG[kind](+v);
+  });
+}
+
+// ---------- Drawing ----------
+
+const NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs = {}, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const f1 = (v) => Math.round(v * 10) / 10;
+const pts = (list) => list.map(([x, y]) => `${f1(x)},${f1(y)}`).join(" ");
+const lab = (x, y, text, cls = "", anchor = "middle") =>
+  svgEl("text", { class: `lab ${cls}`, x: f1(x), y: f1(y), "text-anchor": anchor, "dominant-baseline": "central" }, text);
+
+// a board: base layer redrawn on every change, a top layer for handles that persist
+function board(id, W, H) {
+  const svg = $(id);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.style.aspectRatio = `${W} / ${H}`;
+  svg.parentElement.style.setProperty("--ar", W / H);
+  const base = svgEl("g"), top = svgEl("g");
+  svg.append(base, top);
+  const b = { svg, base, top, W, H, u: 1, narrow: false };
+  // a board can change shape on a narrow screen
+  b.setSize = (W2, H2) => {
+    if (W2 === b.W && H2 === b.H) return;
+    b.W = W2;
+    b.H = H2;
+    svg.setAttribute("viewBox", `0 0 ${W2} ${H2}`);
+    svg.style.aspectRatio = `${W2} / ${H2}`;
+    (svg.closest(".split") || svg.parentElement).style.setProperty("--ar", W2 / H2);
+  };
+  b.clear = () => base.replaceChildren();
+  b.add = (...els) => base.append(...els.flat());
+  b.toXY = (e) => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    return [p.x, p.y];
+  };
+  return b;
+}
+const BOARDS = [];
+// labels and handles keep one size on screen, so scale them by board units per pixel
+const sizer = new ResizeObserver((entries) => {
+  for (const { target } of entries) {
+    const b = BOARDS.find((x) => x.svg === target);
+    if (!b || !target.clientWidth) continue;
+    b.u = clamp(b.W / target.clientWidth, 0.55, 3);
+    // on a phone, boards trade some labels for room and lay their parts out differently
+    b.narrow = target.clientWidth < 560;
+    target.classList.toggle("narrow", b.narrow);
+    target.style.setProperty("--u", b.u);
+    target.querySelectorAll(".hs").forEach((g) => g.setAttribute("transform", `scale(${b.u})`));
+    if (b.onResize) b.onResize();
+  }
+});
+function makeBoard(id, W, H) {
+  const b = board(id, W, H);
+  BOARDS.push(b);
+  sizer.observe(b.svg);
+  return b;
+}
+
+// a round water level: a tower's tank in side view
+function tankShape(cx, yTop, yBottom, w) {
+  const r = Math.min(w / 2, (yBottom - yTop) * 0.45);
+  return `M${f1(cx - w / 2)} ${f1(yTop)}L${f1(cx + w / 2)} ${f1(yTop)}L${f1(cx + w / 2)} ${f1(yBottom - r)}Q${f1(cx + w / 2)} ${f1(yBottom)} ${f1(cx)} ${f1(yBottom)}Q${f1(cx - w / 2)} ${f1(yBottom)} ${f1(cx - w / 2)} ${f1(yBottom - r)}Z`;
+}
+
+// ---------- Handles ----------
+
+// a point to drag, or Tab to and nudge with the arrow keys: onKey gets (dx, dy, big)
+function handle(b, { name, cls = "", onPoint, onKey }) {
+  const g = svgEl("g", { class: `handle ${cls}`, tabindex: 0, role: "slider", "aria-roledescription": "draggable handle", "aria-label": name });
+  const s = svgEl("g", { class: "hs", transform: `scale(${b.u})` });
+  s.append(svgEl("circle", { class: "hit", r: 22 }), svgEl("circle", { class: "halo", r: 13 }), svgEl("circle", { class: "knob", r: 7.5 }));
+  g.appendChild(s);
+  b.top.appendChild(g);
+  let dragging = false;
+  g.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    dragging = true;
+    g.setPointerCapture(e.pointerId);
+    g.classList.add("drag");
+    g.focus({ preventScroll: true });
+  });
+  g.addEventListener("pointermove", (e) => { if (dragging) onPoint(...b.toXY(e)); });
+  const end = () => { dragging = false; g.classList.remove("drag"); };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => g.addEventListener(t, end));
+  // keep a finger on a handle from scrolling the page
+  g.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+  g.addEventListener("keydown", (e) => {
+    const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    onKey(d[0], d[1], e.shiftKey);
+  });
+  return {
+    g,
+    place(x, y, { now, min, max, text }) {
+      g.setAttribute("transform", `translate(${f1(x)} ${f1(y)})`);
+      g.setAttribute("aria-valuenow", f1(now));
+      g.setAttribute("aria-valuemin", min);
+      g.setAttribute("aria-valuemax", max);
+      g.setAttribute("aria-valuetext", text);
+    },
+    remove() { g.remove(); },
+  };
+}
+
+// ---------- Controls ----------
+
+function chipRow(el, items, onPick) {
+  el.replaceChildren(...items.map(([html, label], j) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = html;
+    if (label) b.setAttribute("aria-label", label);
+    b.addEventListener("click", () => onPick(j));
+    return b;
+  }));
+}
+const pressChips = (el, test) => [...el.children].forEach((b, j) => b.setAttribute("aria-pressed", test(j)));
+const row = (dt, dd, small) => `<div><dt>${dt}</dt><dd>${dd}${small ? `<small>${small}</small>` : ""}</dd></div>`;
+// a list of floor or house numbers as runs: 1–5, 8, 10–12
+function runs(nums) {
+  const out = [];
+  for (let i = 0; i < nums.length; i++) {
+    let j = i;
+    while (j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
+    out.push(j > i ? `${nums[i]}–${nums[j]}` : `${nums[i]}`);
+    i = j;
+  }
+  return out.join(", ");
+}
+// a tidy top for an axis, and a step for its gridlines
+function niceStep(max, lines = 5) {
+  const raw = max / lines, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+
+// ---------- Station 1: height makes pressure ----------
+
+const S1 = { level: 150 };
+const B1 = makeBoard("board1", 680, 486);
+const G1 = 400, K1 = 2.1; // ground line, px per foot
+const y1 = (ft) => G1 - ft * K1;
+const VESSELS = [
+  { name: "Pipe", short: "Pipe", cx: 84, top: 165, r: () => 2 },
+  { name: "Funnel", short: "Funnel", cx: 220, top: 165, r: (y) => 3 + y * 0.2 },
+  // a riser up to the bowl, then a rounded bottom, then straight sides
+  { name: "Bowl on a stand", short: "Bowl", cx: 422, top: 160, r: (y) => (y < 120 ? 3 : y < 136 ? 3 + 32 * Math.sqrt(1 - ((136 - y) / 16) ** 2) : 35) },
+];
+const FOUNTAIN_X = 616;
+function vesselVolume(v, level) {
+  let ft3 = 0;
+  for (let y = 0; y < Math.min(level, v.top); y += 0.25) ft3 += Math.PI * v.r(y + 0.125) ** 2 * 0.25;
+  return ft3 * GAL_PER_FT3;
+}
+// the outline of a container from height a to b, as a polygon in board units
+function vesselOutline(v, a, b) {
+  const left = [], right = [];
+  for (let y = a; y <= b + 1e-9; y += 0.5) {
+    left.push([v.cx - v.r(y) * K1, y1(y)]);
+    right.push([v.cx + v.r(y) * K1, y1(y)]);
+  }
+  return [...left, ...right.reverse()];
+}
+const s1Handle = handle(B1, {
+  name: "Water level",
+  cls: "tower",
+  onPoint: (x, y) => set1(Math.round((G1 - y) / K1)),
+  onKey: (dx, dy, big) => set1(S1.level + (dx + dy) * (big ? 10 : 1)),
+});
+function set1(level) {
+  level = clamp(level, 0, 160);
+  if (level === S1.level) return;
+  S1.level = level;
+  draw1();
+}
+function draw1() {
+  const B = B1, L = S1.level;
+  B.clear();
+  // ruler
+  const stepFt = metric ? 10 / M_PER_FT : 20, topV = Math.floor(165 / stepFt);
+  for (let v = 1; v <= topV; v++) {
+    const y = y1(v * stepFt);
+    B.add(svgEl("line", { class: "grid", x1: 16, x2: 664, y1: f1(y), y2: f1(y) }));
+    // the top mark carries the unit
+    B.add(lab(20, y - 8, `${metric ? v * 10 : v * 20}${v === topV ? ` ${U.lenUnit()}` : ""}`, "tick", "start"));
+  }
+  // ground, and the pipe under it joining everything
+  B.add(svgEl("rect", { class: "ground", x: -2, y: G1, width: B.W + 4, height: B.H - G1 + 2 }));
+  B.add(svgEl("polyline", { class: "pipe", points: pts([[VESSELS[0].cx, G1], [VESSELS[0].cx, G1 + 12], [FOUNTAIN_X, G1 + 12], [FOUNTAIN_X, G1]]) }));
+  for (const v of VESSELS.slice(1)) B.add(svgEl("line", { class: "pipe", x1: v.cx, x2: v.cx, y1: G1, y2: G1 + 12 }));
+  // the bowl's legs
+  const bowl = VESSELS[2];
+  B.add(svgEl("path", { class: "legs", d: `M${bowl.cx - 58} ${G1}L${bowl.cx - 30} ${f1(y1(124))}M${bowl.cx + 58} ${G1}L${bowl.cx + 30} ${f1(y1(124))}M${bowl.cx - 50} ${f1(y1(30))}L${bowl.cx + 50} ${f1(y1(30))}M${bowl.cx - 41} ${f1(y1(72))}L${bowl.cx + 41} ${f1(y1(72))}` }));
+  // each container: water, then its walls
+  const vols = VESSELS.map((v) => vesselVolume(v, L));
+  VESSELS.forEach((v, i) => {
+    const wl = Math.min(L, v.top);
+    if (wl > 0) B.add(svgEl("polygon", { class: "water", points: pts(vesselOutline(v, 0, wl)) }));
+    const out = vesselOutline(v, 0, v.top);
+    const n = out.length / 2;
+    B.add(svgEl("polyline", { class: "wall", points: pts(out.slice(0, n)) }), svgEl("polyline", { class: "wall", points: pts(out.slice(n)) }));
+    if (i === 2) {
+      // a roof on the bowl
+      B.add(svgEl("polyline", { class: "wall", points: pts([[v.cx - 35 * K1, y1(160)], [v.cx, y1(171)], [v.cx + 35 * K1, y1(160)]]) }));
+    }
+    B.add(lab(v.cx, G1 + 30, B.narrow ? v.short : v.name, "title under"));
+    if (!B.narrow) B.add(lab(v.cx, G1 + 47, U.vol(vols[i]), "under"));
+  });
+  // the fountain: with nothing to slow it, the jet reaches the grade line
+  B.add(svgEl("rect", { class: "wallfill", x: FOUNTAIN_X - 6, y: G1 - 8, width: 12, height: 8 }));
+  if (L > 0) {
+    B.add(svgEl("line", { class: "jet", x1: FOUNTAIN_X, x2: FOUNTAIN_X, y1: G1 - 8, y2: f1(y1(L)) }));
+    for (const [dx, dy] of [[-9, 6], [9, 6], [-15, 15], [15, 15]]) B.add(svgEl("circle", { class: "drop", cx: FOUNTAIN_X + dx, cy: f1(y1(L) + dy), r: 2.6 }));
+  }
+  B.add(lab(FOUNTAIN_X, G1 + 30, "Fountain", "title under"));
+  // pressure at the bottom: the same under every one
+  const p = psiOf(L);
+  B.add(lab(340, G1 + (B.narrow ? 56 : 70), `${pressureText(p)} at the bottom of all three`, "big under"));
+  // the grade line, level with the water
+  B.add(svgEl("line", { class: "hgl", x1: 40, x2: B.W - 10, y1: f1(y1(L)), y2: f1(y1(L)) }));
+  if (!B.narrow) B.add(lab(FOUNTAIN_X - 14, y1(L) - 14, "grade line", "hgl-lab", "end"));
+  s1Handle.place(548, y1(L), { now: L, min: 0, max: 160, text: `${U.len(L)} of water, ${pressureText(p)} at the bottom` });
+
+  $("s1-out").innerHTML =
+    row("Water level", U.len(L)) +
+    row("Pressure at the bottom", pressureText(p), "the same under all three") +
+    VESSELS.map((v, i) => row(`${v.name} holds`, U.vol(vols[i]))).join("");
+  const lo = Math.min(...vols), hi = Math.max(...vols);
+  $("s1-note").textContent = L === 0
+    ? "With no water above it, the bottom feels no pressure, and the fountain doesn't run."
+    : `The biggest holds ${comma(hi / lo)} times as much as the smallest, and they press on the bottom just as hard. ${metric ? "Each 10.2 m of height adds 100 kPa." : "Each 2.31 ft of height adds 1 psi."}`;
+  pressChips($("s1-presets"), (j) => S1_PRESETS[j] === L);
+}
+const S1_PRESETS = [0, 40, 80, 120, 160];
+function chips1() {
+  chipRow($("s1-presets"), S1_PRESETS.map((ft) => [U.len(ft), `Water ${U.len(ft)} deep`]), (j) => set1(S1_PRESETS[j]));
+}
+
+// ---------- Station 2: a day of water ----------
+
+// the town's draw at each hour, as a share of its average: quiet at night, a morning peak, an evening one
+const DAY_SHAPE = [0.45, 0.38, 0.35, 0.35, 0.42, 0.65, 1.15, 1.65, 1.6, 1.35, 1.2, 1.12, 1.1, 1.05, 0.98, 0.98, 1.05, 1.25, 1.45, 1.5, 1.35, 1.1, 0.85, 0.6];
+const TOWN_GPM = 1000000 / 1440; // a million gallons a day, about 700 a minute
+const BOWL_BASE = 110;           // feet from a house up to the bottom of the bowl
+const BOWL_DEPTH = 35;           // feet from the bottom of the bowl to the top
+const NIGHT = (m) => m >= 22 * 60 || m < 6 * 60;
+const S2 = { pump: 750, tank: 200000, night: false, t: 450, playing: false, run: null };
+const shapeAt = (m) => {
+  const h = m / 60, i = Math.floor(h) % 24, t = h - Math.floor(h);
+  const a = DAY_SHAPE[i], b = DAY_SHAPE[(i + 1) % 24];
+  return a + (b - a) * (1 - Math.cos(Math.PI * t)) / 2;
+};
+const SHAPE_MEAN = Array.from({ length: 1440 }, (_, m) => shapeAt(m)).reduce((s, v) => s + v, 0) / 1440;
+const DEMAND = Array.from({ length: 1440 }, (_, m) => TOWN_GPM * shapeAt(m) / SHAPE_MEAN);
+const PEAK = Math.max(...DEMAND);
+
+// a minute at a time for seven days from a full tank, keeping the last day
+function simulate({ pump, tank, night }) {
+  let level = tank;
+  const out = { level: new Float64Array(1440), sent: new Float64Array(1440), dry: new Uint8Array(1440), pumpedDay: 0 };
+  for (let day = 0; day < 7; day++) {
+    for (let m = 0; m < 1440; m++) {
+      const use = DEMAND[m];
+      let sent = !night || NIGHT(m) ? pump : 0;
+      // a full tank closes its valve, and the pumps send only what the town is using
+      if (level >= tank && sent > use) sent = use;
+      level += sent - use;
+      let dry = 0;
+      if (level <= 0) { level = 0; dry = 1; }
+      level = Math.min(level, tank);
+      if (day === 6) { out.level[m] = level; out.sent[m] = sent; out.dry[m] = dry; out.pumpedDay += sent; }
+    }
+  }
+  return out;
+}
+const B2 = makeBoard("board2", 680, 462);
+const P2_WIDE = { x0: 62, x1: 556, fy0: 30, fy1: 190, ty0: 238, ty1: 398 };
+// on a phone the tower at the side gives its room to the chart; its readings are beside the board
+const P2_NARROW = { x0: 96, x1: 664, fy0: 30, fy1: 190, ty0: 238, ty1: 398 };
+let P2 = P2_WIDE;
+const tx2 = (m) => P2.x0 + (m / 1440) * (P2.x1 - P2.x0);
+const clock = (m) => {
+  m = Math.round(m) % 1440;
+  const h = Math.floor(m / 60), mm = m % 60, h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(mm).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+};
+const tankPsi = (frac) => (frac > 0 ? psiOf(BOWL_BASE + BOWL_DEPTH * frac) : 0);
+
+function draw2() {
+  const B = B2, S = S2;
+  if (!S.run) S.run = simulate(S);
+  const run = S.run, m = Math.round(S.t) % 1440;
+  P2 = B.narrow ? P2_NARROW : P2_WIDE;
+  B.clear();
+  // flow panel: what the town uses, and what the pumps send
+  const fmax = Math.max(PEAK, S.pump) * 1.1;
+  const fy = (q) => P2.fy1 - (q / fmax) * (P2.fy1 - P2.fy0);
+  const unitStep = niceStep(metric ? fmax * L_PER_GAL / 60 : fmax, 4), toGpm = metric ? 60 / L_PER_GAL : 1;
+  for (let v = 0; v * unitStep * toGpm <= fmax; v++) {
+    const y = fy(v * unitStep * toGpm);
+    B.add(svgEl("line", { class: "grid", x1: P2.x0, x2: P2.x1, y1: f1(y), y2: f1(y) }));
+    B.add(lab(P2.x0 - 6, y, comma(v * unitStep), "tick", "end"));
+  }
+  B.add(lab(P2.x0 - 6, P2.fy0 - 16, U.flowUnit(), "tick", "end"));
+  const area = [[tx2(0), fy(0)]];
+  for (let i = 0; i < 1440; i += 10) area.push([tx2(i), fy(DEMAND[i])]);
+  area.push([tx2(1440), fy(DEMAND[0])], [tx2(1440), fy(0)]);
+  B.add(svgEl("polygon", { class: "area", points: pts(area) }));
+  const pl = [];
+  for (let i = 0; i < 1440; i += 5) pl.push([tx2(i), fy(run.sent[i])]);
+  pl.push([tx2(1440), fy(run.sent[1435])]);
+  B.add(svgEl("polyline", { class: "pumpline", points: pts(pl) }));
+  B.add(svgEl("line", { class: "axis", x1: P2.x0, x2: P2.x1, y1: P2.fy1, y2: P2.fy1 }));
+  B.add(svgEl("rect", { x: P2.x0 + 8, y: P2.fy0 - 21, width: 14, height: 10, fill: "var(--water-soft)", stroke: "var(--water)" }));
+  B.add(lab(P2.x0 + 28, P2.fy0 - 16, "the town uses", "title", "start"));
+  const lx = B.narrow ? 228 : 140;
+  B.add(svgEl("line", { x1: P2.x0 + lx, x2: P2.x0 + lx + 18, y1: P2.fy0 - 16, y2: P2.fy0 - 16, stroke: "var(--ink)", "stroke-width": 2.25 }));
+  B.add(lab(P2.x0 + lx + 24, P2.fy0 - 16, "the pumps send", "title", "start"));
+
+  // tank panel: how full, through the day
+  const ty = (frac) => P2.ty1 - frac * (P2.ty1 - P2.ty0);
+  for (const f of [0, 0.5, 1]) {
+    B.add(svgEl("line", { class: "grid", x1: P2.x0, x2: P2.x1, y1: f1(ty(f)), y2: f1(ty(f)) }));
+    B.add(lab(P2.x0 - 6, ty(f), f === 1 ? "full" : f === 0 ? "empty" : "half", "tick", "end"));
+  }
+  B.add(lab(P2.x0 + 6, P2.ty0 - 16, "water in the tank", "title", "start"));
+  const lv = [[tx2(0), ty(0)]];
+  for (let i = 0; i < 1440; i += 5) lv.push([tx2(i), ty(run.level[i] / S.tank)]);
+  lv.push([tx2(1440), ty(run.level[1435] / S.tank)], [tx2(1440), ty(0)]);
+  B.add(svgEl("polygon", { class: "area", points: pts(lv) }));
+  // dry stretches along the bottom
+  for (let i = 0; i < 1440; i++) {
+    if (!run.dry[i]) continue;
+    let j = i;
+    while (j + 1 < 1440 && run.dry[j + 1]) j++;
+    B.add(svgEl("rect", { class: "dry", x: f1(tx2(i)), y: P2.ty0, width: f1(tx2(j + 1) - tx2(i)), height: P2.ty1 - P2.ty0 }));
+    B.add(svgEl("line", { class: "dryline", x1: f1(tx2(i)), x2: f1(tx2(j + 1)), y1: P2.ty1, y2: P2.ty1 }));
+    i = j;
+  }
+  B.add(svgEl("line", { class: "axis", x1: P2.x0, x2: P2.x1, y1: P2.ty1, y2: P2.ty1 }));
+  // hours
+  [[0, "midnight"], [360, "6 am"], [720, "noon"], [1080, "6 pm"], [1440, "midnight"]].forEach(([t, s]) => {
+    B.add(svgEl("line", { class: "grid", x1: f1(tx2(t)), x2: f1(tx2(t)), y1: P2.fy0, y2: P2.ty1 }));
+    B.add(lab(tx2(t), P2.ty1 + (B.narrow ? 28 : 16), s, "tick", t === 1440 && B.narrow ? "end" : "middle"));
+  });
+  if (S.night) {
+    for (const [a, b] of [[0, 360], [1320, 1440]]) B.add(lab((tx2(a) + tx2(b)) / 2, P2.fy1 + 14, "pumps on", "tick"));
+  }
+  // now
+  const x = tx2(m);
+  B.add(svgEl("line", { class: "now", x1: f1(x), x2: f1(x), y1: P2.fy0 - 4, y2: P2.ty1 + 4 }));
+  B.add(svgEl("circle", { class: "dot", cx: f1(x), cy: f1(fy(DEMAND[m])), r: 4.5, style: "fill: var(--water)" }));
+  B.add(svgEl("circle", { class: "dot", cx: f1(x), cy: f1(ty(run.level[m] / S.tank)), r: 4.5, style: "fill: var(--water)" }));
+  // the tower, as it stands at this minute
+  const frac = run.level[m] / S.tank, cx = 620, bTop = 214, bBot = 290, w = 74;
+  if (!B.narrow) {
+  B.add(svgEl("path", { class: "legs", d: `M${cx - 30} 430L${cx - 16} ${bBot - 6}M${cx + 30} 430L${cx + 16} ${bBot - 6}M${cx - 25} 380L${cx + 25} 380M${cx} ${bBot}L${cx} 430` }));
+  B.add(svgEl("line", { class: "axis", x1: 572, x2: 672, y1: 430, y2: 430 }));
+  const clipId = "s2-bowl";
+  const defs = svgEl("defs"), cp = svgEl("clipPath", { id: clipId });
+  cp.appendChild(svgEl("path", { d: tankShape(cx, bTop, bBot, w) }));
+  defs.appendChild(cp);
+  B.add(defs);
+  const wy = bBot - frac * (bBot - bTop);
+  if (frac > 0) B.add(svgEl("rect", { class: "water", x: cx - w / 2, y: f1(wy), width: w, height: f1(bBot - wy + 2), "clip-path": `url(#${clipId})` }));
+  B.add(svgEl("path", { class: "wall", d: tankShape(cx, bTop, bBot, w) }));
+  B.add(svgEl("polyline", { class: "wall", points: pts([[cx - w / 2, bTop], [cx, bTop - 14], [cx + w / 2, bTop]]) }));
+  B.add(lab(cx, bTop - 32, clock(m), "big"));
+  B.add(lab(cx, 444, pressureText(tankPsi(frac)), "big " + (frac > 0 ? "" : "st-dry")));
+  }
+
+  // readouts
+  const vol = run.level[m];
+  $("s2-timeOut").textContent = clock(m);
+  $("s2-out").innerHTML =
+    row("The town is using", U.flow(DEMAND[m])) +
+    row("The pumps send", U.flow(run.sent[m]), S.night && !NIGHT(m) ? "off until 10 pm" : run.sent[m] < S.pump && run.level[m] >= S.tank ? "slowed: the tank is full" : "") +
+    row("In the tank", `${U.vol(vol)}`, `${Math.round(frac * 100)}% full`) +
+    row("Pressure at a house", pressureText(tankPsi(frac)), frac > 0 ? `the bowl's bottom is ${U.len(BOWL_BASE)} above the house` : "the tank is empty");
+}
+// the summary changes only with the settings, so it alone is announced
+function note2() {
+  const run = S2.run;
+  let dryMin = 0, low = Infinity, lowAt = 0, firstDry = -1;
+  for (let m = 0; m < 1440; m++) {
+    if (run.dry[m]) { dryMin++; if (firstDry < 0) firstDry = m; }
+    if (run.level[m] < low) { low = run.level[m]; lowAt = m; }
+  }
+  const daily = TOWN_GPM * 1440;
+  let t;
+  if (run.pumpedDay < daily - 1) {
+    t = `The pumps can send only ${U.vol(run.pumpedDay)} a day, and the town uses ${U.vol(daily)}. No tank can make up a daily shortfall: the town runs dry for ${hm(dryMin)} every day.`;
+  } else if (dryMin > 0) {
+    t = `The pumps keep up over a whole day, but the tank is too small for the busy hours. It runs dry at ${clock(firstDry)}, for ${hm(dryMin)} in all.`;
+  } else {
+    t = `The tank never runs dry. At its lowest, ${clock(lowAt)}, it's ${Math.round(low / S2.tank * 100)}% full and a house still gets ${U.p(tankPsi(low / S2.tank))}.`;
+  }
+  if (S2.night) t += " Pumping only at night takes pumps three times as fast as the town's average, and a tank that holds most of a day's water.";
+  $("s2-note").textContent = t;
+}
+const hm = (min) => {
+  const h = Math.floor(min / 60), m = min % 60;
+  return h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
+};
+function settings2() {
+  S2.pump = +$("s2-pump").value;
+  S2.tank = +$("s2-tank").value;
+  S2.night = $("s2-night").checked;
+  S2.run = null;
+  $("s2-pumpOut").textContent = U.flow(S2.pump);
+  $("s2-tankOut").textContent = U.vol(S2.tank);
+  draw2();
+  note2();
+}
+["s2-pump", "s2-tank"].forEach((id) => $(id).addEventListener("input", settings2));
+$("s2-night").addEventListener("change", settings2);
+$("s2-time").addEventListener("input", () => { S2.t = +$("s2-time").value; stop2(); draw2(); });
+// drag across the chart to move through the day
+(() => {
+  let down = false;
+  const setFrom = (e) => {
+    const [x] = B2.toXY(e);
+    S2.t = clamp(Math.round(((x - P2.x0) / (P2.x1 - P2.x0)) * 1440), 0, 1439);
+    $("s2-time").value = S2.t;
+    stop2();
+    draw2();
+  };
+  B2.svg.addEventListener("pointerdown", (e) => {
+    const [x, y] = B2.toXY(e);
+    if (x < P2.x0 || x > P2.x1 || y < P2.fy0 - 10 || y > P2.ty1 + 10) return;
+    down = true;
+    B2.svg.setPointerCapture(e.pointerId);
+    setFrom(e);
+  });
+  B2.svg.addEventListener("pointermove", (e) => { if (down) setFrom(e); });
+  ["pointerup", "pointercancel"].forEach((t) => B2.svg.addEventListener(t, () => (down = false)));
+})();
+// play: two hours of the day a second
+let raf2 = 0, last2 = 0;
+function tick2(now) {
+  if (!S2.playing) return;
+  const dt = last2 ? now - last2 : 0;
+  last2 = now;
+  S2.t += dt * 0.12;
+  if (S2.t >= 1439) { S2.t = 1439; stop2(); }
+  $("s2-time").value = Math.round(S2.t);
+  draw2();
+  if (S2.playing) raf2 = requestAnimationFrame(tick2);
+}
+function stop2() {
+  S2.playing = false;
+  cancelAnimationFrame(raf2);
+  $("s2-play").setAttribute("aria-pressed", "false");
+  $("s2-play").textContent = "Play the day";
+}
+$("s2-play").addEventListener("click", () => {
+  if (S2.playing) return stop2();
+  if (S2.t >= 1439) S2.t = 0;
+  S2.playing = true;
+  last2 = 0;
+  $("s2-play").setAttribute("aria-pressed", "true");
+  $("s2-play").textContent = "Pause";
+  raf2 = requestAnimationFrame(tick2);
+});
+// with reduced motion the day doesn't play itself: the time slider moves through it instead
+function motion2() {
+  $("s2-play").hidden = reduceMotion.matches;
+  if (reduceMotion.matches) stop2();
+}
+reduceMotion.addEventListener("change", motion2);
+
+// ---------- Station 3: why the bowl is wide ----------
+
+const VOL3 = 500000;
+const STAND_D = 25;                                              // feet across
+const STAND_H = VOL3 / GAL_PER_FT3 / (Math.PI * (STAND_D / 2) ** 2);
+const BOWL3_BASE = 100, BOWL3_DEPTH = 35;
+const BOWL3_D = 2 * Math.sqrt(VOL3 / GAL_PER_FT3 / BOWL3_DEPTH / Math.PI);
+const USEFUL_FT = 40 * FT_PER_PSI;                               // the height that gives a house 40 psi
+const S3 = { used: 150000 };
+const B3 = makeBoard("board3", 680, 420);
+const G3 = 376, K3 = 2.05;
+const y3 = (ft) => G3 - ft * K3;
+const standLevel = (used) => STAND_H * (1 - used / VOL3);
+const bowlLevel = (used) => (used >= VOL3 ? 0 : BOWL3_BASE + BOWL3_DEPTH * (1 - used / VOL3));
+// the chart sits beside the tanks, or under them on a phone
+const C3_WIDE = { x0: 370, x1: 664, y0: 40, y1: 330, pmax: 70 };
+const C3_NARROW = { x0: 110, x1: 660, y0: 470, y1: 720, pmax: 70 };
+let C3 = C3_WIDE;
+const cx3 = (used) => C3.x0 + (used / VOL3) * (C3.x1 - C3.x0);
+const cy3 = (psi) => C3.y1 - (psi / C3.pmax) * (C3.y1 - C3.y0);
+
+function draw3() {
+  const B = B3, used = S3.used, nar = B.narrow;
+  B.setSize(680, nar ? 790 : 420);
+  C3 = nar ? C3_NARROW : C3_WIDE;
+  B.clear();
+  // the 40 psi line across the tanks
+  B.add(svgEl("rect", { class: "ground", x: -2, y: G3, width: nar ? B.W + 4 : 336, height: nar ? 40 : B.H - G3 + 2 }));
+  const sCx = nar ? 190 : 76, sW = STAND_D * K3, bCx = nar ? 470 : 238, bW = BOWL3_D * K3;
+  // standpipe
+  const sl = standLevel(used);
+  B.add(svgEl("rect", { class: "water-dead", x: f1(sCx - sW / 2), y: f1(y3(Math.min(sl, USEFUL_FT))), width: f1(sW), height: f1(Math.min(sl, USEFUL_FT) * K3) }));
+  if (sl > USEFUL_FT) B.add(svgEl("rect", { class: "water", x: f1(sCx - sW / 2), y: f1(y3(sl)), width: f1(sW), height: f1((sl - USEFUL_FT) * K3) }));
+  B.add(svgEl("rect", { class: "wall", x: f1(sCx - sW / 2), y: f1(y3(STAND_H)), width: f1(sW), height: f1(STAND_H * K3) }));
+  if (sl > 0) B.add(svgEl("line", { class: "surface", x1: f1(sCx - sW / 2), x2: f1(sCx + sW / 2), y1: f1(y3(sl)), y2: f1(y3(sl)) }));
+  B.add(lab(sCx, G3 + 18, "Standpipe", "title under"));
+  // elevated tank
+  B.add(svgEl("path", { class: "legs", d: `M${bCx - 52} ${G3}L${bCx - 30} ${f1(y3(BOWL3_BASE + 2))}M${bCx + 52} ${G3}L${bCx + 30} ${f1(y3(BOWL3_BASE + 2))}M${bCx - 46} ${f1(y3(25))}L${bCx + 46} ${f1(y3(25))}M${bCx - 38} ${f1(y3(60))}L${bCx + 38} ${f1(y3(60))}` }));
+  B.add(svgEl("line", { class: "pipe thin", x1: bCx, x2: bCx, y1: G3, y2: f1(y3(BOWL3_BASE)) }));
+  const bl = bowlLevel(used), bTop = y3(BOWL3_BASE + BOWL3_DEPTH), bBot = y3(BOWL3_BASE);
+  const clip = svgEl("clipPath", { id: "s3-bowl" });
+  clip.appendChild(svgEl("path", { d: tankShape(bCx, bTop, bBot + 10, bW) }));
+  const defs = svgEl("defs");
+  defs.appendChild(clip);
+  B.add(defs);
+  if (bl > 0) B.add(svgEl("rect", { class: "water", x: f1(bCx - bW / 2), y: f1(y3(bl)), width: f1(bW), height: f1(bBot + 10 - y3(bl)), "clip-path": "url(#s3-bowl)" }));
+  B.add(svgEl("path", { class: "wall", d: tankShape(bCx, bTop, bBot + 10, bW) }));
+  B.add(svgEl("polyline", { class: "wall", points: pts([[bCx - bW / 2, bTop], [bCx, bTop - 16], [bCx + bW / 2, bTop]]) }));
+  B.add(lab(bCx, G3 + 18, "Elevated tank", "title under"));
+  // the useful line
+  B.add(svgEl("line", { class: "floorline", x1: 10, x2: nar ? B.W - 10 : 330, y1: f1(y3(USEFUL_FT)), y2: f1(y3(USEFUL_FT)) }));
+  B.add(lab(sCx + sW / 2 + 6, y3(USEFUL_FT) - 10, U.p(40), "hgl-lab", "start"));
+  // the chart: pressure at a house as gallons are drawn
+  // gridlines every 10 psi, or every 50 kPa
+  for (let v = 0; ; v++) {
+    const pp = metric ? (v * 50) / KPA_PER_PSI : v * 10;
+    if (pp > C3.pmax) break;
+    B.add(svgEl("line", { class: "grid", x1: C3.x0, x2: C3.x1, y1: f1(cy3(pp)), y2: f1(cy3(pp)) }));
+    B.add(lab(C3.x0 - 5, cy3(pp), U.pn(pp), "tick", "end"));
+  }
+  B.add(lab(C3.x0 - 5, C3.y0 - 18, metric ? "kPa" : "psi", "tick", "end"));
+  B.add(svgEl("line", { class: "floorline", x1: C3.x0, x2: C3.x1, y1: f1(cy3(40)), y2: f1(cy3(40)) }));
+  const sLine = [], bLine = [];
+  for (let g = 0; g <= VOL3; g += VOL3 / 100) {
+    sLine.push([cx3(g), cy3(psiOf(standLevel(g)))]);
+    bLine.push([cx3(g), cy3(psiOf(bowlLevel(g)))]);
+  }
+  bLine.splice(-1, 0, [cx3(VOL3 * 0.9999), cy3(psiOf(BOWL3_BASE))]);
+  B.add(svgEl("polyline", { class: "curve stand", points: pts(sLine) }));
+  B.add(svgEl("polyline", { class: "curve bowl", points: pts(bLine) }));
+  B.add(svgEl("line", { class: "axis", x1: C3.x0, x2: C3.x1, y1: C3.y1, y2: C3.y1 }));
+  B.add(lab(C3.x0, C3.y1 + 16, "none drawn", "tick", "start"), lab(C3.x1, C3.y1 + 16, "all drawn", "tick", "end"));
+  B.add(lab((C3.x0 + C3.x1) / 2, C3.y1 + 36, "pressure at a house as the water is drawn", "title"));
+  B.add(lab(C3.x0 + 10, cy3(psiOf(BOWL3_BASE + BOWL3_DEPTH)) - 14, "elevated tank", "title", "start"));
+  B.add(lab(cx3(VOL3 * 0.55), cy3(psiOf(standLevel(VOL3 * 0.55))) + 16, "standpipe", "title", "start"));
+  const x = cx3(used);
+  B.add(svgEl("line", { class: "now", x1: f1(x), x2: f1(x), y1: C3.y0, y2: C3.y1 }));
+  B.add(svgEl("circle", { class: "dot", cx: f1(x), cy: f1(cy3(psiOf(standLevel(used)))), r: 5, style: "fill: var(--steel)" }));
+  B.add(svgEl("circle", { class: "dot", cx: f1(x), cy: f1(cy3(psiOf(bowlLevel(used)))), r: 5, style: "fill: var(--water)" }));
+
+  const sp = psiOf(sl), bp = psiOf(bl);
+  const sUseful = VOL3 * (STAND_H - USEFUL_FT) / STAND_H;
+  $("s3-usedOut").textContent = U.vol(used);
+  $("s3-out").innerHTML =
+    row("Standpipe", `${pressureText(sp)}`, `water ${U.len(sl)} deep, in a tank ${U.len(STAND_D)} across and ${U.len(STAND_H)} tall`) +
+    row("Elevated tank", `${pressureText(bp)}`, `water surface ${U.len(bl)} up, in a bowl ${U.len(BOWL3_D)} across on a ${U.len(BOWL3_BASE)} stand`) +
+    row(`Water above ${U.p(40)}`, `${Math.round((sUseful / VOL3) * 100)}% and 100%`, `${U.vol(sUseful)} in the standpipe, all ${U.vol(VOL3)} in the bowl`);
+  const sLow = sp < 40, bLow = bp < 40;
+  $("s3-note").textContent = used === 0
+    ? "Both are full, and both give a house about the same pressure. The difference shows as they drain."
+    : sLow && !bLow
+      ? `After ${U.vol(used)}, the standpipe gives a house only ${pressureText(sp)}, and the bowl still gives ${U.p(bp)}.`
+      : bLow
+        ? "Both are empty now."
+        : `After ${U.vol(used)}, the standpipe has fallen to ${U.p(sp)} and the bowl to ${U.p(bp)}. Keep drawing.`;
+}
+$("s3-used").addEventListener("input", () => { S3.used = +$("s3-used").value; draw3(); });
+
+// ---------- Station 4: the town's water ----------
+
+const TOWN_LEN = 6000;   // feet of main from one end of town to the other
+const HOUSE_GPM = 15;    // each house is a block of homes at a busy hour
+const HYDRANT_GPM = 1000;
+const HW_C = 120;        // Hazen-Williams roughness for an ordinary iron main
+const LOW = 40, HIGH = 80, FIRE_MIN = 20;
+const PIPES = [6, 8, 12];
+const MAX_PUMPS = 3, MAX_VALVES = 3;
+
+// smooth ground through control points [x, z]
+function groundAt(pts, x) {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [x1, z1] = pts[i];
+    if (x <= x1) {
+      const [x0, z0] = pts[i - 1], t = (x - x0) / (x1 - x0);
+      return z0 + (z1 - z0) * (1 - Math.cos(Math.PI * t)) / 2;
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+// Hazen-Williams: feet of head lost in L ft of pipe d inches across, carrying q gpm
+const friction = (L, q, d) => (q <= 0 ? 0 : 10.44 * L * Math.pow(q, 1.852) / (Math.pow(HW_C, 1.852) * Math.pow(d, 4.8655)));
+
+// walk out from the tower each way. Every house, the hydrant, and each piece is an event
+// on its side; between events the flow is whatever is still to be delivered beyond.
+function solveTown(town, setup) {
+  const z = (x) => groundAt(town.ground, x);
+  const { tower, pumps, valves, pipe, fire } = setup;
+  const H0 = z(tower.x) + tower.h;
+  const draws = town.houses.map((x, i) => ({ kind: "house", x, i, q: HOUSE_GPM }));
+  const hx = setup.hydrantX ?? town.hydrant;
+  if (fire && hx != null) draws.push({ kind: "hydrant", x: hx, q: HYDRANT_GPM });
+  const mods = [...pumps.map((p, i) => ({ kind: "pump", i, x: p.x, psi: p.psi })), ...valves.map((v, i) => ({ kind: "valve", i, x: v.x, psi: v.psi }))];
+  const houses = new Array(town.houses.length);
+  let hydrant = hx != null ? { x: hx, z: z(hx), psi: (H0 - z(hx)) / FT_PER_PSI } : null;
+  const lines = [];
+  const pieceHead = { pump: [], valve: [] };
+  for (const dir of [-1, 1]) {
+    const on = (x) => (x - tower.x) * dir > 0 || (dir === 1 && x === tower.x);
+    const evs = [...draws, ...mods].filter((e) => on(e.x)).sort((a, b) => (a.x - b.x) * dir || (a.q ? -1 : 1));
+    let q = evs.reduce((s, e) => s + (e.q || 0), 0);
+    let H = H0, at = tower.x, dry = false;
+    const line = [[at, H]];
+    for (const e of evs) {
+      H -= friction(Math.abs(e.x - at), q, pipe);
+      at = e.x;
+      line.push([at, H]);
+      if (e.q) {
+        const p = dry ? -Infinity : (H - z(at)) / FT_PER_PSI;
+        if (e.kind === "house") houses[e.i] = { x: at, z: z(at), psi: p };
+        else hydrant = { x: at, z: z(at), psi: p };
+        q -= e.q;
+      } else {
+        const before = H;
+        if (e.kind === "pump") {
+          // a pump with nothing coming in has nothing to push
+          if (H - z(at) <= 0) dry = true;
+          else H += e.psi * FT_PER_PSI;
+        } else H = Math.min(H, z(at) + e.psi * FT_PER_PSI);
+        pieceHead[e.kind][e.i] = { before, after: H, dry };
+        line.push([at, H]);
+      }
+    }
+    const end = dir < 0 ? 0 : TOWN_LEN;
+    if (at !== end) line.push([end, H]);
+    lines.push({ line: dir < 0 ? line.reverse() : line, dryFrom: null });
+  }
+  return { H0, houses, hydrant, lines, pieceHead };
+}
+// judged on the rounded value, so a house that reads 40 psi counts as 40
+const status = (p) => { const r = Math.round(p); return r <= 0 ? "dry" : r < LOW ? "low" : r > HIGH ? "high" : "good"; };
+
+const H10 = [300, 900, 1500, 2100, 2700, 3300, 3900, 4500, 5100, 5700];
+const TOWNS = [
+  {
+    name: "A flat town",
+    ground: [[0, 30], [1500, 38], [3000, 26], [4500, 34], [6000, 28]],
+    houses: [400, 1000, 1600, 2200, 2800, 3400, 4000, 4600, 5200, 5700],
+    start: { tower: { x: 3000, h: 60 } },
+    moveTower: true,
+    goal: () => `The ground is nearly level, and the tower is too short. Get every house between ${U.p(LOW)} and ${U.p(HIGH)}.`,
+  },
+  {
+    name: "The long slope",
+    ground: [[0, 190], [1000, 182], [5000, 40], [6000, 30]],
+    houses: H10,
+    start: { tower: { x: 600, h: 80 } },
+    moveTower: true,
+    valves: 1,
+    goal: () => `This town falls ${U.len(160)} from end to end, more than one tower's band can cover. Get every house between ${U.p(LOW)} and ${U.p(HIGH)} with one tower and one valve.`,
+  },
+  {
+    name: "Above the line",
+    ground: [[0, 30], [1200, 25], [2400, 40], [3400, 60], [4400, 140], [5200, 165], [6000, 150]],
+    houses: [300, 800, 1300, 1800, 2300, 2800, 3300, 3800, 4300, 4800, 5300, 5700],
+    start: { tower: { x: 1000, h: 130 } },
+    moveTower: false,
+    pumps: 1,
+    goal: () => `The tower is built and can't move, and the houses up the hill sit above its grade line. Get every house between ${U.p(LOW)} and ${U.p(HIGH)} with one booster pump.`,
+  },
+  {
+    name: "Fire on the far side",
+    ground: [[0, 60], [2000, 40], [4000, 70], [6000, 50]],
+    houses: [400, 1000, 1600, 2200, 2800, 3400, 4000, 4600, 5200],
+    hydrant: 5600,
+    fireGoal: true,
+    start: { tower: { x: 300, h: 110 }, pipe: 6 },
+    moveTower: true,
+    pipes: true,
+    goal: () => `A fire at the far end needs the hydrant open, ${U.flow(HYDRANT_GPM)}. With it open, the hydrant and every house must keep at least ${U.p(FIRE_MIN)}. With it closed, every house must still be between ${U.p(LOW)} and ${U.p(HIGH)}. The old main is ${U.pipe(6)} across. Move the tower, change the main, or both.`,
+  },
+  {
+    name: "Two hills",
+    ground: [[0, 130], [1200, 180], [2800, 60], [3400, 55], [4800, 140], [6000, 120]],
+    houses: H10,
+    start: { tower: { x: 3000, h: 120 } },
+    moveTower: true,
+    pumps: 1,
+    valves: 2,
+    goal: () => `A hill, a valley, and another hill. Get every house between ${U.p(LOW)} and ${U.p(HIGH)}. You have one tower, one pump, and two valves.`,
+  },
+];
+const FREE = TOWNS.length;
+const freshSetup = (t) => ({
+  tower: { ...t.start.tower },
+  pumps: [],
+  valves: [],
+  pipe: t.start.pipe || 8,
+  fire: false,
+  hydrantX: t.hydrant ?? 3000,
+});
+const S4 = {
+  mode: 0,
+  puzzles: TOWNS.map(freshSetup),
+  free: { town: 0, ...freshSetup(TOWNS[0]) },
+  solved: new Set(),
+};
+try { JSON.parse(localStorage.getItem("water-towers.solved") || "[]").forEach((i) => S4.solved.add(i)); } catch {}
+const isFree = () => S4.mode === FREE;
+const town4 = () => TOWNS[isFree() ? S4.free.town : S4.mode];
+const setup4 = () => (isFree() ? S4.free : S4.puzzles[S4.mode]);
+const limits4 = () => (isFree() ? { pumps: MAX_PUMPS, valves: MAX_VALVES, moveTower: true, pipes: true, hydrant: true } : { pumps: town4().pumps || 0, valves: town4().valves || 0, moveTower: town4().moveTower, pipes: !!town4().pipes, hydrant: town4().hydrant != null });
+
+// does this setup meet the puzzle's goal?
+function check4(town, setup) {
+  const calm = solveTown(town, { ...setup, fire: false });
+  const bad = calm.houses.map((h, i) => [i, status(h.psi)]).filter(([, s]) => s !== "good");
+  if (!town.fireGoal) return { ok: bad.length === 0, bad, weak: [] };
+  const fire = solveTown(town, { ...setup, fire: true });
+  const weak = fire.houses.map((h, i) => [i, h.psi]).filter(([, p]) => p < FIRE_MIN);
+  if (fire.hydrant.psi < FIRE_MIN) weak.push(["hydrant", fire.hydrant.psi]);
+  return { ok: bad.length === 0 && weak.length === 0, bad, weak };
+}
+
+const B4 = makeBoard("board4", 900, 470);
+const P4 = { x0: 54, x1: 884, y0: 440, top: 24, zmax: 450 };
+const X4 = (x) => P4.x0 + (x / TOWN_LEN) * (P4.x1 - P4.x0);
+const Y4 = (z) => P4.y0 - (z / P4.zmax) * (P4.y0 - P4.top);
+const invX4 = (px) => ((px - P4.x0) / (P4.x1 - P4.x0)) * TOWN_LEN;
+const invY4 = (py) => ((P4.y0 - py) / (P4.y0 - P4.top)) * P4.zmax;
+const snap = (v, s) => Math.round(v / s) * s;
+let handles4 = [];
+
+function rebuild4() {
+  handles4.forEach((h) => h.remove());
+  handles4 = [];
+  const S = setup4(), lim = limits4(), T = town4();
+  const z = (x) => groundAt(T.ground, x);
+  const redraw = () => { draw4(); save4(); };
+  // the tower: sideways to move it, up and down to raise it
+  const tw = handle(B4, {
+    name: "Water tower",
+    cls: `tower${lim.moveTower ? "" : " fixed"}`,
+    onPoint: (px, py) => {
+      if (!lim.moveTower) return;
+      const x = clamp(snap(invX4(px), 10), 0, TOWN_LEN);
+      S.tower = { x, h: clamp(Math.round(invY4(py) - z(x)), 30, 200) };
+      redraw();
+    },
+    onKey: (dx, dy, big) => {
+      if (!lim.moveTower) return;
+      S.tower = { x: clamp(S.tower.x + dx * (big ? 500 : 50), 0, TOWN_LEN), h: clamp(S.tower.h + dy * (big ? 10 : 1), 30, 200) };
+      redraw();
+    },
+  });
+  if (!lim.moveTower) tw.g.removeAttribute("tabindex");
+  tw.kind = "tower";
+  handles4.push(tw);
+  // pumps and valves: sideways to move, up and down to set how far they lift or lower the line
+  for (const kind of ["pump", "valve"]) {
+    const list = kind === "pump" ? S.pumps : S.valves;
+    list.forEach((pc, i) => {
+      const h = handle(B4, {
+        name: `${kind === "pump" ? "Booster pump" : "Pressure-reducing valve"} ${i + 1}`,
+        onPoint: (px, py) => {
+          pc.x = clamp(snap(invX4(px), 10), 0, TOWN_LEN);
+          if (kind === "valve") pc.psi = clamp(Math.round((invY4(py) - z(pc.x)) / FT_PER_PSI), 10, 100);
+          else {
+            // how far above the line coming into the pump the pointer is
+            const off = solveTown(T, { ...S, pumps: S.pumps.map((p, j) => (j === i ? { ...p, psi: 0 } : p)) });
+            const before = off.pieceHead.pump[i]?.before ?? z(pc.x);
+            pc.psi = clamp(Math.round((invY4(py) - before) / FT_PER_PSI), 5, 100);
+          }
+          redraw();
+        },
+        onKey: (dx, dy, big) => {
+          pc.x = clamp(pc.x + dx * (big ? 500 : 50), 0, TOWN_LEN);
+          pc.psi = clamp(pc.psi + dy * (big ? 10 : 1), kind === "valve" ? 10 : 5, 100);
+          redraw();
+        },
+      });
+      h.kind = kind;
+      h.i = i;
+      handles4.push(h);
+    });
+  }
+  if (lim.hydrant && isFree()) {
+    const hy = handle(B4, {
+      name: "Fire hydrant",
+      onPoint: (px) => { S.hydrantX = clamp(snap(invX4(px), 10), 0, TOWN_LEN); redraw(); },
+      onKey: (dx, dy, big) => { S.hydrantX = clamp(S.hydrantX + (dx || dy) * (big ? 500 : 50), 0, TOWN_LEN); redraw(); },
+    });
+    hy.kind = "hydrant";
+    handles4.push(hy);
+  }
+  controls4();
+}
+
+function controls4() {
+  const S = setup4(), lim = limits4(), T = town4();
+  chipRow($("s4-modes"), [...TOWNS.map((t, i) => [`${i + 1}${S4.solved.has(i) ? ' <span class="tick-mark" aria-hidden="true">✓</span>' : ""}`, `Puzzle ${i + 1}: ${t.name}${S4.solved.has(i) ? ", solved" : ""}`]), ["Free play"]], (j) => { S4.mode = j; rebuild4(); draw4(); save4(); });
+  pressChips($("s4-modes"), (j) => j === S4.mode);
+  $("s4-towns").hidden = !isFree();
+  if (isFree()) {
+    chipRow($("s4-towns"), TOWNS.map((t) => [t.name]), (j) => {
+      S4.free.town = j;
+      if (TOWNS[j].hydrant != null) S4.free.hydrantX = TOWNS[j].hydrant;
+      controls4(); draw4(); save4();
+    });
+    pressChips($("s4-towns"), (j) => j === S4.free.town);
+  }
+  $("s4-add").hidden = !lim.pumps && !lim.valves;
+  $("s4-addPump").hidden = !lim.pumps;
+  $("s4-addValve").hidden = !lim.valves;
+  $("s4-addPump").disabled = S.pumps.length >= lim.pumps;
+  $("s4-addValve").disabled = S.valves.length >= lim.valves;
+  $("s4-addPump").textContent = `Add a pump (${lim.pumps - S.pumps.length} left)`;
+  $("s4-addValve").textContent = `Add a valve (${lim.valves - S.valves.length} left)`;
+  $("s4-fireRow").hidden = !lim.hydrant;
+  $("s4-pipeRow").hidden = !lim.pipes;
+  chipRow($("s4-pipe"), PIPES.map((d) => [U.pipe(d)]), (j) => { S.pipe = PIPES[j]; controls4(); draw4(); save4(); });
+  pressChips($("s4-pipe"), (j) => PIPES[j] === S.pipe);
+  $("s4-toFree").hidden = isFree();
+  $("s4-fire").setAttribute("aria-pressed", S.fire);
+  $("s4-fire").textContent = S.fire ? "Close the hydrant" : "Open the hydrant";
+  $("s4-goal").innerHTML = isFree()
+    ? `<b>Free play</b>Pick a town and place what you like: up to ${MAX_PUMPS} pumps and ${MAX_VALVES} valves, the hydrant anywhere, and any size of main.`
+    : `<b>Puzzle ${S4.mode + 1}: ${T.name}</b>${T.goal()}`;
+}
+
+function draw4() {
+  const B = B4, T = town4(), S = setup4(), lim = limits4();
+  const z = (x) => groundAt(T.ground, x);
+  // room above the highest ground for the tallest tower and a little more
+  P4.zmax = Math.ceil((Math.max(...T.ground.map(([, g]) => g)) + 250) / 50) * 50;
+  // taller on a phone, so the hills and the line have room
+  B.setSize(900, B.narrow ? 820 : 470);
+  P4.y0 = B.H - 30;
+  $("s4-stretch").textContent = comma(((P4.y0 - P4.top) / P4.zmax) / ((P4.x1 - P4.x0) / TOWN_LEN));
+  const res = solveTown(T, S);
+  B.clear();
+  // elevation gridlines
+  const stepFt = metric ? 25 / M_PER_FT : 100;
+  for (let v = 0; v * stepFt <= P4.zmax; v++) {
+    const y = Y4(v * stepFt);
+    B.add(svgEl("line", { class: "grid", x1: P4.x0, x2: P4.x1, y1: f1(y), y2: f1(y) }));
+    B.add(lab(P4.x0 - 6, y, metric ? `${v * 25}` : `${v * 100}`, "tick", "end"));
+  }
+  B.add(lab(P4.x0 + 6, Y4(P4.zmax), U.lenUnit(), "tick", "start"));
+  // ground and the main along it
+  const gpts = [];
+  for (let x = 0; x <= TOWN_LEN; x += 50) gpts.push([X4(x), Y4(z(x))]);
+  B.add(svgEl("polygon", { class: "ground", points: pts([[X4(0), B.H + 2], ...gpts, [X4(TOWN_LEN), B.H + 2]]) }));
+  B.add(svgEl("polyline", { class: "pipe thin", points: pts(gpts.map(([x, y]) => [x, y + 7])) }));
+  // the grade line, clipped to the board
+  const defs = svgEl("defs"), cp = svgEl("clipPath", { id: "s4-clip" });
+  cp.appendChild(svgEl("rect", { x: P4.x0, y: 4, width: P4.x1 - P4.x0, height: B.H }));
+  defs.appendChild(cp);
+  B.add(defs);
+  const hg = svgEl("g", { "clip-path": "url(#s4-clip)" });
+  for (const { line } of res.lines) hg.appendChild(svgEl("polyline", { class: "hgl", points: pts(line.map(([x, H]) => [X4(x), Y4(H)])) }));
+  B.add(hg);
+  // houses: a line from each up to the grade line, and its pressure
+  const u = B.u;
+  res.houses.forEach((h, i) => {
+    const st = status(h.psi), x = X4(h.x), y = Y4(h.z);
+    const yLine = Y4(h.z + Math.max(0, h.psi) * FT_PER_PSI);
+    if (h.psi > 0) B.add(svgEl("line", { class: `gap st-${st}`, x1: f1(x), x2: f1(x), y1: f1(y - 12), y2: f1(Math.max(4, yLine)) }));
+    B.add(svgEl("path", { class: "house", d: `M${f1(x - 7)} ${f1(y + 2)}V${f1(y - 7)}L${f1(x)} ${f1(y - 13)}L${f1(x + 7)} ${f1(y - 7)}V${f1(y + 2)}Z` }));
+    B.add(svgEl("rect", { class: `st-${st}`, x: f1(x - 2.5), y: f1(y - 6), width: 5, height: 5 }));
+    B.add(lab(x, y - 13 - 11 * u, h.psi <= 0 ? "dry" : U.pn(h.psi), `st-${st}`));
+  });
+  // the hydrant
+  if (lim.hydrant) {
+    const hx = S.hydrantX ?? T.hydrant, x = X4(hx), y = Y4(z(hx));
+    B.add(svgEl("path", { class: "hydrant", d: `M${f1(x - 4)} ${f1(y + 1)}V${f1(y - 10)}Q${f1(x)} ${f1(y - 16)} ${f1(x + 4)} ${f1(y - 10)}V${f1(y + 1)}Z` }));
+    if (S.fire) {
+      B.add(svgEl("path", { class: "spray", d: `M${f1(x + 4)} ${f1(y - 7)}q14 -10 26 4M${f1(x + 4)} ${f1(y - 5)}q12 -4 20 8` }));
+      if (res.hydrant) B.add(lab(x + 12 + 16 * u, y + 18 + 12 * u, `${pressureText(res.hydrant.psi)}`, `under st-${res.hydrant.psi >= FIRE_MIN ? "good" : "low"}`, "start"));
+    }
+  }
+  // pumps and valves on the main, joined to their handles
+  for (const kind of ["pump", "valve"]) {
+    (kind === "pump" ? S.pumps : S.valves).forEach((pc, i) => {
+      const x = X4(pc.x), y = Y4(z(pc.x)) + 7;
+      const ph = res.pieceHead[kind][i];
+      const after = ph ? ph.after : z(pc.x);
+      B.add(svgEl("line", { class: "tie", x1: f1(x), x2: f1(x), y1: f1(y), y2: f1(Y4(after)) }));
+      const away = pc.x >= S.tower.x ? 1 : -1;
+      if (kind === "pump") {
+        B.add(svgEl("circle", { class: "piece", cx: f1(x), cy: f1(y), r: 7.5 }));
+        B.add(svgEl("path", { class: "piece-mark", d: `M${f1(x - 3.5 * away)} ${f1(y - 4)}L${f1(x + 4 * away)} ${f1(y)}L${f1(x - 3.5 * away)} ${f1(y + 4)}Z` }));
+      } else {
+        B.add(svgEl("path", { class: "piece", d: `M${f1(x - 8)} ${f1(y - 6)}L${f1(x + 8)} ${f1(y + 6)}V${f1(y - 6)}L${f1(x - 8)} ${f1(y + 6)}Z` }));
+      }
+    });
+  }
+  // the tower: legs from the ground, a bowl with its water surface on the grade line
+  {
+    const x = X4(S.tower.x), yG = Y4(z(S.tower.x)), yW = Y4(res.H0), w = 30, depth = 22;
+    const yb = yW + depth;
+    B.add(svgEl("path", { class: "legs", d: `M${f1(x - 11)} ${f1(yG)}L${f1(x - 6)} ${f1(yb - 2)}M${f1(x + 11)} ${f1(yG)}L${f1(x + 6)} ${f1(yb - 2)}M${f1(x)} ${f1(yG)}L${f1(x)} ${f1(yb)}` }));
+    B.add(svgEl("path", { class: "water", d: tankShape(x, yW, yb, w) }));
+    B.add(svgEl("polyline", { class: "wall", points: pts([[x - w / 2, yW], [x, yW - 9], [x + w / 2, yW]]) }));
+  }
+  // handles
+  for (const h of handles4) {
+    if (h.kind === "tower") {
+      h.place(X4(S.tower.x), Y4(res.H0), { now: S.tower.h, min: 30, max: 200, text: `${lim.moveTower ? "" : "fixed: "}${U.len(S.tower.x)} along the main, water ${U.len(S.tower.h)} above the ground there` });
+    } else if (h.kind === "hydrant") {
+      const hx = S.hydrantX;
+      h.place(X4(hx), Y4(z(hx)) + 16, { now: hx, min: 0, max: TOWN_LEN, text: `${U.len(hx)} along the main` });
+    } else {
+      const pc = (h.kind === "pump" ? S.pumps : S.valves)[h.i];
+      const ph = res.pieceHead[h.kind][h.i];
+      const after = ph ? ph.after : z(pc.x);
+      const what = h.kind === "pump" ? `adds ${U.p(pc.psi)}` : `set to ${U.p(pc.psi)}`;
+      h.place(X4(pc.x), Y4(after), { now: pc.psi, min: h.kind === "pump" ? 5 : 10, max: 100, text: `${U.len(pc.x)} along the main, ${what}` });
+    }
+  }
+  paint4(res);
+}
+
+function paint4(res) {
+  const T = town4(), S = setup4();
+  // the piece list
+  const items = [];
+  for (const [kind, list] of [["pump", S.pumps], ["valve", S.valves]]) {
+    list.forEach((pc, i) => {
+      const li = document.createElement("li");
+      const what = kind === "pump" ? `Pump ${i + 1}: adds ${U.p(pc.psi)}` : `Valve ${i + 1}: set to ${U.p(pc.psi)}`;
+      li.innerHTML = `<span>${what}, at ${U.len(pc.x)}</span>`;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn small";
+      b.textContent = "Remove";
+      b.setAttribute("aria-label", `Remove ${kind} ${i + 1}`);
+      b.addEventListener("click", () => {
+        list.splice(i, 1);
+        rebuild4(); draw4(); save4();
+        $(kind === "pump" ? "s4-addPump" : "s4-addValve").focus();
+      });
+      li.appendChild(b);
+      items.push(li);
+    });
+  }
+  $("s4-pieces").replaceChildren(...items);
+  // the houses' table
+  const fireCol = S.fire && res.hydrant;
+  $("s4-table").innerHTML = `<caption class="small-note" style="text-align:left;padding:.3rem .6rem">${S.fire ? "With the hydrant open" : "With the hydrant closed"}</caption>
+    <thead><tr><th scope="col">House</th><th scope="col">Ground</th><th scope="col">Pressure</th></tr></thead><tbody>` +
+    res.houses.map((h, i) => {
+      const st = status(h.psi);
+      return `<tr><td><span class="sw ${st}"></span>${i + 1}</td><td>${U.len(h.z)}</td><td class="c-${st}">${pressureText(h.psi)}</td></tr>`;
+    }).join("") +
+    (fireCol ? `<tr><td>Hydrant</td><td>${U.len(res.hydrant.z)}</td><td class="c-${res.hydrant.psi >= FIRE_MIN ? "good" : "low"}">${pressureText(res.hydrant.psi)}</td></tr>` : "") +
+    "</tbody>";
+  // how it's going
+  const counts = { good: 0, low: 0, high: 0, dry: 0 };
+  res.houses.forEach((h) => counts[status(h.psi)]++);
+  const st = $("s4-status");
+  if (isFree()) {
+    const parts = [`${counts.good} good`];
+    if (counts.low) parts.push(`${counts.low} under ${U.p(LOW)}`);
+    if (counts.high) parts.push(`${counts.high} over ${U.p(HIGH)}`);
+    if (counts.dry) parts.push(`${counts.dry} dry`);
+    st.textContent = `${parts.join(", ")}.${S.fire && res.hydrant ? ` The hydrant has ${pressureText(res.hydrant.psi)}.` : ""}`;
+    st.className = "status";
+    return;
+  }
+  const r = check4(T, S);
+  if (r.ok) {
+    st.textContent = T.fireGoal ? `Solved. Every house is in the band with the hydrant closed, and keeps ${U.p(FIRE_MIN)} with it open.` : `Solved. Every house is between ${U.p(LOW)} and ${U.p(HIGH)}.`;
+    st.className = "status ok";
+    if (!S4.solved.has(S4.mode)) {
+      S4.solved.add(S4.mode);
+      try { localStorage.setItem("water-towers.solved", JSON.stringify([...S4.solved])); } catch {}
+      controls4();
+    }
+  } else {
+    const parts = [];
+    const low = r.bad.filter(([, s]) => s === "low" || s === "dry").map(([i]) => i + 1);
+    const high = r.bad.filter(([, s]) => s === "high").map(([i]) => i + 1);
+    if (low.length) parts.push(`${low.length === 1 ? "House" : "Houses"} ${runs(low)} ${low.length === 1 ? "is" : "are"} under ${U.p(LOW)}`);
+    if (high.length) parts.push(`${high.length === 1 ? "house" : "houses"} ${runs(high)} ${high.length === 1 ? "is" : "are"} over ${U.p(HIGH)}`);
+    if (T.fireGoal && r.weak.length) {
+      const hy = r.weak.some(([i]) => i === "hydrant");
+      const hs = r.weak.filter(([i]) => i !== "hydrant").map(([i]) => i + 1);
+      const who = [hs.length ? `${hs.length === 1 ? "house" : "houses"} ${runs(hs)}` : "", hy ? "the hydrant" : ""].filter(Boolean).join(" and ");
+      parts.push(`with the hydrant open, ${who} ${hs.length + (hy ? 1 : 0) === 1 ? "drops" : "drop"} under ${U.p(FIRE_MIN)}`);
+    }
+    let t = parts.join("; ");
+    st.textContent = t.charAt(0).toUpperCase() + t.slice(1) + ".";
+    st.className = "status no";
+  }
+}
+
+$("s4-addPump").addEventListener("click", () => {
+  const S = setup4();
+  // start a new pump two thirds of the way from the tower to the far end of town
+  S.pumps.push({ x: snap(S.tower.x < TOWN_LEN / 2 ? S.tower.x + (TOWN_LEN - S.tower.x) * 2 / 3 : S.tower.x / 3, 10), psi: 30 });
+  rebuild4(); draw4(); save4();
+  handles4.filter((h) => h.kind === "pump").at(-1).g.focus();
+});
+$("s4-addValve").addEventListener("click", () => {
+  const S = setup4();
+  // halfway from the tower to the far end of town
+  S.valves.push({ x: snap(S.tower.x < TOWN_LEN / 2 ? (S.tower.x + TOWN_LEN) / 2 : S.tower.x / 2, 10), psi: 50 });
+  rebuild4(); draw4(); save4();
+  handles4.filter((h) => h.kind === "valve").at(-1).g.focus();
+});
+$("s4-fire").addEventListener("click", () => {
+  const S = setup4();
+  S.fire = !S.fire;
+  controls4(); draw4(); save4();
+});
+$("s4-reset").addEventListener("click", () => {
+  if (isFree()) S4.free = { town: S4.free.town, ...freshSetup(TOWNS[S4.free.town]) };
+  else S4.puzzles[S4.mode] = freshSetup(TOWNS[S4.mode]);
+  rebuild4(); draw4(); save4();
+});
+$("s4-toFree").addEventListener("click", () => {
+  const S = setup4();
+  S4.free = { town: S4.mode, tower: { ...S.tower }, pumps: S.pumps.map((p) => ({ ...p })), valves: S.valves.map((v) => ({ ...v })), pipe: S.pipe, fire: S.fire, hydrantX: S.hydrantX };
+  S4.mode = FREE;
+  rebuild4(); draw4(); save4();
+  $("s4-modes").lastElementChild.focus();
+});
+B4.onResize = () => draw4();
+B1.onResize = () => draw1();
+B2.onResize = () => draw2();
+B3.onResize = () => draw3();
+
+// ---------- Station 5: taller than the tower ----------
+
+const FLOOR_FT = 11, TAP_FT = 3, STAND_FT = 20, ROOF_TANK_FT = 12, WEAK = 20;
+const S5 = { floors: 12, main: 45, tank: false };
+const B5 = makeBoard("board5", 520, 560);
+const G5 = 512;
+let K5 = 2;
+const y5 = (ft) => G5 - ft * K5;
+const tapFt = (k) => (k - 1) * FLOOR_FT + TAP_FT;
+const status5 = (p) => { const r = Math.round(p); return r <= 0 ? "dry" : r < WEAK ? "weak" : r > HIGH ? "high" : "good"; };
+
+function solve5() {
+  const roof = S5.floors * FLOOR_FT, tankH = roof + STAND_FT + ROOF_TANK_FT, mainH = S5.main * FT_PER_PSI;
+  const floors = [];
+  for (let k = 1; k <= S5.floors; k++) {
+    const fromMain = psiOf(mainH - tapFt(k));
+    // with a tank, the floors the main serves well keep it, and the rest come down from the roof
+    const useTank = S5.tank && fromMain < WEAK;
+    const p = useTank ? psiOf(tankH - tapFt(k)) : fromMain;
+    floors.push({ k, p, src: useTank ? "tank" : "main", st: status5(p) });
+  }
+  return { roof, tankH, mainH, floors, lift: psiOf(tankH) - S5.main };
+}
+
+function draw5() {
+  const B = B5, r = solve5();
+  // fit the building with its tank, or the highest the main's line can go, whichever is taller
+  K5 = Math.min(2.4, (G5 - 34) / Math.max(r.roof + STAND_FT + ROOF_TANK_FT + 26, HIGH * FT_PER_PSI + 20));
+  B.clear();
+  const bx0 = 200, bx1 = 330;
+  // ground and street
+  B.add(svgEl("rect", { class: "ground", x: -2, y: G5, width: B.W + 4, height: B.H - G5 + 2 }));
+  B.add(svgEl("line", { class: "pipe", x1: 0, x2: bx0 + 14, y1: G5 + 16, y2: G5 + 16 }));
+  B.add(lab(8, G5 + 32, `city main, ${U.p(S5.main)}`, "under", "start"));
+  // the building, floor by floor, colored by the pressure at its taps
+  B.add(svgEl("rect", { class: "bldg", x: bx0, y: f1(y5(r.roof)), width: bx1 - bx0, height: f1(r.roof * K5) }));
+  const rowPx = FLOOR_FT * K5 / B.u;
+  const every = rowPx >= 15 ? 1 : rowPx >= 8 ? 2 : 5;
+  for (const f of r.floors) {
+    const yTop = y5(f.k * FLOOR_FT), yBot = y5((f.k - 1) * FLOOR_FT);
+    B.add(svgEl("line", { class: "floor", x1: bx0, x2: bx1, y1: f1(yTop), y2: f1(yTop) }));
+    for (let w = 0; w < 5; w++) B.add(svgEl("rect", { class: `win st-${f.st}`, x: bx0 + 10 + w * 23, y: f1(yTop + 3), width: 14, height: f1(Math.max(2, yBot - yTop - 6)), opacity: 0.85 }));
+    if (f.k === 1 || f.k === S5.floors || f.k % every === 0) {
+      B.add(lab(bx1 + 8, (yTop + yBot) / 2, `${f.k}`, "tick", "start"));
+      B.add(lab(bx1 + 34, (yTop + yBot) / 2, pressureText(f.p), `st-${f.st}`, "start"));
+    }
+  }
+  B.add(lab(bx1 + 8, y5(r.roof) - 14, "floor", "tick", "start"));
+  // the main's grade line
+  B.add(svgEl("line", { class: "hgl", x1: 10, x2: B.W - 10, y1: f1(y5(r.mainH)), y2: f1(y5(r.mainH)) }));
+  B.add(lab(14, y5(r.mainH) - 12, B.narrow ? "main's line" : "the main's grade line", "hgl-lab", "start"));
+  B.add(svgEl("line", { class: "pipe thin", x1: bx0 + 14, x2: bx0 + 14, y1: G5 + 16, y2: f1(y5(Math.min(r.roof, 24))) }));
+  if (S5.tank) {
+    const cx = (bx0 + bx1) / 2, tw = 44;
+    const yStand = y5(r.roof + STAND_FT), yTop = y5(r.tankH);
+    B.add(svgEl("path", { class: "legs", d: `M${cx - 18} ${f1(y5(r.roof))}L${cx - 16} ${f1(yStand)}M${cx + 18} ${f1(y5(r.roof))}L${cx + 16} ${f1(yStand)}M${cx - 17} ${f1((y5(r.roof) + yStand) / 2)}L${cx + 17} ${f1((y5(r.roof) + yStand) / 2)}` }));
+    B.add(svgEl("rect", { class: "water", x: cx - tw / 2, y: f1(yTop), width: tw, height: f1(yStand - yTop) }));
+    B.add(svgEl("polyline", { class: "wall", points: pts([[cx - tw / 2 - 2, yTop], [cx, yTop - 9], [cx + tw / 2 + 2, yTop]]) }));
+    // the pump in the basement and the pipe up to the tank
+    B.add(svgEl("polyline", { class: "pipe thin", points: pts([[bx0 + 14, G5 + 16], [bx0 + 28, G5 + 16], [bx0 + 28, f1(y5(r.roof) )], [cx - tw / 2, f1(y5(r.roof) - 4)], [cx - tw / 2, f1(yTop + 3)]]) }));
+    B.add(svgEl("circle", { class: "piece", cx: bx0 + 28, cy: G5 + 16, r: 7 }));
+    B.add(svgEl("path", { class: "piece-mark", d: `M${bx0 + 24} ${G5 + 19}L${bx0 + 28} ${G5 + 12}L${bx0 + 32} ${G5 + 19}Z` }));
+    B.add(svgEl("line", { class: "hgl", x1: cx, x2: B.W - 10, y1: f1(yTop), y2: f1(yTop) }));
+    B.add(lab(B.W - 12, yTop - 12, B.narrow ? "tank's line" : "the tank's grade line", "hgl-lab", "end"));
+    B.add(lab(bx0 + 40, G5 + 32, "pump", "under", "start"));
+  }
+
+  // readouts
+  const by = (test) => r.floors.filter(test).map((f) => f.k);
+  const fromMain = by((f) => f.src === "main"), fromTank = by((f) => f.src === "tank");
+  const weak = by((f) => f.st === "weak"), dry = by((f) => f.st === "dry"), high = by((f) => f.st === "high");
+  $("s5-floorsOut").textContent = `${S5.floors} (${U.len(r.roof)})`;
+  $("s5-mainOut").textContent = U.p(S5.main);
+  let html = row("From the main", fromMain.length ? `floors ${runs(fromMain)}` : "none");
+  if (S5.tank) html += row("From the roof tank", fromTank.length ? `floors ${runs(fromTank)}` : "none", fromTank.length ? `the pump lifts the water ${U.p(r.lift)} more than the main gives` : "");
+  html += row("Weak, under " + U.p(WEAK), weak.length ? `floors ${runs(weak)}` : "none");
+  html += row("Dry", dry.length ? `floors ${runs(dry)}` : "none");
+  if (high.length) html += row("Over " + U.p(HIGH), `floors ${runs(high)}`, "too much: these need a valve to bring it down");
+  $("s5-out").innerHTML = html;
+  const reach = Math.max(0, Math.floor((r.mainH - TAP_FT - WEAK * FT_PER_PSI) / FLOOR_FT) + 1);
+  let t;
+  if (!S5.tank) {
+    t = dry.length || weak.length
+      ? `The main's grade line is ${U.len(r.mainH)} up. It gives a good shower to about ${reach} ${reach === 1 ? "floor" : "floors"}, and above its line the taps run dry.`
+      : `Every floor sits well under the main's grade line, so every tap gets a good flow. Add floors.`;
+  } else if (!fromTank.length) {
+    t = "The main already serves every floor well, so the tank has nothing to do. Add floors.";
+  } else {
+    t = `The tank's grade line sits just above the roof, so the top floors get only a little pressure: the top floor has ${pressureText(r.floors.at(-1).p)}.`;
+    if (high.length) t += ` Far below the tank the pressure piles up. Buildings this tall split into zones, or put valves on the lower floors.`;
+  }
+  $("s5-note").textContent = t;
+  $("s5-tank").setAttribute("aria-pressed", S5.tank);
+  $("s5-tank").textContent = S5.tank ? "Remove the roof tank" : "Add a roof tank";
+}
+$("s5-floors").addEventListener("input", () => { S5.floors = +$("s5-floors").value; draw5(); });
+$("s5-main").addEventListener("input", () => { S5.main = +$("s5-main").value; draw5(); });
+$("s5-tank").addEventListener("click", () => { S5.tank = !S5.tank; draw5(); });
+B5.onResize = () => draw5();
+
+// ---------- Link and units ----------
+
+// units and Station 4's town go in the address bar, so a link reopens the same page
+function save4() {
+  const p = new URLSearchParams();
+  if (metric) p.set("units", "metric");
+  if (isFree()) {
+    const S = S4.free;
+    p.set("town", `free-${S.town + 1}`);
+    p.set("tower", `${S.tower.x},${S.tower.h}`);
+    if (S.pumps.length) p.set("pumps", S.pumps.map((x) => `${x.x},${x.psi}`).join(";"));
+    if (S.valves.length) p.set("valves", S.valves.map((x) => `${x.x},${x.psi}`).join(";"));
+    p.set("main", S.pipe);
+    p.set("hydrant", `${S.hydrantX}${S.fire ? ",open" : ""}`);
+  } else if (S4.mode > 0) p.set("town", `puzzle-${S4.mode + 1}`);
+  const h = p.toString();
+  history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
+}
+function load() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  let u = p.get("units");
+  if (!u) { try { u = localStorage.getItem("water-towers.units"); } catch {} }
+  metric = u === "metric";
+  const t = p.get("town") || "";
+  const pz = t.match(/^puzzle-(\d)$/), fr = t.match(/^free-(\d)$/);
+  const pair = (s) => s.split(",").map(Number);
+  const list = (s) => (s ? s.split(";").map(pair).filter(([x, v]) => isFinite(x) && isFinite(v)) : []);
+  if (pz && +pz[1] >= 1 && +pz[1] <= TOWNS.length) S4.mode = +pz[1] - 1;
+  if (fr && +fr[1] >= 1 && +fr[1] <= TOWNS.length) {
+    const F = S4.free;
+    S4.mode = FREE;
+    F.town = +fr[1] - 1;
+    const [tx, th] = pair(p.get("tower") || "");
+    if (isFinite(tx) && isFinite(th)) F.tower = { x: clamp(tx, 0, TOWN_LEN), h: clamp(th, 30, 200) };
+    F.pumps = list(p.get("pumps")).slice(0, MAX_PUMPS).map(([x, v]) => ({ x: clamp(x, 0, TOWN_LEN), psi: clamp(v, 5, 100) }));
+    F.valves = list(p.get("valves")).slice(0, MAX_VALVES).map(([x, v]) => ({ x: clamp(x, 0, TOWN_LEN), psi: clamp(v, 10, 100) }));
+    if (PIPES.includes(+p.get("main"))) F.pipe = +p.get("main");
+    const hy = (p.get("hydrant") || "").split(",");
+    if (isFinite(parseFloat(hy[0]))) F.hydrantX = clamp(+hy[0], 0, TOWN_LEN);
+    F.fire = hy[1] === "open";
+  }
+}
+function setUnits(m) {
+  metric = m;
+  try { localStorage.setItem("water-towers.units", m ? "metric" : "us"); } catch {}
+  paintUnits();
+  save4();
+}
+function paintUnits() {
+  [...$("units").children].forEach((b) => b.setAttribute("aria-pressed", (b.dataset.units === "metric") === metric));
+  paintQuantities();
+  chips1();
+  draw1();
+  settings2();
+  draw3();
+  controls4();
+  draw4();
+  draw5();
+}
+[...$("units").children].forEach((b) => b.addEventListener("click", () => setUnits(b.dataset.units === "metric")));
+
+// ---------- Bigger boards ----------
+
+// a button under each board that spreads the station across the window, with the board as tall as it fits
+const GROW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>`;
+document.querySelectorAll(".split").forEach((split) => {
+  const svg = split.querySelector(".board");
+  if (!svg || !split.querySelector(".side")) return;
+  const box = document.createElement("div");
+  box.className = "board-box";
+  svg.before(box);
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "grow";
+  b.innerHTML = GROW_ICON;
+  b.title = "Enlarge the board";
+  b.setAttribute("aria-label", "Enlarge the board");
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => {
+    const on = split.classList.toggle("big");
+    b.setAttribute("aria-pressed", on);
+    if (on) box.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+  });
+  box.append(svg, b);
+});
+
+// ---------- Start ----------
+
+load();
+motion2();
+rebuild4();
+paintUnits();
+</script>
+</body>
+</html>
