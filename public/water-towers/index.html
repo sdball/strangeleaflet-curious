@@ -172,6 +172,8 @@ h2 { font: 700 2rem/1.1 var(--display); text-transform: uppercase; letter-spacin
 .board .drop { fill: var(--water); }
 .board .hgl { fill: none; stroke: var(--hgl); stroke-width: 2.5; stroke-dasharray: 9 6; stroke-linejoin: round; }
 .board .hgl-lab { fill: var(--hgl); font-weight: 500; }
+.board .hgl.ghost { stroke-width: 1.75; stroke-dasharray: 2 5; stroke-opacity: .6; }
+.board .hgl-lab.ghost { font-weight: 400; opacity: .8; }
 .board .now { stroke: var(--ink); stroke-width: 1.25; stroke-opacity: .55; }
 .board .area { fill: var(--water-soft); stroke: var(--water); stroke-width: 1.75; stroke-linejoin: round; }
 .board .pumpline { fill: none; stroke: var(--ink); stroke-width: 2.25; stroke-linejoin: round; }
@@ -1271,6 +1273,20 @@ function solveTown(town, setup) {
   return { H0, houses, hydrant, lines, pieceHead };
 }
 // judged on the rounded value, so a house that reads 40 psi counts as 40
+// the grade line's height at x, from a solved town's lines (after any step there)
+function headAt(res, x) {
+  let best = null;
+  for (const { line } of res.lines) {
+    for (let i = 1; i < line.length; i++) {
+      const [xa, ha] = line[i - 1], [xb, hb] = line[i];
+      if (x >= Math.min(xa, xb) && x <= Math.max(xa, xb)) best = xa === xb ? hb : ha + (hb - ha) * (x - xa) / (xb - xa);
+    }
+  }
+  return best ?? res.H0;
+}
+// with the hydrant open, a house only has to keep the fire floor
+const fireStatus = (p) => { const r = Math.round(p); return r <= 0 ? "dry" : r < FIRE_MIN ? "low" : "good"; };
+const status4 = (S, p) => (S.fire ? fireStatus(p) : status(p));
 const status = (p) => { const r = Math.round(p); return r <= 0 ? "dry" : r < LOW ? "low" : r > HIGH ? "high" : "good"; };
 
 const H10 = [300, 900, 1500, 2100, 2700, 3300, 3900, 4500, 5100, 5700];
@@ -1307,10 +1323,10 @@ const TOWNS = [
     houses: [400, 1000, 1600, 2200, 2800, 3400, 4000, 4600, 5200],
     hydrant: 5600,
     fireGoal: true,
-    start: { tower: { x: 300, h: 110 }, pipe: 6 },
+    start: { tower: { x: 300, h: 100 }, pipe: 6, fire: true },
     moveTower: true,
     pipes: true,
-    goal: () => `A fire at the far end needs the hydrant open, ${U.flow(HYDRANT_GPM)}. With it open, the hydrant and every house must keep at least ${U.p(FIRE_MIN)}. With it closed, every house must still be between ${U.p(LOW)} and ${U.p(HIGH)}. The old main is ${U.pipe(6)} across. Move the tower, change the main, or both.`,
+    goal: () => `A fire at the far end needs the hydrant open, ${U.flow(HYDRANT_GPM)}. With it open, the hydrant and every house must keep at least ${U.p(FIRE_MIN)}. With it closed, every house must still be between ${U.p(LOW)} and ${U.p(HIGH)}. The old main is ${U.pipe(6)} across. Move the tower, change the main, or both. The main's size matters only while a lot of water moves, so watch the line drawn for the open hydrant.`,
   },
   {
     name: "Two hills",
@@ -1329,7 +1345,7 @@ const freshSetup = (t) => ({
   pumps: [],
   valves: [],
   pipe: t.start.pipe || 8,
-  fire: false,
+  fire: !!t.start.fire,
   hydrantX: t.hydrant ?? 3000,
 });
 const S4 = {
@@ -1492,11 +1508,23 @@ function draw4() {
   B.add(defs);
   const hg = svgEl("g", { "clip-path": "url(#s4-clip)" });
   for (const { line } of res.lines) hg.appendChild(svgEl("polyline", { class: "hgl", points: pts(line.map(([x, H]) => [X4(x), Y4(H)])) }));
+  // where a fire is the point, show the other state's line too, so a change to the main always shows
+  if (T.fireGoal) {
+    const other = solveTown(T, { ...S, fire: !S.fire });
+    for (const { line } of other.lines) hg.appendChild(svgEl("polyline", { class: "hgl ghost", points: pts(line.map(([x, H]) => [X4(x), Y4(H)])) }));
+    const hx = S.hydrantX ?? T.hydrant;
+    const open = headAt(S.fire ? res : other, hx), shut = headAt(S.fire ? other : res, hx);
+    const tx = X4(hx) - 14, yIn = (y) => clamp(y, P4.top + 10 * B.u, P4.y0 - 10 * B.u);
+    hg.append(
+      lab(tx, yIn(Y4(Math.max(open, shut)) - 12 * B.u), open > shut ? "hydrant open" : "hydrant closed", `hgl-lab${(open > shut) === S.fire ? "" : " ghost"}`, "end"),
+      lab(tx, yIn(Y4(Math.min(open, shut)) + 14 * B.u), open > shut ? "hydrant closed" : "hydrant open", `hgl-lab${(open > shut) !== S.fire ? "" : " ghost"}`, "end"),
+    );
+  }
   B.add(hg);
   // houses: a line from each up to the grade line, and its pressure
   const u = B.u;
   res.houses.forEach((h, i) => {
-    const st = status(h.psi), x = X4(h.x), y = Y4(h.z);
+    const st = status4(S, h.psi), x = X4(h.x), y = Y4(h.z);
     const yLine = Y4(h.z + Math.max(0, h.psi) * FT_PER_PSI);
     if (h.psi > 0) B.add(svgEl("line", { class: `gap st-${st}`, x1: f1(x), x2: f1(x), y1: f1(y - 12), y2: f1(Math.max(4, yLine)) }));
     B.add(svgEl("path", { class: "house", d: `M${f1(x - 7)} ${f1(y + 2)}V${f1(y - 7)}L${f1(x)} ${f1(y - 13)}L${f1(x + 7)} ${f1(y - 7)}V${f1(y + 2)}Z` }));
@@ -1509,7 +1537,7 @@ function draw4() {
     B.add(svgEl("path", { class: "hydrant", d: `M${f1(x - 4)} ${f1(y + 1)}V${f1(y - 10)}Q${f1(x)} ${f1(y - 16)} ${f1(x + 4)} ${f1(y - 10)}V${f1(y + 1)}Z` }));
     if (S.fire) {
       B.add(svgEl("path", { class: "spray", d: `M${f1(x + 4)} ${f1(y - 7)}q14 -10 26 4M${f1(x + 4)} ${f1(y - 5)}q12 -4 20 8` }));
-      if (res.hydrant) B.add(lab(x + 12 + 16 * u, y + 18 + 12 * u, `${pressureText(res.hydrant.psi)}`, `under st-${res.hydrant.psi >= FIRE_MIN ? "good" : "low"}`, "start"));
+      if (res.hydrant) B.add(lab(x - 10, y + 18 + 12 * u, `${pressureText(res.hydrant.psi)}`, `under st-${res.hydrant.psi >= FIRE_MIN ? "good" : "low"}`, "end"));
     }
   }
   // pumps and valves on the main, joined to their handles
@@ -1580,21 +1608,21 @@ function paint4(res) {
   $("s4-pieces").replaceChildren(...items);
   // the houses' table
   const fireCol = S.fire && res.hydrant;
-  $("s4-table").innerHTML = `<caption class="small-note" style="text-align:left;padding:.3rem .6rem">${S.fire ? "With the hydrant open" : "With the hydrant closed"}</caption>
+  $("s4-table").innerHTML = `<caption class="small-note" style="text-align:left;padding:.3rem .6rem">${S.fire ? `With the hydrant open: ${U.p(FIRE_MIN)} is enough` : `With the hydrant closed: ${U.p(LOW)} to ${U.p(HIGH)} is good`}</caption>
     <thead><tr><th scope="col">House</th><th scope="col">Ground</th><th scope="col">Pressure</th></tr></thead><tbody>` +
     res.houses.map((h, i) => {
-      const st = status(h.psi);
+      const st = status4(S, h.psi);
       return `<tr><td><span class="sw ${st}"></span>${i + 1}</td><td>${U.len(h.z)}</td><td class="c-${st}">${pressureText(h.psi)}</td></tr>`;
     }).join("") +
     (fireCol ? `<tr><td>Hydrant</td><td>${U.len(res.hydrant.z)}</td><td class="c-${res.hydrant.psi >= FIRE_MIN ? "good" : "low"}">${pressureText(res.hydrant.psi)}</td></tr>` : "") +
     "</tbody>";
   // how it's going
   const counts = { good: 0, low: 0, high: 0, dry: 0 };
-  res.houses.forEach((h) => counts[status(h.psi)]++);
+  res.houses.forEach((h) => counts[status4(S, h.psi)]++);
   const st = $("s4-status");
   if (isFree()) {
-    const parts = [`${counts.good} good`];
-    if (counts.low) parts.push(`${counts.low} under ${U.p(LOW)}`);
+    const parts = [S.fire ? `${counts.good} keep ${U.p(FIRE_MIN)}` : `${counts.good} good`];
+    if (counts.low) parts.push(`${counts.low} under ${U.p(S.fire ? FIRE_MIN : LOW)}`);
     if (counts.high) parts.push(`${counts.high} over ${U.p(HIGH)}`);
     if (counts.dry) parts.push(`${counts.dry} dry`);
     st.textContent = `${parts.join(", ")}.${S.fire && res.hydrant ? ` The hydrant has ${pressureText(res.hydrant.psi)}.` : ""}`;
