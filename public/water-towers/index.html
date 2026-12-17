@@ -521,7 +521,7 @@ table.houses { border-collapse: collapse; font: 400 .9rem var(--mono); width: 10
       <h2 id="s5-h">Taller than the tower</h2>
       <!-- md: text.md#station-5 -->
       <p>The pressure in a city main can lift water only so high. Add floors to the building and watch the top ones go dry. In New York, most buildings taller than six stories carry their own answer on the roof: <b>a pump lifts the water to a wooden tank, and gravity feeds the floors below</b>. Add the tank and the floors the main can't reach get a grade line of their own.</p>
-      <p>A tank brings its own problem. Every floor down from it adds about <span class="q" data-q="psi:4.8">4.8 psi</span>, so in a tall building the floors far below the tank get more pressure than their plumbing should take. <b>Tall buildings split into zones.</b> A <b>pressure-reducing valve</b> at the top of each lower zone brings the line back down, or each zone gets a tank of its own. Try both, and change how many floors each zone holds.</p>
+      <p>A tank brings its own problem. Every floor down from it adds about <span class="q" data-q="psi:4.8">4.8 psi</span>, so in a tall building the floors far below the tank get more pressure than their plumbing should take. <b>Tall buildings split into zones.</b> A <b>pressure-reducing valve</b> at the top of each lower zone brings the line back down, or each zone gets a tank of its own. Try both, and change how many floors each zone holds. The floors just under a tank get the least, so <b>Boost the top floors</b> gives each zone a small pump of its own for them.</p>
       <!-- /md -->
     </div>
     <div class="split">
@@ -542,6 +542,9 @@ table.houses { border-collapse: collapse; font: 400 .9rem var(--mono); width: 10
           <label for="s5-zone">Floors per zone</label>
           <input type="range" id="s5-zone" min="4" max="20" step="1" value="10">
           <output id="s5-zoneOut" for="s5-zone"></output>
+        </div>
+        <div class="row" id="s5-boostRow">
+          <button type="button" class="btn" id="s5-boost" aria-pressed="false">Boost the top floors</button>
         </div>
         <dl class="pair" id="s5-out"></dl>
         <p class="note" id="s5-note" aria-live="polite"></p>
@@ -1705,13 +1708,15 @@ B3.onResize = () => draw3();
 
 const FLOOR_FT = 11, TAP_FT = 3, STAND_FT = 20, ROOF_TANK_FT = 12, WEAK = 20;
 const VALVE_PSI = 30;   // what each valve gives the top floor of its zone
+const BOOST_BELOW = 30; // floors under this, at the top of a zone, get a booster
+const BOOST_PSI = 40;   // what the booster gives the top floor of its zone
 const SUPPLIES = [
   ["main", "Main only"],
   ["roof", "Roof tank"],
   ["valves", "Roof tank and valves"],
   ["zones", "A tank per zone"],
 ];
-const S5 = { floors: 12, main: 45, supply: "main", zone: 10 };
+const S5 = { floors: 12, main: 45, supply: "main", zone: 10, boost: false };
 const B5 = makeBoard("board5", 520, 560);
 const G5 = 512;
 let K5 = 2;
@@ -1741,11 +1746,20 @@ function solve5() {
       zones.push({ top, bottom, head, first });
     }
   }
+  // a booster for each zone's top floors, the ones the tank leaves under BOOST_BELOW
+  if (S5.boost) {
+    for (const z of zones) {
+      let b = z.top + 1;
+      while (b - 1 >= z.bottom && Math.round(psiOf(z.head - tapFt(b - 1))) < BOOST_BELOW) b--;
+      if (b <= z.top) z.boost = { bottom: b, top: z.top, head: tapFt(z.top) + BOOST_PSI * FT_PER_PSI };
+    }
+  }
   const floors = [];
   for (let k = 1; k <= F; k++) {
     const z = zones.find((z) => k >= z.bottom && k <= z.top);
-    const p = z ? psiOf(z.head - tapFt(k)) : fromMain(k);
-    floors.push({ k, p, zone: z, st: status5(p) });
+    const boosted = !!(z && z.boost && k >= z.boost.bottom);
+    const p = boosted ? psiOf(z.boost.head - tapFt(k)) : z ? psiOf(z.head - tapFt(k)) : fromMain(k);
+    floors.push({ k, p, zone: z, boosted, st: status5(p) });
   }
   return { roof, tankH, mainH, floors, zones, m, lift: psiOf(tankH) - S5.main };
 }
@@ -1753,7 +1767,9 @@ function solve5() {
 function draw5() {
   const B = B5, r = solve5(), sup = S5.supply, tank = sup !== "main";
   // fit the building with its tank, or the highest the main's line can go, whichever is taller
-  K5 = Math.min(2.4, (G5 - 34) / Math.max(r.roof + STAND_FT + ROOF_TANK_FT + 26, HIGH * FT_PER_PSI + 20));
+  // and a booster's line, which can stand above the roof tank's
+  const topLine = Math.max(r.roof + STAND_FT + ROOF_TANK_FT + 26, HIGH * FT_PER_PSI + 20, ...r.zones.filter((z) => z.boost).map((z) => z.boost.head + 24));
+  K5 = Math.min(2.4, (G5 - 34) / topLine);
   B.clear();
   const bx0 = 200, bx1 = 330, riser = bx0 + 28;
   // ground and street
@@ -1816,6 +1832,15 @@ function draw5() {
         B.add(svgEl("rect", { class: "water", x: tx - 12, y: f1(yH), width: 24, height: f1(ROOF_TANK_FT * K5) }));
       }
     }
+    // boosters: a pump on the riser under each zone's top floors, and their line out to the right
+    for (const z of r.zones) {
+      if (!z.boost) continue;
+      const yPump = y5((z.boost.bottom - 1) * FLOOR_FT), yB = y5(z.boost.head);
+      B.add(svgEl("circle", { class: "piece", cx: riser, cy: f1(yPump), r: 6 }));
+      B.add(svgEl("path", { class: "piece-mark", d: `M${riser - 3.5} ${f1(yPump + 3)}L${riser} ${f1(yPump - 4)}L${riser + 3.5} ${f1(yPump + 3)}Z` }));
+      B.add(svgEl("line", { class: "hgl", x1: bx1 + 96, x2: B.W - 10, y1: f1(yB), y2: f1(yB) }));
+      if (!B.narrow) B.add(lab(B.W - 12, yB - 11, `boost ${z.boost.bottom === z.boost.top ? z.top : `${z.boost.bottom}–${z.boost.top}`}`, "hgl-lab", "end"));
+    }
   }
 
   // readouts
@@ -1827,6 +1852,8 @@ function draw5() {
   $("s5-mainOut").textContent = U.p(S5.main);
   $("s5-zoneOut").textContent = `${S5.zone} ${S5.zone === 1 ? "floor" : "floors"}`;
   $("s5-zoneRow").hidden = !(sup === "valves" || sup === "zones");
+  $("s5-boostRow").hidden = !tank;
+  $("s5-boost").setAttribute("aria-pressed", S5.boost);
   pressChips($("s5-supply"), (j) => SUPPLIES[j][0] === sup);
   const lower = r.zones.filter((z) => !z.first);
   let html = row("From the main", fromMain.length ? `floors ${runs(fromMain)}` : "none");
@@ -1837,6 +1864,8 @@ function draw5() {
     if (sup === "valves" && lower.length) html += row("Through valves", `floors ${zoneList(lower)}`, `each valve gives the top floor of its zone ${U.p(VALVE_PSI)}`);
     if (sup === "zones" && lower.length) html += row("From zone tanks", `floors ${zoneList(lower)}`, "each zone's tank is as high above its top floor as the roof tank is above the roof");
   }
+  const boosted = by((f) => f.boosted);
+  if (tank && S5.boost) html += row("Boosted", boosted.length ? `floors ${runs(boosted)}` : "none", boosted.length ? `a pump gives each zone's top floor ${U.p(BOOST_PSI)}` : `no zone has floors under ${U.p(BOOST_BELOW)}`);
   html += row("Weak, under " + U.p(WEAK), weak.length ? `floors ${runs(weak)}` : "none");
   html += row("Dry", dry.length ? `floors ${runs(dry)}` : "none");
   if (high.length) html += row("Over " + U.p(HIGH), `floors ${runs(high)}`, "too much for a home's plumbing");
@@ -1850,7 +1879,9 @@ function draw5() {
   } else if (!r.zones.length) {
     t = "The main already serves every floor well, so the tank has nothing to do. Add floors.";
   } else if (sup === "roof") {
-    t = `The tank's grade line sits just above the roof, so the top floor gets only ${pressureText(r.floors.at(-1).p)}.`;
+    t = S5.boost
+      ? `A booster lifts the top floors, the ones just under the tank, to ${U.p(BOOST_PSI)} and more.`
+      : `The tank's grade line sits just above the roof, so the top floor gets only ${pressureText(r.floors.at(-1).p)}.`;
     t += high.length
       ? ` Every floor down adds about ${U.p1(FLOOR_FT / FT_PER_PSI)}, so far below the tank the pressure piles up. Split the building into zones, with valves or with tanks of their own.`
       : " Add floors and watch what happens far below the tank.";
@@ -1859,7 +1890,9 @@ function draw5() {
   } else if (sup === "valves") {
     t = `Each valve brings the tank's line down to ${U.p(VALVE_PSI)} at the top of its zone, so the pressure starts over and no floor goes past ${U.p(HIGH)}. Shorter zones keep the pressure more even, and take more valves.`;
   } else {
-    t = `Every zone hangs from its own tank, so the pressure starts over in each one. The top floor of each zone, just under its tank, gets the least.`;
+    t = S5.boost
+      ? `Every zone hangs from its own tank, and a small booster lifts each zone's top floors, so every floor gets at least ${U.p(Math.min(...r.floors.map((f) => Math.round(f.p))))}.`
+      : `Every zone hangs from its own tank, so the pressure starts over in each one. The top floor of each zone, just under its tank, gets the least. Boost the top floors.`;
   }
   $("s5-note").textContent = t;
 }
@@ -1867,6 +1900,7 @@ chipRow($("s5-supply"), SUPPLIES.map(([, name]) => [name]), (j) => { S5.supply =
 $("s5-floors").addEventListener("input", () => { S5.floors = +$("s5-floors").value; draw5(); });
 $("s5-main").addEventListener("input", () => { S5.main = +$("s5-main").value; draw5(); });
 $("s5-zone").addEventListener("input", () => { S5.zone = +$("s5-zone").value; draw5(); });
+$("s5-boost").addEventListener("click", () => { S5.boost = !S5.boost; draw5(); });
 B5.onResize = () => draw5();
 
 // ---------- Link and units ----------
