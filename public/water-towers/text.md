@@ -22,12 +22,15 @@ Water flows out from the tower, so a pump or valve works on every house farther 
 <!-- #station-5 -->
 The pressure in a city main can lift water only so high. Add floors to the building and watch the top ones go dry. In New York, most buildings taller than six stories carry their own answer on the roof: **a pump lifts the water to a wooden tank, and gravity feeds the floors below**. Add the tank and the floors the main can't reach get a grade line of their own.
 
+A tank brings its own problem. Every floor down from it adds about <span class="q" data-q="psi:4.8">4.8 psi</span>, so in a tall building the floors far below the tank get more pressure than their plumbing should take. **Tall buildings split into zones.** A **pressure-reducing valve** at the top of each lower zone brings the line back down, or each zone gets a tank of its own. Try both, and change how many floors each zone holds.
+
 <!-- #notes -->
 - **The shape of a tank doesn't change the pressure.** Only the height of the water does. A pipe 6 feet across and a bowl 70 feet across, filled to the same level, press equally hard on the bottom. It surprises people often enough to have a name: the hydrostatic paradox.
 - **A tower is mostly a timer.** It lets the pumps run at the town's average rate while the town draws at its peak. With a big enough tank, the pumps can do their work at night, when electricity often costs less.
 - **The pressure floor is for firefighters.** Most states set <span class="q" data-q="psi:20">20 psi</span> as the least a main may hold, so a fire engine hooked to a hydrant still gets water. Station 4's fire puzzle holds the whole town to it with a hydrant wide open.
 - **Friction only shows up when water moves.** With the town at rest, the grade line from a tower is flat. Open a hydrant and the line tilts, and doubling the flow tilts it nearly four times as much. A wider pipe flattens it again.
 - **A full tank isn't the goal.** Water that sits too long uses up its chlorine, and microbes can start to grow. The EPA's advice for keeping water fresh includes sizing tanks to their towns and managing how they fill and drain.
+- **Pressure piles up under a tank.** Every floor down adds about <span class="q" data-q="psi:4.8">4.8 psi</span>, so twenty floors below a roof tank the taps get over <span class="q" data-q="psi:100">100 psi</span>. Zones let the pressure start over partway down, the same way Station 4's valves step a town's grade line down a hill.
 - **A hill is a tower you don't have to build.** A reservoir on high ground works the same way. Towers go up where the land is flat.
 - **Roof tanks are made of wood.** A new tank leaks until it's filled, then the wood swells and seals itself. The wood is left unpainted and untreated so it can't taint the water.
 

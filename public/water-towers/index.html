@@ -182,6 +182,8 @@ h2 { font: 700 2rem/1.1 var(--display); text-transform: uppercase; letter-spacin
 .board .curve { fill: none; stroke-width: 2.75; stroke-linejoin: round; }
 .board .curve.stand { stroke: var(--steel); }
 .board .curve.bowl { stroke: var(--water); }
+.board .zone-break { stroke: var(--line); stroke-width: 3; }
+.board .zone-span { fill: none; stroke: var(--hgl); stroke-width: 2.5; }
 .board .floorline { stroke: var(--hgl); stroke-width: 1.25; stroke-dasharray: 3 4; }
 .board .dot { stroke: var(--sheet); stroke-width: 2; }
 .board .st-good { fill: var(--good); }
@@ -519,14 +521,15 @@ table.houses { border-collapse: collapse; font: 400 .9rem var(--mono); width: 10
       <h2 id="s5-h">Taller than the tower</h2>
       <!-- md: text.md#station-5 -->
       <p>The pressure in a city main can lift water only so high. Add floors to the building and watch the top ones go dry. In New York, most buildings taller than six stories carry their own answer on the roof: <b>a pump lifts the water to a wooden tank, and gravity feeds the floors below</b>. Add the tank and the floors the main can't reach get a grade line of their own.</p>
+      <p>A tank brings its own problem. Every floor down from it adds about <span class="q" data-q="psi:4.8">4.8 psi</span>, so in a tall building the floors far below the tank get more pressure than their plumbing should take. <b>Tall buildings split into zones.</b> A <b>pressure-reducing valve</b> at the top of each lower zone brings the line back down, or each zone gets a tank of its own. Try both, and change how many floors each zone holds.</p>
       <!-- /md -->
     </div>
     <div class="split">
-      <svg class="board" id="board5" role="group" aria-label="A building beside a street with a water main under it, each floor colored by the pressure at its taps, and a tank on the roof when it's turned on"></svg>
+      <svg class="board" id="board5" role="group" aria-label="A building beside a street with a water main under it, each floor colored by the pressure at its taps, and the tanks and valves that serve the upper floors"></svg>
       <div class="side">
         <div class="slider">
           <label for="s5-floors">Floors</label>
-          <input type="range" id="s5-floors" min="1" max="30" step="1" value="12">
+          <input type="range" id="s5-floors" min="1" max="40" step="1" value="12">
           <output id="s5-floorsOut" for="s5-floors"></output>
         </div>
         <div class="slider">
@@ -534,8 +537,11 @@ table.houses { border-collapse: collapse; font: 400 .9rem var(--mono); width: 10
           <input type="range" id="s5-main" min="30" max="80" step="1" value="45">
           <output id="s5-mainOut" for="s5-main"></output>
         </div>
-        <div class="row">
-          <button type="button" class="btn" id="s5-tank" aria-pressed="false">Add a roof tank</button>
+        <div class="chips" id="s5-supply" role="group" aria-label="Water for the floors the main can't reach"></div>
+        <div class="slider" id="s5-zoneRow">
+          <label for="s5-zone">Floors per zone</label>
+          <input type="range" id="s5-zone" min="4" max="20" step="1" value="10">
+          <output id="s5-zoneOut" for="s5-zone"></output>
         </div>
         <dl class="pair" id="s5-out"></dl>
         <p class="note" id="s5-note" aria-live="polite"></p>
@@ -553,6 +559,7 @@ table.houses { border-collapse: collapse; font: 400 .9rem var(--mono); width: 10
       <li><b>The pressure floor is for firefighters.</b> Most states set <span class="q" data-q="psi:20">20 psi</span> as the least a main may hold, so a fire engine hooked to a hydrant still gets water. Station 4's fire puzzle holds the whole town to it with a hydrant wide open.</li>
       <li><b>Friction only shows up when water moves.</b> With the town at rest, the grade line from a tower is flat. Open a hydrant and the line tilts, and doubling the flow tilts it nearly four times as much. A wider pipe flattens it again.</li>
       <li><b>A full tank isn't the goal.</b> Water that sits too long uses up its chlorine, and microbes can start to grow. The EPA's advice for keeping water fresh includes sizing tanks to their towns and managing how they fill and drain.</li>
+      <li><b>Pressure piles up under a tank.</b> Every floor down adds about <span class="q" data-q="psi:4.8">4.8 psi</span>, so twenty floors below a roof tank the taps get over <span class="q" data-q="psi:100">100 psi</span>. Zones let the pressure start over partway down, the same way Station 4's valves step a town's grade line down a hill.</li>
       <li><b>A hill is a tower you don't have to build.</b> A reservoir on high ground works the same way. Towers go up where the land is flat.</li>
       <li><b>Roof tanks are made of wood.</b> A new tank leaks until it's filled, then the wood swells and seals itself. The wood is left unpainted and untreated so it can't taint the water.</li>
     </ul>
@@ -600,6 +607,8 @@ const U = {
   len: (ft) => (metric ? `${(ft * M_PER_FT).toFixed(ft * M_PER_FT < 20 ? 1 : 0)} m` : `${comma(ft)} ft`),
   p: (psi) => (metric ? `${comma(psi * KPA_PER_PSI)} kPa` : `${comma(psi)} psi`),
   pn: (psi) => (metric ? comma(psi * KPA_PER_PSI) : comma(psi)),
+  // one decimal, for small steps like a floor's worth of water
+  p1: (psi) => (metric ? `${comma(psi * KPA_PER_PSI)} kPa` : `${psi.toFixed(1)} psi`),
   vol: (gal) => (metric ? `${comma(sig3(gal * L_PER_GAL / 1000))} m³` : `${comma(sig3(gal))} gal`),
   flow: (gpm) => (metric ? `${comma(gpm * L_PER_GAL / 60)} L/s` : `${comma(gpm)} gpm`),
   pipe: (inch) => (metric ? `${{ 6: 150, 8: 200, 12: 300 }[inch]} mm` : `${inch} in`),
@@ -615,7 +624,7 @@ const LONG = {
   gal: (v) => (metric ? `${comma(sig3(v * L_PER_GAL / 1000))} cubic meters` : `${comma(v)} gallons`),
   gpm: (v) => (metric ? `${comma(v * L_PER_GAL / 60)} liters a second` : `${comma(v)} gallons a minute`),
   ft: (v) => (metric ? `${comma(v * M_PER_FT)} meters` : `${comma(v)} feet`),
-  psi: (v) => U.p(v),
+  psi: (v) => (Number.isInteger(v) ? U.p(v) : U.p1(v)),
   psin: (v) => U.pn(v),
 };
 function paintQuantities() {
@@ -1695,33 +1704,58 @@ B3.onResize = () => draw3();
 // ---------- Station 5: taller than the tower ----------
 
 const FLOOR_FT = 11, TAP_FT = 3, STAND_FT = 20, ROOF_TANK_FT = 12, WEAK = 20;
-const S5 = { floors: 12, main: 45, tank: false };
+const VALVE_PSI = 30;   // what each valve gives the top floor of its zone
+const SUPPLIES = [
+  ["main", "Main only"],
+  ["roof", "Roof tank"],
+  ["valves", "Roof tank and valves"],
+  ["zones", "A tank per zone"],
+];
+const S5 = { floors: 12, main: 45, supply: "main", zone: 10 };
 const B5 = makeBoard("board5", 520, 560);
 const G5 = 512;
 let K5 = 2;
 const y5 = (ft) => G5 - ft * K5;
 const tapFt = (k) => (k - 1) * FLOOR_FT + TAP_FT;
+// a tank's water stands this high above the top floor it serves
+const tankHead = (topFloor) => topFloor * FLOOR_FT + STAND_FT + ROOF_TANK_FT;
 const status5 = (p) => { const r = Math.round(p); return r <= 0 ? "dry" : r < WEAK ? "weak" : r > HIGH ? "high" : "good"; };
 
 function solve5() {
-  const roof = S5.floors * FLOOR_FT, tankH = roof + STAND_FT + ROOF_TANK_FT, mainH = S5.main * FT_PER_PSI;
-  const floors = [];
-  for (let k = 1; k <= S5.floors; k++) {
-    const fromMain = psiOf(mainH - tapFt(k));
-    // with a tank, the floors the main serves well keep it, and the rest come down from the roof
-    const useTank = S5.tank && fromMain < WEAK;
-    const p = useTank ? psiOf(tankH - tapFt(k)) : fromMain;
-    floors.push({ k, p, src: useTank ? "tank" : "main", st: status5(p) });
+  const F = S5.floors, roof = F * FLOOR_FT, tankH = tankHead(F), mainH = S5.main * FT_PER_PSI;
+  const fromMain = (k) => psiOf(mainH - tapFt(k));
+  // with a tank, the floors the main serves well keep it, and the rest come down from above
+  let m = F;
+  if (S5.supply !== "main") while (m > 0 && fromMain(m) < WEAK) m--;
+  // zones count down from the roof; the top one hangs from the roof tank
+  const zones = [];
+  if (m < F) {
+    const size = S5.supply === "valves" || S5.supply === "zones" ? S5.zone : F;
+    for (let top = F; top > m; top -= size) {
+      const bottom = Math.max(m + 1, top - size + 1);
+      const first = top === F;
+      let head;
+      if (first || S5.supply === "roof") head = tankH;
+      else if (S5.supply === "valves") head = Math.min(tankH, tapFt(top) + VALVE_PSI * FT_PER_PSI);
+      else head = tankHead(top);
+      zones.push({ top, bottom, head, first });
+    }
   }
-  return { roof, tankH, mainH, floors, lift: psiOf(tankH) - S5.main };
+  const floors = [];
+  for (let k = 1; k <= F; k++) {
+    const z = zones.find((z) => k >= z.bottom && k <= z.top);
+    const p = z ? psiOf(z.head - tapFt(k)) : fromMain(k);
+    floors.push({ k, p, zone: z, st: status5(p) });
+  }
+  return { roof, tankH, mainH, floors, zones, m, lift: psiOf(tankH) - S5.main };
 }
 
 function draw5() {
-  const B = B5, r = solve5();
+  const B = B5, r = solve5(), sup = S5.supply, tank = sup !== "main";
   // fit the building with its tank, or the highest the main's line can go, whichever is taller
   K5 = Math.min(2.4, (G5 - 34) / Math.max(r.roof + STAND_FT + ROOF_TANK_FT + 26, HIGH * FT_PER_PSI + 20));
   B.clear();
-  const bx0 = 200, bx1 = 330;
+  const bx0 = 200, bx1 = 330, riser = bx0 + 28;
   // ground and street
   B.add(svgEl("rect", { class: "ground", x: -2, y: G5, width: B.W + 4, height: B.H - G5 + 2 }));
   B.add(svgEl("line", { class: "pipe", x1: 0, x2: bx0 + 14, y1: G5 + 16, y2: G5 + 16 }));
@@ -1734,62 +1768,105 @@ function draw5() {
     const yTop = y5(f.k * FLOOR_FT), yBot = y5((f.k - 1) * FLOOR_FT);
     B.add(svgEl("line", { class: "floor", x1: bx0, x2: bx1, y1: f1(yTop), y2: f1(yTop) }));
     for (let w = 0; w < 5; w++) B.add(svgEl("rect", { class: `win st-${f.st}`, x: bx0 + 10 + w * 23, y: f1(yTop + 3), width: 14, height: f1(Math.max(2, yBot - yTop - 6)), opacity: 0.85 }));
-    if (f.k === 1 || f.k === S5.floors || f.k % every === 0) {
+    // counted down from the top, so the top floor, and every zone's top floor, keep their labels
+    if ((S5.floors - f.k) % every === 0 || (every === 1 && f.k === 1)) {
       B.add(lab(bx1 + 8, (yTop + yBot) / 2, `${f.k}`, "tick", "start"));
       B.add(lab(bx1 + 34, (yTop + yBot) / 2, pressureText(f.p), `st-${f.st}`, "start"));
     }
   }
   B.add(lab(bx1 + 8, y5(r.roof) - 14, "floor", "tick", "start"));
-  // the main's grade line
+  // the main's grade line, and its pipe into the building
   B.add(svgEl("line", { class: "hgl", x1: 10, x2: B.W - 10, y1: f1(y5(r.mainH)), y2: f1(y5(r.mainH)) }));
-  B.add(lab(14, y5(r.mainH) - 12, B.narrow ? "main's line" : "the main's grade line", "hgl-lab", "start"));
+  // below its line if a zone's line would crowd it
+  const crowd = r.zones.some((z) => !z.first && Math.abs(y5(z.head) - y5(r.mainH)) < 26 * B.u);
+  B.add(lab(14, y5(r.mainH) + (crowd ? 13 : -12) * B.u, B.narrow ? "main's line" : "the main's grade line", "hgl-lab", "start"));
   B.add(svgEl("line", { class: "pipe thin", x1: bx0 + 14, x2: bx0 + 14, y1: G5 + 16, y2: f1(y5(Math.min(r.roof, 24))) }));
-  if (S5.tank) {
+  if (tank && r.zones.length) {
     const cx = (bx0 + bx1) / 2, tw = 44;
     const yStand = y5(r.roof + STAND_FT), yTop = y5(r.tankH);
     B.add(svgEl("path", { class: "legs", d: `M${cx - 18} ${f1(y5(r.roof))}L${cx - 16} ${f1(yStand)}M${cx + 18} ${f1(y5(r.roof))}L${cx + 16} ${f1(yStand)}M${cx - 17} ${f1((y5(r.roof) + yStand) / 2)}L${cx + 17} ${f1((y5(r.roof) + yStand) / 2)}` }));
     B.add(svgEl("rect", { class: "water", x: cx - tw / 2, y: f1(yTop), width: tw, height: f1(yStand - yTop) }));
     B.add(svgEl("polyline", { class: "wall", points: pts([[cx - tw / 2 - 2, yTop], [cx, yTop - 9], [cx + tw / 2 + 2, yTop]]) }));
-    // the pump in the basement and the pipe up to the tank
-    B.add(svgEl("polyline", { class: "pipe thin", points: pts([[bx0 + 14, G5 + 16], [bx0 + 28, G5 + 16], [bx0 + 28, f1(y5(r.roof) )], [cx - tw / 2, f1(y5(r.roof) - 4)], [cx - tw / 2, f1(yTop + 3)]]) }));
-    B.add(svgEl("circle", { class: "piece", cx: bx0 + 28, cy: G5 + 16, r: 7 }));
-    B.add(svgEl("path", { class: "piece-mark", d: `M${bx0 + 24} ${G5 + 19}L${bx0 + 28} ${G5 + 12}L${bx0 + 32} ${G5 + 19}Z` }));
+    // the pump in the basement and the riser up to the roof tank
+    B.add(svgEl("polyline", { class: "pipe thin", points: pts([[bx0 + 14, G5 + 16], [riser, G5 + 16], [riser, f1(y5(r.roof))], [cx - tw / 2, f1(y5(r.roof) - 4)], [cx - tw / 2, f1(yTop + 3)]]) }));
+    B.add(svgEl("circle", { class: "piece", cx: riser, cy: G5 + 16, r: 7 }));
+    B.add(svgEl("path", { class: "piece-mark", d: `M${riser - 4} ${G5 + 19}L${riser} ${G5 + 12}L${riser + 4} ${G5 + 19}Z` }));
     B.add(svgEl("line", { class: "hgl", x1: cx, x2: B.W - 10, y1: f1(yTop), y2: f1(yTop) }));
     B.add(lab(B.W - 12, yTop - 12, B.narrow ? "tank's line" : "the tank's grade line", "hgl-lab", "end"));
-    B.add(lab(bx0 + 40, G5 + 32, "pump", "under", "start"));
+    B.add(lab(riser + 12, G5 + 32, "pump", "under", "start"));
+    // each lower zone: a line of its own, set by a valve or a tank of its own
+    for (const z of r.zones) {
+      const yBreak = y5(z.top * FLOOR_FT);
+      if (!z.first) B.add(svgEl("line", { class: "zone-break", x1: bx0 - 4, x2: bx1 + 4, y1: f1(yBreak), y2: f1(yBreak) }));
+      if (z.first || sup === "roof") continue;
+      // the zone's line beside the building, and a bracket over the floors it serves
+      // neighboring brackets alternate their x and stop short of each other, so each zone reads as its own
+      const yH = y5(z.head), bx = bx0 - (r.zones.indexOf(z) % 2 ? 18 : 11), yLow = y5((z.bottom - 1) * FLOOR_FT);
+      B.add(svgEl("line", { class: "hgl", x1: bx0 - 96, x2: bx, y1: f1(yH), y2: f1(yH) }));
+      B.add(svgEl("line", { class: "tie", x1: bx, x2: bx, y1: f1(yH), y2: f1(yBreak) }));
+      B.add(svgEl("path", { class: "zone-span", d: `M${bx + 5} ${f1(yBreak + 3)}H${bx}V${f1(yLow - 3)}H${bx + 5}` }));
+      B.add(lab(bx0 - 100, yH, `${z.bottom}–${z.top}`.replace(/^(\d+)–\1$/, "$1"), "hgl-lab", "end"));
+      const yFloor = (yBreak + y5((z.top - 1) * FLOOR_FT)) / 2;
+      if (sup === "valves") {
+        B.add(svgEl("path", { class: "piece", d: `M${riser - 6} ${f1(yFloor - 5)}L${riser + 6} ${f1(yFloor + 5)}V${f1(yFloor - 5)}L${riser - 6} ${f1(yFloor + 5)}Z` }));
+      } else {
+        // a small tank on a stand beside the building, at the zone's line
+        const tx = bx0 - 54;
+        B.add(svgEl("polyline", { class: "pipe thin", points: pts([[tx, f1(yH + ROOF_TANK_FT * K5)], [tx, f1(yFloor)], [riser, f1(yFloor)]]) }));
+        B.add(svgEl("rect", { class: "water", x: tx - 12, y: f1(yH), width: 24, height: f1(ROOF_TANK_FT * K5) }));
+      }
+    }
   }
 
   // readouts
   const by = (test) => r.floors.filter(test).map((f) => f.k);
-  const fromMain = by((f) => f.src === "main"), fromTank = by((f) => f.src === "tank");
+  const fromMain = by((f) => !f.zone);
   const weak = by((f) => f.st === "weak"), dry = by((f) => f.st === "dry"), high = by((f) => f.st === "high");
+  const zoneList = (zs) => [...zs].reverse().map((z) => `${z.bottom}–${z.top}`).join(", ").replace(/(\d+)–\1\b/g, "$1");
   $("s5-floorsOut").textContent = `${S5.floors} (${U.len(r.roof)})`;
   $("s5-mainOut").textContent = U.p(S5.main);
+  $("s5-zoneOut").textContent = `${S5.zone} ${S5.zone === 1 ? "floor" : "floors"}`;
+  $("s5-zoneRow").hidden = !(sup === "valves" || sup === "zones");
+  pressChips($("s5-supply"), (j) => SUPPLIES[j][0] === sup);
+  const lower = r.zones.filter((z) => !z.first);
   let html = row("From the main", fromMain.length ? `floors ${runs(fromMain)}` : "none");
-  if (S5.tank) html += row("From the roof tank", fromTank.length ? `floors ${runs(fromTank)}` : "none", fromTank.length ? `the pump lifts the water ${U.p(r.lift)} more than the main gives` : "");
+  if (tank && r.zones.length) {
+    const top = r.zones[0];
+    const direct = sup === "roof" ? r.zones : [top];
+    html += row("From the roof tank", `floors ${zoneList(direct)}`, `the pump lifts the water ${U.p(r.lift)} more than the main gives`);
+    if (sup === "valves" && lower.length) html += row("Through valves", `floors ${zoneList(lower)}`, `each valve gives the top floor of its zone ${U.p(VALVE_PSI)}`);
+    if (sup === "zones" && lower.length) html += row("From zone tanks", `floors ${zoneList(lower)}`, "each zone's tank is as high above its top floor as the roof tank is above the roof");
+  }
   html += row("Weak, under " + U.p(WEAK), weak.length ? `floors ${runs(weak)}` : "none");
   html += row("Dry", dry.length ? `floors ${runs(dry)}` : "none");
-  if (high.length) html += row("Over " + U.p(HIGH), `floors ${runs(high)}`, "too much: these need a valve to bring it down");
+  if (high.length) html += row("Over " + U.p(HIGH), `floors ${runs(high)}`, "too much for a home's plumbing");
   $("s5-out").innerHTML = html;
   const reach = Math.max(0, Math.floor((r.mainH - TAP_FT - WEAK * FT_PER_PSI) / FLOOR_FT) + 1);
   let t;
-  if (!S5.tank) {
+  if (!tank) {
     t = dry.length || weak.length
       ? `The main's grade line is ${U.len(r.mainH)} up. It gives a good shower to about ${reach} ${reach === 1 ? "floor" : "floors"}, and above its line the taps run dry.`
       : `Every floor sits well under the main's grade line, so every tap gets a good flow. Add floors.`;
-  } else if (!fromTank.length) {
+  } else if (!r.zones.length) {
     t = "The main already serves every floor well, so the tank has nothing to do. Add floors.";
+  } else if (sup === "roof") {
+    t = `The tank's grade line sits just above the roof, so the top floor gets only ${pressureText(r.floors.at(-1).p)}.`;
+    t += high.length
+      ? ` Every floor down adds about ${U.p1(FLOOR_FT / FT_PER_PSI)}, so far below the tank the pressure piles up. Split the building into zones, with valves or with tanks of their own.`
+      : " Add floors and watch what happens far below the tank.";
+  } else if (high.length) {
+    t = `Floors ${runs(high)} still get over ${U.p(HIGH)}. The pressure builds by about ${U.p1(FLOOR_FT / FT_PER_PSI)} a floor from the top of each zone down, so the zones are too tall. Make them shorter.`;
+  } else if (sup === "valves") {
+    t = `Each valve brings the tank's line down to ${U.p(VALVE_PSI)} at the top of its zone, so the pressure starts over and no floor goes past ${U.p(HIGH)}. Shorter zones keep the pressure more even, and take more valves.`;
   } else {
-    t = `The tank's grade line sits just above the roof, so the top floors get only a little pressure: the top floor has ${pressureText(r.floors.at(-1).p)}.`;
-    if (high.length) t += ` Far below the tank the pressure piles up. Buildings this tall split into zones, or put valves on the lower floors.`;
+    t = `Every zone hangs from its own tank, so the pressure starts over in each one. The top floor of each zone, just under its tank, gets the least.`;
   }
   $("s5-note").textContent = t;
-  $("s5-tank").setAttribute("aria-pressed", S5.tank);
-  $("s5-tank").textContent = S5.tank ? "Remove the roof tank" : "Add a roof tank";
 }
+chipRow($("s5-supply"), SUPPLIES.map(([, name]) => [name]), (j) => { S5.supply = SUPPLIES[j][0]; draw5(); });
 $("s5-floors").addEventListener("input", () => { S5.floors = +$("s5-floors").value; draw5(); });
 $("s5-main").addEventListener("input", () => { S5.main = +$("s5-main").value; draw5(); });
-$("s5-tank").addEventListener("click", () => { S5.tank = !S5.tank; draw5(); });
+$("s5-zone").addEventListener("input", () => { S5.zone = +$("s5-zone").value; draw5(); });
 B5.onResize = () => draw5();
 
 // ---------- Link and units ----------
