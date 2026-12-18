@@ -635,16 +635,16 @@ dialog.info-box::backdrop { background: var(--shade); }
         <span class="station">Station 6</span>
         <h2 id="a-h">Rotating coordinates</h2>
         <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="A"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>A</kbd></span></button>
-        <p class="hint">Drag <span class="v">P</span>, and turn the axes or the point.</p>
+        <p class="hint">Drag <span class="v">P</span>, then turn it with <span class="v">w</span>.</p>
       </div>
       <div class="screen">
         <div class="readings" id="a-read"></div>
-        <div class="area"><svg class="board plane" id="plane3" role="group" aria-label="A point P with the x and y axes and a set of axes turned by the angle theta"></svg></div>
+        <div class="area"><svg class="board plane" id="plane3" role="group" aria-label="A point P, the turn w on the circle of length 1, and either P turned by w or a set of axes turned by the angle theta"></svg></div>
       </div>
       <div class="tray">
         <div class="seg" role="group" aria-label="What turns" id="a-mode">
-          <button type="button" data-mode="axes" aria-pressed="true">Turn the axes</button>
-          <button type="button" data-mode="point" aria-pressed="false">Turn the point</button>
+          <button type="button" data-mode="point" aria-pressed="true">Turn the point</button>
+          <button type="button" data-mode="axes" aria-pressed="false">Turn the axes</button>
         </div>
         <div class="slider">
           <label for="a-th">Angle <span class="v">θ</span></label>
@@ -785,7 +785,10 @@ dialog.info-box::backdrop { background: var(--shade); }
     <article data-for="6" hidden>
       <header><div><span class="station">Station 6</span><h2 id="info-6-h">Rotating coordinates</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
       <!-- md: text.md#station-6 -->
-      <p>There are two ways to rotate. You can leave the axes alone and <b>turn the point</b>, or leave the point alone and <b>turn the axes</b> and then ask where the point is now. Both are one complex multiplication, and both are the rotation matrix in disguise. Drag <span class="v">P</span> anywhere.</p>
+      <p>Station 5 showed that multiplying by a number of length 1 only turns. The number of length 1 at angle <span class="v">θ</span> is cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>: cos <span class="v">θ</span> along and sin <span class="v">θ</span> up. Here it's called <span class="v">w</span>, and it sits on the circle, at the end of a turn that starts from 1.</p>
+      <p>A point on a map or a screen has coordinates (<span class="v">x</span>, <span class="v">y</span>). Read the same point as the number <span class="v">x</span> + <span class="v">yi</span>, which is why the axes here are labelled both ways. Multiply it by <span class="v">w</span> and it <b>turns by <span class="v">θ</span></b> about 0, keeping its length.</p>
+      <p>The other way to rotate is to leave the point alone and <b>turn the axes</b>, then ask where the point is now. Measured from axes turned by <span class="v">θ</span>, the point seems to have swung the other way, by −<span class="v">θ</span>. So that multiplication uses the backwards turn, cos <span class="v">θ</span> − <span class="v">i</span> sin <span class="v">θ</span>.</p>
+      <p>Write either multiplication out and its real and imaginary parts are two lines of ordinary arithmetic, the two rows of a <b>rotation matrix</b>. Programs that turn things on screen use that matrix, or just the pair (cos <span class="v">θ</span>, sin <span class="v">θ</span>), without ever writing <span class="v">i</span>. Drag <span class="v">P</span>, <span class="v">w</span>, or the turned axes.</p>
       <!-- /md -->
     </article>
     <article data-for="7" hidden>
@@ -1866,8 +1869,10 @@ watch(p2, paintM);
 
 // ---------- Station 6: rotating coordinates ----------
 
-const p3 = new Plane($("plane3"), 3.2, { labels: ["x", "y"], plainY: true });
-const A = { p: C(2, 1), th: 30, mode: "axes" };
+const p3 = new Plane($("plane3"), 3.2, { labels: ["x, real", "y, imaginary"] });
+const A = { p: C(-1.5, 1), th: 30, mode: "point" };
+// the turn P is multiplied by: θ round the circle to turn the point, θ back to turn the axes
+const turnA = () => polar(1, (A.mode === "axes" ? -A.th : A.th) * DEG);
 
 function setTheta(d) {
   A.th = wrap180(d);
@@ -1879,6 +1884,11 @@ const hP = handle(p3, {
   cls: "cz", label: "P", name: "Point P",
   get: () => A.p,
   set: (z, how) => { A.p = tidy(p3, z, how); draw3(); },
+});
+const hW = handle(p3, {
+  cls: "cw", label: "w", name: "The turn w, on the circle. Arrow keys turn it.",
+  set: (z) => { const d = snapDeg(arg(z) / DEG); setTheta(A.mode === "axes" ? -d : d); },
+  key: (dx, dy, big) => setTheta(A.th + (A.mode === "axes" ? -1 : 1) * (dx || dy) * (big ? 15 : 1)),
 });
 const hAxis = handle(p3, {
   cls: "ct", label: "x′", name: "Turned x′ axis. Arrow keys turn it.",
@@ -1892,20 +1902,20 @@ const hTurned = handle(p3, {
 });
 
 const noteA = (mode, th) => mode === "axes"
-  ? `Drag the teal <span class="v">x′</span> handle to turn the axes. P stays put, but measured from the turned axes it has swung by ${num(-th, 0)}°. That's why the turn here is cos <span class="v">θ</span> − <span class="v">i</span> sin <span class="v">θ</span>, the backwards turn.`
-  : `Drag <span class="v">P′</span> to turn the point. Compare the matrix with the one in <b>Turn the axes</b>: the sines have traded places, because each undoes the other.`;
+  ? `Drag the teal <span class="v">x′</span> handle to turn the axes. <span class="v">P</span> stays put, but measured from the turned axes it has swung by ${num(-th, 0)}°. So <span class="v">w</span> here is the backwards turn, cos <span class="v">θ</span> − <span class="v">i</span> sin <span class="v">θ</span>, at ${num(-th, 0)}° on the circle.`
+  : `Drag <span class="v">w</span> round the circle, or drag <span class="v">P′</span>. <span class="v">w</span> is 1 long, so multiplying by it turns <span class="v">P</span> by ${num(th, 0)}° and keeps its length. Then switch to <b>Turn the axes</b> and compare the matrices: the sines trade places, because each turn undoes the other.`;
 
 function paintA() {
   if (!p3.measure()) return;
   A.p = keep(p3, A.p);
-  hold($("a-note"), () => [noteA("axes", 180), noteA("axes", -180), noteA("point", 0)]);
+  hold($("a-note"), () => [noteA("axes", 180), noteA("axes", -180), noteA("point", -180)]);
   draw3();
 }
 
 function draw3() {
   if (!p3.W) return;
   const { p } = A, th = A.th * DEG, k = p3.k;
-  const u = polar(1, th), v = mul(I, u);
+  const u = polar(1, th), v = mul(I, u), w = turnA();
   const items = [];
   const axes = A.mode === "axes";
   hAxis.show(axes);
@@ -1929,7 +1939,7 @@ function draw3() {
     items.push(p3.labOut(scale(v, p3.r - 0.4), "y′", "var ct", 0));
 
     // P's coordinates along the turned axes
-    const q = mul(p, conj(u));
+    const q = mul(p, w);
     const fx = scale(u, q.re), fy = scale(v, q.im);
     items.push(p3.line(p, fx, "dash ct"), p3.line(p, fy, "dash ct"));
     items.push(p3.dot(fx, 3.5, "dot ct"), p3.dot(fy, 3.5, "dot ct"));
@@ -1937,12 +1947,12 @@ function draw3() {
     if (Math.abs(q.re) >= 0.05) items.push(p3.lab(fx, num(q.re), "small ct", ...off(v, q.im > 0 ? -1 : 1)));
     if (Math.abs(q.im) >= 0.05) items.push(p3.lab(fy, num(q.im), "small ct", ...off(u, q.re > 0 ? -1 : 1)));
 
-    items.push(...p3.arc(34, 0, th, "cw"));
-    if (Math.abs(A.th) > 8) items.push(p3.lab(polar(50 / k, th / 2), "θ", "var cw"));
+    items.push(...p3.arc(34, 0, th, "ct"));
+    if (Math.abs(A.th) > 8) items.push(p3.lab(polar(50 / k, th / 2), "θ", "var ct"));
     items.push(p3.line(ZERO, p, "ray cz"));
     hAxis.place(scale(u, p3.r - 0.55), `${A.th} degrees`);
   } else {
-    const pt = mul(p, u), r = abs(p);
+    const pt = mul(p, w), r = abs(p);
     items.push(p3.circle(r, "orbit"));
     items.push(p3.line(pt, C(pt.re, 0), "faint cp"), p3.line(pt, C(0, pt.im), "faint cp"));
     items.push(p3.line(p, C(p.re, 0), "faint cz"), p3.line(p, C(0, p.im), "faint cz"));
@@ -1953,43 +1963,41 @@ function draw3() {
     }
     hTurned.place(pt, cx(pt));
   }
+
+  // the turn itself: 1, carried round the circle to w
+  items.push(p3.circle(1, "unit"));
+  items.push(p3.line(ZERO, w, "thin cw"));
+  items.push(p3.dot(ONE, 3.5, "dot cz"));
+  if (Math.abs(A.th) > 2) items.push(...p3.arc(k, 0.06 * Math.sign(arg(w)), arg(w) - 0.06 * Math.sign(arg(w)), "cw"));
   p3.scene.replaceChildren(...items);
-  hP.place(p, xy(p));
+  hW.place(w, `${cx(w)}, a turn of ${num(arg(w) / DEG, 0)} degrees`);
+  hP.place(p, `${cx(p)}, or ${xy(p)}`);
   paint3();
 }
 
 function paint3() {
-  const { p } = A, th = A.th * DEG;
-  const c = Math.cos(th), s = Math.sin(th);
+  const { p } = A, w = turnA(), q = mul(p, w);
+  const c = w.re, s = w.im;
   const mat = (cells, cols = 2) => `<span class="mat" style="--cols:${cols}">${cells.map((t) => `<span>${t}</span>`).join("")}</span>`;
+  const axes = A.mode === "axes", lim = Math.max(p3.rx, p3.ry);
   $("a-thOut").textContent = `${num(A.th, 0)}°`;
-  const axes = A.mode === "axes", q = mul(p, C(c, axes ? -s : s));
-  $("a-read").innerHTML = rd(`<span class="v">θ</span>`, `${num(A.th, 0)}°`, { cls: "cw", w: 5 })
-    + rd(`<span class="v">P</span> in <span class="v">x</span>, <span class="v">y</span>`, xy(p), { cls: "cz", w: 14 })
+  $("a-read").innerHTML = rd(`<span class="v">θ</span>`, `${num(A.th, 0)}°`, { w: 5 })
+    + rd(`<span class="v">P</span>`, cx(p), { cls: "cz", w: cxWidth(lim), s: xy(p) })
+    + rd(`<span class="v">w</span>`, cx(w), { cls: "cw", w: 13, s: `turns ${num(arg(w) / DEG, 0)}°` })
     + (axes
-      ? rd(`<span class="v">P</span> in <span class="v">x′</span>, <span class="v">y′</span>`, xy(q), { cls: "ct", w: 14 })
-      : rd(`<span class="v">P′</span> in <span class="v">x</span>, <span class="v">y</span>`, xy(q), { cls: "cp", w: 14 }));
-  if (axes) {
-    $("a-work").innerHTML = [
-      `<h3>As complex numbers</h3>`,
-      `<div>x′ + y′i = P × (cos θ − i sin θ)</div>`,
-      `<div>= (${cx(p)})(${cx(C(c, -s))})</div>`,
-      `<div>= ${cx(q)}</div>`,
-      `<h3>As a matrix</h3>`,
-      `<div class="eq">${mat(["x′", "y′"], 1)} = ${mat(["cos θ", "sin θ", "−sin θ", "cos θ"])} ${mat(["x", "y"], 1)}</div>`,
-      `<div class="eq">${mat([num(q.re), num(q.im)], 1)} = ${mat([num(c), num(s), num(-s), num(c)])} ${mat([num(p.re), num(p.im)], 1)}</div>`,
-    ].join("");
-  } else {
-    $("a-work").innerHTML = [
-      `<h3>As complex numbers</h3>`,
-      `<div>P′ = P × (cos θ + i sin θ)</div>`,
-      `<div>= (${cx(p)})(${cx(C(c, s))})</div>`,
-      `<div>= ${cx(q)}</div>`,
-      `<h3>As a matrix</h3>`,
-      `<div class="eq">${mat(["x′", "y′"], 1)} = ${mat(["cos θ", "−sin θ", "sin θ", "cos θ"])} ${mat(["x", "y"], 1)}</div>`,
-      `<div class="eq">${mat([num(q.re), num(q.im)], 1)} = ${mat([num(c), num(-s), num(s), num(c)])} ${mat([num(p.re), num(p.im)], 1)}</div>`,
-    ].join("");
-  }
+      ? rd(`<span class="v">P</span> × <span class="v">w</span>`, cx(q), { cls: "ct", w: cxWidth(lim), s: `(x′, y′) = ${xy(q)}` })
+      : rd(`<span class="v">P′</span> = <span class="v">P</span> × <span class="v">w</span>`, cx(q), { cls: "cp", w: cxWidth(lim), s: xy(q) }));
+  const sym = axes ? ["cos θ", "sin θ", "−sin θ", "cos θ"] : ["cos θ", "−sin θ", "sin θ", "cos θ"];
+  $("a-work").innerHTML = [
+    `<h3>As complex numbers</h3>`,
+    `<div>w = cos θ ${axes ? "−" : "+"} i sin θ = ${cx(w)}</div>`,
+    axes ? `<div>x′ + y′i = P × w</div>` : `<div>P′ = P × w</div>`,
+    `<div>= (${cx(p)})(${cx(w)})</div>`,
+    `<div>= ${cx(q)}</div>`,
+    `<h3>As a matrix</h3>`,
+    `<div class="eq">${mat(["x′", "y′"], 1)} = ${mat(sym)} ${mat(["x", "y"], 1)}</div>`,
+    `<div class="eq">${mat([num(q.re), num(q.im)], 1)} = ${mat([num(c), num(-s), num(s), num(c)])} ${mat([num(p.re), num(p.im)], 1)}</div>`,
+  ].join("");
   $("a-note").innerHTML = noteA(A.mode, A.th);
 }
 
