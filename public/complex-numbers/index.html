@@ -1114,7 +1114,7 @@ function handle(plane, { cls, label, name, set, get, key, labelAt, start, end: d
       h.y = y;
       g.setAttribute("transform", `translate(${f1(x)} ${f1(y)})`);
       const r = abs(z), u = r < 1e-6 ? C(0.7, 0.7) : scale(z, 1 / r);
-      let [lx, ly] = labelAt || [u.re * 20, -u.im * 20];
+      let [lx, ly] = (typeof labelAt === "function" ? labelAt(z) : labelAt) || [u.re * 20, -u.im * 20];
       // flip the label back over the point when it would fall off the board
       if (x + lx < 10 || x + lx > plane.W - 10) lx = -lx;
       if (y + ly < 12 || y + ly > plane.H - 12) ly = -ly;
@@ -1346,7 +1346,7 @@ watch(nl, paint0);
 // ---------- Station 2: meet i ----------
 
 const pi = new Plane($("plane0"), ZOOMS[0].r, { labels: ["real", "imaginary"], skipOnes: true });
-const IM = { m: C(0.5, 1), zoom: 0 };
+const IM = { m: C(2), zoom: 0 };
 
 // keep m on the board; m² is free to run off it
 function setMi(m) {
@@ -1362,6 +1362,8 @@ function setZoomI(zi) {
 }
 const hmi = handle(pi, {
   cls: "cw", label: "m", name: "The multiplier m, anywhere on the plane",
+  // on the number line, above the point, clear of the hops running along it
+  labelAt: (z) => (Math.abs(z.im) < 0.005 ? [0, -22] : null),
   get: () => IM.m,
   set: (z) => setMi(C(zoomSnap(z.re, IM.zoom), zoomSnap(z.im, IM.zoom))),
   key: (dx, dy, big) => {
@@ -1452,6 +1454,8 @@ function drawI() {
     }));
     // set in from the edge, and to one side of the hop coming in
     items.push(pi.lab(tip, "m²", "var cp", -tx * 30 - ty * 18, -ty * 30 + tx * 18));
+  } else if (Math.abs(m2.im) < 0.005) {
+    items.push(pi.lab(m2, "m²", "var cp", 0, -22));
   } else {
     items.push(pi.labOut(m2, "m²", "var cp", 22));
   }
@@ -2089,7 +2093,7 @@ document.addEventListener("keydown", (e) => {
 // ---------- Start ----------
 
 setZoom(0);
-setZoomI(0);
+setZoomI(1);
 // each station draws itself when it first shows
 {
   const st = new URLSearchParams(location.hash.slice(1)).get("station");
