@@ -998,7 +998,8 @@ function angleHandle(board, S, { lo = 0, hi = 360, wrap = false, draw, before, o
 function dragArea(board, onPoint, { inside = () => true, onDrag } = {}) {
   let on = false;
   board.svg.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest(".handle")) return;
+    // a handle that drags itself keeps its own press; the small circles' P has none, so it takes this one
+    if (e.button !== 0 || e.target.closest(".handle[tabindex]")) return;
     const [x, y] = board.toXY(e);
     if (!inside(x, y)) return;
     e.preventDefault();
