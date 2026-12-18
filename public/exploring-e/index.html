@@ -18,8 +18,9 @@
   --line: #C4CED0;
   --plate: #F4F7F6;
   --focus: #B23A22;
+  --shade: rgba(16, 25, 32, .55);
 
-  /* Panel: a slate plotting board, dark in either theme */
+  /* Stations: a slate plotting board, dark in either theme */
   --board: #17222C;
   --board-deep: #101920;
   --board-edge: #2D3C49;
@@ -29,137 +30,303 @@
   --axis: #536A7D;
 
   /* What things are on the board */
-  --z: #F1EAD8;      /* the number you start with: chalk */
-  --w: #FF8060;      /* the turn: vermilion */
-  --zw: #F4C552;     /* the result: amber */
-  --frame: #5FD1C3;  /* turned axes: teal */
+  --z: #F1EAD8;      /* where you start: chalk */
+  --w: #FF8060;      /* the sideways piece: vermilion */
+  --zw: #F4C552;     /* the walk and where it lands: amber */
+  --frame: #5FD1C3;  /* where the recipe settles: teal */
 
   --serif: "Fraunces", Georgia, "Times New Roman", serif;
   --sans: "Atkinson Hyperlegible", "Helvetica Neue", Arial, system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #11181D; --ink: #E4EAEC; --muted: #9CA9B1; --line: #2D3940; --plate: #182127;
-    --focus: #F08A6C; --board: #151F28; --board-deep: #0D151B; --board-edge: #2A3946;
+    --focus: #F08A6C; --board: #151F28; --board-deep: #0D151B; --board-edge: #2A3946; --shade: rgba(0, 0, 0, .6);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #11181D; --ink: #E4EAEC; --muted: #9CA9B1; --line: #2D3940; --plate: #182127;
-  --focus: #F08A6C; --board: #151F28; --board-deep: #0D151B; --board-edge: #2A3946;
+  --focus: #F08A6C; --board: #151F28; --board-deep: #0D151B; --board-edge: #2A3946; --shade: rgba(0, 0, 0, .6);
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: inherit; }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font: 400 1.0625rem/1.55 var(--sans);
+  overflow: hidden;
   -webkit-text-size-adjust: 100%;
 }
-/* up to 1240px on a wide screen, so the boards can grow; the prose keeps its own reading width */
-.wrap { max-width: 1240px; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-kbd { font: 500 .85em var(--mono); }
+kbd { font: 500 .8em var(--mono); border: 1px solid currentColor; border-radius: 4px; padding: 0 .3em; opacity: .85; }
 .v { font: italic 400 1.08em var(--serif); }
-
-.back {
-  display: inline-block;
-  color: var(--muted);
-  font-size: .95rem;
-  text-underline-offset: 3px;
-  margin-bottom: 1rem;
-}
-h1 {
-  font: 400 clamp(2.3rem, 7vw, 3.5rem)/1.05 var(--serif);
-  letter-spacing: -0.015em;
-  margin: 0 0 .5rem;
-}
-.lede { margin: 0 0 .6rem; color: var(--muted); max-width: 62ch; }
-.zoom-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
-.zoom-row .note { flex: 1 1 12rem; }
-.howto { margin: 0 0 1.4rem; color: var(--muted); font-size: .95rem; max-width: 62ch; }
-h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
-
-/* ---------- Panels ---------- */
-.panel {
-  background: var(--board);
-  color: var(--board-ink);
-  border: 1px solid var(--board-edge);
-  border-radius: 14px;
-  padding: 1rem 1rem 1.1rem;
-  margin-bottom: 1.5rem;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 32px -24px rgba(0,0,0,.8);
-}
-.panel :focus-visible { outline-color: var(--zw); }
-.station { font: 700 .75rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--board-muted); margin: 0 0 .15rem; }
-.panel-head h2 { margin: 0; }
-.panel-head p { margin: .25rem 0 0; color: var(--board-muted); max-width: 64ch; }
-.panel-head p b { color: var(--board-ink); font-weight: 700; }
-
-.split {
-  display: grid;
-  /* the board's column grows with the window, from 430px up to 600px */
-  grid-template-columns: minmax(0, clamp(430px, 52%, 600px)) minmax(0, 1fr);
-  gap: 1rem 1.5rem;
-  margin-top: 1rem;
-  align-items: start;
-}
-.split.tall { grid-template-columns: minmax(0, clamp(520px, 62%, 720px)) minmax(0, 1fr); }
-@media (max-width: 800px) { .split, .split.tall { grid-template-columns: minmax(0, 1fr); } }
-.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; align-content: start; min-width: 0; }
 
 .cz { color: var(--z); }
 .cw { color: var(--w); }
 .cp { color: var(--zw); }
 .ct { color: var(--frame); }
 
-/* ---------- The plane ---------- */
-.plane {
+/* ---------- The frame: a bar of stations over one full-screen station ---------- */
+.app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .9rem;
+  padding: .45rem .8rem;
+  background: var(--plate);
+  border-bottom: 1px solid var(--line);
+}
+.back { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-size: .92rem; text-decoration: none; }
+.back:hover { color: var(--ink); text-decoration: underline; }
+.back .short { display: none; }
+h1 { font: 400 1.4rem/1.1 var(--serif); letter-spacing: -0.01em; margin: 0; white-space: nowrap; }
+.tabs { display: flex; gap: .2rem; flex: 1; justify-content: center; min-width: 0; }
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 42px;
+  min-width: 42px;
+  padding: 0 .65rem 0 .4rem;
+  font: 700 .92rem var(--sans);
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabs button:hover { color: var(--ink); border-color: var(--line); }
+.tabs .n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: 500 .85rem var(--mono);
+  flex: none;
+}
+.tabs sup { line-height: 0; }
+.tabs button[aria-selected="true"] { color: var(--board-ink); background: var(--board); border-color: var(--board); }
+@media (max-width: 1480px) {
+  /* the stations get a row of their own, and only the chosen one shows its name */
+  .tabs { order: 3; flex-basis: 100%; justify-content: space-between; gap: .15rem; }
+  .tabs button { padding: 0; justify-content: center; }
+  .tabs button .t { display: none; }
+  .tabs button[aria-selected="true"] { padding: 0 .75rem 0 .35rem; }
+  .tabs button[aria-selected="true"] .t { display: inline; }
+}
+@media (max-width: 520px) {
+  .bar { padding: .3rem .55rem .4rem; gap: .1rem .6rem; }
+  .back .long { display: none; }
+  .back .short { display: inline; }
+  h1 { font-size: 1.2rem; }
+  /* numbers only: the station's name is right under the bar */
+  /* ten stops share the row evenly */
+  .tabs { gap: 0; }
+  .tabs button { flex: 1 1 0; min-width: 0; }
+  .tabs .n { width: 1.5rem; height: 1.5rem; }
+  .tabs button[aria-selected="true"] { padding: 0; }
+  .tabs button[aria-selected="true"] .t { display: none; }
+}
+
+/* ---------- A station ---------- */
+.stage { position: relative; min-height: 0; }
+.scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "head head" "screen tray";
+  gap: .6rem .8rem;
+  padding: .7rem .9rem .9rem;
+}
+.scene-head { grid-area: head; display: flex; align-items: center; gap: .3rem .7rem; flex-wrap: wrap; min-width: 0; }
+.scene-head h2 { font: 400 1.6rem/1.15 var(--serif); margin: 0; }
+.scene-head .station { font: 700 .75rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hint { margin: 0; color: var(--muted); font-size: .95rem; max-width: 78ch; }
+.info {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 .7rem 0 .35rem;
+  font: 700 .9rem var(--sans);
+  color: var(--ink);
+  background: var(--plate);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.info:hover { border-color: var(--muted); }
+.info .i {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--board);
+  color: var(--zw);
+  font: italic 600 1rem/1 var(--serif);
+}
+/* the screen: readings across the top, the board under them */
+.screen {
+  grid-area: screen;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--board-deep);
+  color: var(--board-ink);
+  border: 1px solid var(--board-edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1.5rem;
+  padding: .45rem .9rem .4rem;
+  background: var(--board);
+  border-bottom: 1px solid var(--board-edge);
+}
+/* a name over a value, sometimes with a line of detail under it. --w is the widest the value gets */
+.rd { display: grid; text-align: right; line-height: 1.2; }
+.rd .k { font: 700 .78rem var(--mono); color: var(--board-muted); }
+.rd[class*=" c"] .k { color: currentColor; }
+.rd .k .v { font-size: 1.2em; font-weight: 400; }
+.rd .n { font: 500 1.35rem var(--mono); color: var(--board-ink); white-space: nowrap; min-width: var(--w, 6ch); }
+.rd .s { font: 500 .78rem var(--mono); color: var(--board-muted); white-space: nowrap; }
+.area { position: relative; flex: 1; min-height: 0; }
+.tray {
+  grid-area: tray;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* each row as tall as what's in it, so a full tray scrolls rather than squashing the sums */
+  grid-auto-rows: max-content;
+  gap: .8rem;
+  align-content: start;
+  padding: .9rem;
+  background: var(--board);
+  color: var(--board-ink);
+  border: 1px solid var(--board-edge);
+  border-radius: 12px;
+  overscroll-behavior: contain;
+}
+.tray :focus-visible, .screen :focus-visible { outline-color: var(--zw); }
+@media (max-width: 760px) and (min-height: 521px), (max-aspect-ratio: 4/5) {
+  /* a phone, or any tall window: the controls sit right under the screen */
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "head" "screen" "tray";
+    gap: .45rem;
+    padding: .45rem .5rem .5rem;
+  }
+  .tray { max-height: 38dvh; padding: .7rem .75rem; gap: .6rem; }
+  .scene-head h2 { font-size: 1.3rem; }
+  .scene-head .station { display: none; }
+  .hint { flex-basis: 100%; font-size: .9rem; line-height: 1.35; }
+  .info { padding: 0; width: 40px; justify-content: center; }
+  .info .l { display: none; }
+  .readings { gap: .05rem .7rem; padding: .3rem .6rem; }
+  .rd .k { font-size: .7rem; }
+  .rd .n { font-size: .84rem; }
+  .rd .s { font-size: .68rem; }
+  .rd.dup, .rd .s.roomy { display: none; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  /* a phone on its side: one short bar, and every bit of height for the board */
+  .bar { flex-wrap: nowrap; padding: .2rem .6rem; gap: .6rem; }
+  .tabs { order: 0; flex-basis: auto; justify-content: center; }
+  /* numbers only here too: the station's name is right under the bar */
+  .tabs button[aria-selected="true"] { padding: 0; }
+  .tabs button[aria-selected="true"] .t { display: none; }
+  .back .long { display: none; }
+  .back .short { display: inline; }
+  h1 { font-size: 1.1rem; }
+  .scene { grid-template-columns: minmax(0, 1fr) 18rem; gap: .35rem .5rem; padding: .3rem .5rem .4rem; }
+  .scene-head .station, .hint { display: none; }
+  .scene-head h2 { font-size: 1.15rem; }
+  .info { padding: 0; width: 40px; justify-content: center; }
+  .info .l { display: none; }
+  .tray { padding: .6rem; gap: .5rem; }
+  .readings { gap: 0 1rem; padding: .25rem .6rem; }
+  .rd .k { font-size: .7rem; }
+  .rd .n { font-size: 1rem; }
+  .rd .s { font-size: .68rem; }
+  .rd.dup, .rd .s.roomy { display: none; }
+}
+
+/* ---------- Boards ---------- */
+.board {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  max-width: 600px;
-  height: auto;
-  aspect-ratio: 1 / 1;
-  margin: 0 auto;
-  background: var(--board-deep);
-  border: 1px solid var(--board-edge);
-  border-radius: 8px;
+  height: 100%;
   -webkit-user-select: none;
   user-select: none;
+  /* --u scales the labels: smaller on a phone, a little bigger on a big screen */
+  --u: 1;
 }
-.line {
-  display: block;
-  width: 100%;
-  max-width: 720px;
-  height: auto;
-  aspect-ratio: 520 / 220;
-  margin: 0 auto;
-  background: var(--board-deep);
-  border: 1px solid var(--board-edge);
-  border-radius: 8px;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.plane .numline, .line .numline { stroke: var(--z); stroke-width: 3; stroke-opacity: .75; stroke-linecap: round; }
+/* nothing scrolls under a board with a point on it, so a finger can drag anywhere on it */
+.board.grabby { touch-action: none; }
+.board .numline { stroke: var(--z); stroke-width: 3; stroke-opacity: .75; stroke-linecap: round; }
 .line .tick { stroke: var(--board-muted); stroke-width: 1.5; }
-.line .tick-lab { fill: var(--board-muted); font: 500 17px var(--mono); text-anchor: middle; }
-.plane .hop, .line .hop { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; }
-.line .head, .line .dot { fill: currentColor; }
-.line .mark { fill: var(--zw); fill-opacity: .5; }
-.line .ring { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 3 3; }
-.line .lab {
+.line .tick-lab { fill: var(--board-muted); font: 500 calc(15px * var(--u)) var(--mono); text-anchor: middle; }
+.board .hop { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.board .mark { fill: var(--zw); fill-opacity: .5; }
+/* size against time */
+.graph .tick-lab { fill: var(--board-muted); font: 500 calc(12px * var(--u)) var(--mono); dominant-baseline: central; }
+.graph .tick-lab.y { text-anchor: end; }
+.graph .tick-lab.x { text-anchor: middle; }
+.graph .ax-lab.y { text-anchor: start; }
+.graph .ax-lab.x { text-anchor: end; }
+.board .curve { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
+.board .stair { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; }
+.board .ehat { fill: none; stroke: currentColor; stroke-width: 2; }
+.board .off { fill: var(--zw); font: 500 calc(14px * var(--u)) var(--mono); dominant-baseline: central; }
+.board .grid { stroke: var(--grid); stroke-width: 1; }
+.board .axis { stroke: var(--axis); stroke-width: 1.5; }
+.plane .tick-lab { fill: var(--board-muted); font: 500 calc(12px * var(--u)) var(--mono); }
+.board .ax-lab { fill: var(--board-muted); font: italic 400 calc(16px * var(--u)) var(--serif); }
+.board .unit { fill: none; stroke: var(--axis); stroke-width: 1.25; stroke-dasharray: 3 4; }
+.board .orbit { fill: none; stroke: var(--axis); stroke-width: 1; stroke-dasharray: 2 5; }
+.board .ray { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.board .thin { stroke: currentColor; stroke-width: 1.25; stroke-opacity: .55; }
+.board .faint { fill: none; stroke: currentColor; stroke-width: 1; stroke-opacity: .35; stroke-dasharray: 3 5; }
+.board .leg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-dasharray: 5 4; stroke-opacity: .85; }
+.board .tick { stroke: currentColor; stroke-width: 1.5; }
+.board .arc { fill: none; stroke: currentColor; stroke-width: 2; }
+.board .head, .board .dot { fill: currentColor; }
+.board .ring { fill: none; stroke: currentColor; stroke-width: 2; }
+.board .lab {
   fill: currentColor;
-  font: 700 19px var(--sans);
+  font: 700 calc(16px * var(--u)) var(--sans);
   text-anchor: middle;
   dominant-baseline: central;
   paint-order: stroke;
@@ -168,39 +335,11 @@ h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
   stroke-linejoin: round;
   pointer-events: none;
 }
-.line .lab.var { font: italic 400 24px var(--serif); }
-.line .lab.small { font: 500 16px var(--mono); }
-.plane .grid { stroke: var(--grid); stroke-width: 1; }
-.plane .axis { stroke: var(--axis); stroke-width: 1.5; }
-.plane .tick-lab { fill: var(--board-muted); font: 500 11px var(--mono); }
-.plane .ax-lab { fill: var(--board-muted); font: italic 400 15px var(--serif); }
-.plane .unit { fill: none; stroke: var(--axis); stroke-width: 1.25; stroke-dasharray: 3 4; }
-.plane .orbit { fill: none; stroke: var(--axis); stroke-width: 1; stroke-dasharray: 2 5; }
-.plane .ray { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; }
-.plane .thin { stroke: currentColor; stroke-width: 1.25; stroke-opacity: .55; }
-.plane .dash { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 4 4; }
-.plane .faint { fill: none; stroke: currentColor; stroke-width: 1; stroke-opacity: .35; stroke-dasharray: 3 5; }
-.plane .leg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-dasharray: 5 4; stroke-opacity: .85; }
-.plane .tri { fill: currentColor; fill-opacity: .13; stroke: currentColor; stroke-opacity: .55; stroke-width: 1.25; stroke-dasharray: 4 4; }
-.plane .tgrid { stroke: currentColor; stroke-opacity: .2; stroke-width: 1; }
-.plane .taxis { stroke: currentColor; stroke-opacity: .65; stroke-width: 1.5; }
-.plane .tick { stroke: currentColor; stroke-width: 1.5; }
-.plane .arc { fill: none; stroke: currentColor; stroke-width: 2; }
-.plane .head, .plane .dot { fill: currentColor; }
-.plane .ring { fill: none; stroke: currentColor; stroke-width: 2; }
-.plane .lab {
-  fill: currentColor;
-  font: 700 14px var(--sans);
-  text-anchor: middle;
-  dominant-baseline: central;
-  paint-order: stroke;
-  stroke: var(--board-deep);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-.plane .lab.var { font: italic 400 17px var(--serif); }
-.plane .lab.small { font: 500 11px var(--mono); }
+.board .lab.var { font: italic 400 calc(21px * var(--u)) var(--serif); }
+.board .lab.small { font: 500 calc(13px * var(--u)) var(--mono); }
+.line .lab { font-size: calc(18px * var(--u)); }
+.line .lab.var { font-size: calc(24px * var(--u)); }
+.line .lab.small { font-size: calc(15px * var(--u)); }
 
 .handle { cursor: grab; outline: none; touch-action: none; }
 .handle.drag { cursor: grabbing; }
@@ -219,12 +358,13 @@ h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
   border: 1px solid var(--board-edge);
   border-radius: 6px;
   padding: .35rem .85rem;
-  min-height: 42px;
+  min-height: 44px;
   min-width: 44px;
   cursor: pointer;
 }
-.btn .v { font-size: 1.15em; }
+.btn:hover { border-color: var(--board-muted); }
 .btn:disabled { opacity: .45; cursor: default; }
+.btn kbd { margin-left: .45em; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .chips button {
   font: 500 .88rem var(--mono);
@@ -233,9 +373,11 @@ h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
   border: 1px solid var(--board-edge);
   border-radius: 999px;
   padding: 0 .75rem;
-  min-height: 36px;
+  min-height: 40px;
+  min-width: 40px;
   cursor: pointer;
 }
+.chips button:hover { color: var(--board-ink); border-color: var(--board-muted); }
 .chips button[aria-pressed="true"] { color: var(--board-deep); background: var(--w); border-color: var(--w); }
 
 .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--board-edge); border-radius: 6px; overflow: hidden; }
@@ -244,117 +386,87 @@ h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
   color: var(--board-muted);
   background: transparent;
   border: 0;
-  padding: .4rem .85rem;
-  min-height: 42px;
+  padding: .4rem .75rem;
+  min-height: 44px;
+  min-width: 44px;
   cursor: pointer;
 }
 .seg button + button { border-left: 1px solid var(--board-edge); }
 .seg button[aria-pressed="true"] { background: var(--board-edge); color: var(--board-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.row > .lbl { font-size: .92rem; color: var(--board-muted); }
 
 .slider { display: flex; align-items: center; gap: .6rem; }
-.slider label { font-size: .92rem; color: var(--board-muted); white-space: nowrap; min-width: 4.2rem; }
-.slider input { flex: 1; min-width: 0; margin: 0; accent-color: var(--zw); }
-.long-labels .slider label { min-width: 5.6rem; }
-.slider output { font: 500 .88rem var(--mono); white-space: nowrap; min-width: 6.5rem; text-align: right; }
-.check { display: flex; align-items: center; gap: .5rem; font-size: .95rem; min-height: 36px; cursor: pointer; }
-.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--zw); }
-.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+.slider label { font-size: .92rem; color: var(--board-muted); white-space: nowrap; min-width: 4.6rem; }
+.long-labels .slider label, .slider.long label { min-width: 6rem; }
+.slider input { flex: 1; min-width: 0; margin: 0; height: 40px; accent-color: var(--zw); }
+.slider input:disabled { opacity: .45; }
+.slider output { font: 500 .88rem var(--mono); white-space: nowrap; min-width: var(--ow, 12ch); text-align: right; }
+.sliders { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; }
 
-/* ---------- Readouts ---------- */
-.pair { margin: 0; display: grid; gap: .35rem; }
-.pair > div { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: baseline; gap: .6rem; }
-.pair dt { font: italic 400 1.25rem/1 var(--serif); text-align: right; }
-.pair dd { margin: 0; font: 500 1rem var(--mono); overflow-wrap: anywhere; }
-.pair dd small { display: block; font: 400 .9rem var(--sans); color: var(--board-muted); }
-.pair.wide > div { grid-template-columns: 4.6rem minmax(0, 1fr); }
-.pair.wide dt { font: 700 .8rem var(--sans); text-transform: uppercase; letter-spacing: .06em; }
-.pair.wide dt.sym { font: italic 400 1.25rem/1 var(--serif); text-transform: none; letter-spacing: 0; }
+.say { margin: 0; font-size: .98rem; }
+.say b { font-weight: 700; }
 
 .work {
-  font: 500 .95rem/1.7 var(--mono);
+  font: 500 .9rem/1.6 var(--mono);
   background: var(--board-deep);
   border: 1px solid var(--board-edge);
   border-radius: 8px;
-  padding: .55rem .75rem;
+  padding: .5rem .75rem;
   overflow-x: auto;
 }
 .work div { white-space: nowrap; }
-.work.wrap div { white-space: normal; }
-.work .why { color: var(--board-muted); font: 400 .88rem var(--sans); margin-left: .5rem; }
-.work h3 { font: 700 .75rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--board-muted); margin: .2rem 0 .1rem; }
-.work h3:not(:first-child) { margin-top: .7rem; }
+.work .why { display: block; color: var(--board-muted); font: 400 .85rem/1.35 var(--sans); white-space: normal; margin-bottom: .15rem; }
+.work h3 { font: 700 .72rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--board-muted); margin: .15rem 0 .1rem; }
+.work h3:not(:first-child) { margin-top: .55rem; }
 
-
+/* each piece of a walk, first few and last */
 .table-wrap { overflow-x: auto; }
-table.polar { width: 100%; border-collapse: collapse; font: 500 .95rem var(--mono); }
-.polar th, .polar td { padding: .3rem .4rem; text-align: right; vertical-align: top; border-bottom: 1px solid var(--board-edge); }
-.polar thead th { font: 700 .75rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--board-muted); }
-.polar tbody th { font: italic 400 1.2rem/1.1 var(--serif); text-align: left; }
-.polar td { white-space: nowrap; }
-.polar td:nth-child(2) { text-align: left; }
-.polar small { display: block; font: 400 .78rem var(--mono); color: var(--board-muted); white-space: nowrap; }
-.polar tr:last-child th, .polar tr:last-child td { border-bottom: 0; }
-@media (max-width: 480px) {
-  table.polar { font-size: .85rem; }
-  .polar th, .polar td { padding: .3rem .25rem; }
-  .polar small { font-size: .72rem; }
-}
-
-
-.note { margin: 0; font-size: .95rem; color: var(--board-muted); }
-.note b { color: var(--board-ink); }
-
-/* ---------- Prose ---------- */
-.notes { max-width: 66ch; margin-top: 2.25rem; }
-.notes li { margin-bottom: .6rem; }
-.notes code { font: 500 .92em var(--mono); white-space: nowrap; }
-.sources { max-width: 66ch; margin-top: 2.25rem; color: var(--muted); font-size: .92rem; }
-.sources h2 { color: var(--ink); }
-.sources li { margin-bottom: .45rem; }
-
-.pieces { width: 100%; border-collapse: collapse; font: 500 .9rem var(--mono); }
-.pieces caption { font: 700 .75rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--board-muted); text-align: left; padding-bottom: .3rem; }
-.pieces th, .pieces td { padding: .25rem .4rem; text-align: right; border-bottom: 1px solid var(--board-edge); white-space: nowrap; }
-.pieces thead th { font: 700 .72rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--board-muted); }
+.pieces { width: 100%; border-collapse: collapse; font: 500 .88rem var(--mono); }
+.pieces caption { font: 700 .72rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--board-muted); text-align: left; padding-bottom: .3rem; }
+.pieces th, .pieces td { padding: .22rem .4rem; text-align: right; border-bottom: 1px solid var(--board-edge); white-space: nowrap; }
+.pieces thead th { font: 700 .7rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--board-muted); }
 .pieces td:first-child { color: var(--board-muted); }
 .pieces tr:last-child td { border-bottom: 0; }
 #ei-work td { white-space: normal; }
 #ei-work .nw { white-space: nowrap; }
-.line .ehat { fill: none; stroke: currentColor; stroke-width: 2; }
-.line .mark { fill: var(--zw); fill-opacity: .5; }
-.line .off { fill: var(--zw); font: 500 14px var(--mono); dominant-baseline: central; }
 
-/* ---------- Bigger boards ---------- */
-/* the board and, on a wide screen, a button under it that spreads the station across the window */
-.board-box { display: grid; gap: .4rem; min-width: 0; }
-.grow { display: none; }
-@media (min-width: 801px) {
-  .grow {
-    display: grid;
-    place-items: center;
-    justify-self: end;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    color: var(--board-muted);
-    background: transparent;
-    border: 1px solid var(--board-edge);
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  .grow:hover { color: var(--board-ink); border-color: var(--board-muted); }
-  .grow[aria-pressed="true"] { color: var(--board-ink); background: var(--board-edge); }
-  .grow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .grow .in, .grow[aria-pressed="true"] .out { display: none; }
-  .grow[aria-pressed="true"] .in { display: inline; }
-  /* the board stays in view while the controls and readouts beside it scroll past */
-  .split > .board-box { position: sticky; top: 1rem; }
-  /* enlarged, the station spreads past the page's column to nearly the whole window */
-  .panel:has(> .split.big) { --bw: min(1640px, 100vw - 2rem); width: var(--bw); margin-left: calc((100% - var(--bw)) / 2); }
-  /* the board is as tall as the window allows, and the controls and readouts keep their place beside it */
-  .split.big { grid-template-columns: minmax(0, calc((100dvh - 5.5rem) * var(--ar))) minmax(18rem, 26rem); justify-content: center; }
-  .split.big .board-box > svg { max-width: none; }
+/* what each symbol in e^iθ does */
+.pair { margin: 0; display: grid; gap: .45rem; }
+.pair > div { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; gap: .6rem; }
+.pair dt { font: italic 400 1.25rem/1 var(--serif); text-align: right; }
+.pair dd { margin: 0; font: 500 .95rem var(--mono); overflow-wrap: anywhere; }
+.pair dd small { display: block; font: 400 .88rem/1.35 var(--sans); color: var(--board-muted); }
+
+/* ---------- Notes, and the info window ---------- */
+.prose-scene { position: absolute; inset: 0; overflow-y: auto; padding: 1.2rem 1.1rem 3rem; }
+.prose { max-width: 68ch; margin: 0 auto; }
+.prose h2 { font: 400 1.75rem/1.2 var(--serif); margin: 2.2rem 0 .6rem; }
+.prose section:first-child h2 { margin-top: 0; }
+.prose .howto { color: var(--muted); font-size: .97rem; }
+.prose li { margin-bottom: .6rem; }
+.prose .sources { color: var(--muted); font-size: .93rem; }
+.prose .sources h2 { color: var(--ink); }
+.prose .sources li { margin-bottom: .45rem; }
+
+dialog.info-box {
+  width: min(42rem, 100vw - 1.5rem);
+  max-height: min(86dvh, 54rem);
+  padding: 0;
+  color: var(--ink);
+  background: var(--plate);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .5);
 }
+dialog.info-box::backdrop { background: var(--shade); }
+.info-inner { padding: 1.1rem 1.3rem 1.3rem; }
+.info-inner header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+.info-inner h2 { font: 400 1.6rem/1.2 var(--serif); margin: .3rem 0 0; }
+.info-inner .station { display: block; font: 700 .75rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.info-inner p { margin: 0 0 .8rem; }
+.info-inner a { color: inherit; }
+.close { flex: none; font-size: .9rem; min-height: 40px; color: var(--ink); border-color: var(--line); }
 
 @media (prefers-reduced-motion: reduce) {
   .handle .halo { transition: none; }
@@ -384,294 +496,429 @@ table.polar { width: 100%; border-collapse: collapse; font: 500 .95rem var(--mon
         async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <a class="back" href="/">The Cabinet of Curios</a>
-  <h1>The Number <span class="v">e</span></h1>
-  <p class="lede">Grow 1 by all of itself and you get 2. Grow it in smaller and smaller pieces, each building on the last, and you get a little more every time, but never more than 2.71828…. That number is <span class="v">e</span>. Start on the number line, where <span class="v">e</span> and its powers come from, then push sideways into the plane of <a href="/complex-numbers/">complex numbers</a>, where the same recipe walks around a circle.</p>
+<div class="app">
+  <header class="bar">
+    <a class="back" href="/"><span class="long">The Cabinet of Curios</span><span class="short" aria-hidden="true">Cabinet</span></a>
+    <h1>The Number <span class="v">e</span></h1>
+    <nav class="tabs" role="tablist" aria-label="Stations" id="tabs">
+      <button type="button" role="tab" id="tab-1" aria-controls="scene-1"><span class="n">1</span><span class="t">Growth on growth</span></button>
+      <button type="button" role="tab" id="tab-2" aria-controls="scene-2"><span class="n">2</span><span class="t">As fast as it is big</span></button>
+      <button type="button" role="tab" id="tab-3" aria-controls="scene-3"><span class="n">3</span><span class="t">Powers of <span class="v">e</span></span></button>
+      <button type="button" role="tab" id="tab-4" aria-controls="scene-4"><span class="n">4</span><span class="t">One sideways piece</span></button>
+      <button type="button" role="tab" id="tab-5" aria-controls="scene-5"><span class="n">5</span><span class="t"><span class="v">e</span><sup><span class="v">i</span></sup></span></button>
+      <button type="button" role="tab" id="tab-6" aria-controls="scene-6"><span class="n">6</span><span class="t">Push sideways</span></button>
+      <button type="button" role="tab" id="tab-7" aria-controls="scene-7"><span class="n">7</span><span class="t">Wrap the line</span></button>
+      <button type="button" role="tab" id="tab-8" aria-controls="scene-8"><span class="n">8</span><span class="t">Reading <span class="v">e</span><sup><span class="v">iθ</span></sup></span></button>
+      <button type="button" role="tab" id="tab-9" aria-controls="scene-9"><span class="n">9</span><span class="t">Both at once</span></button>
+      <button type="button" role="tab" id="tab-10" aria-controls="scene-10"><span class="n" aria-hidden="true">≡</span><span class="t">Notes</span></button>
+    </nav>
+  </header>
 
-  <!-- 1. Growth on growth -->
-  <section class="panel" aria-labelledby="g-h">
-    <div class="panel-head">
-      <p class="station">Station 1</p>
-      <h2 id="g-h">Growth on growth</h2>
-      <p>Start at 1 and grow it by all of itself in one step: you land on 2. Now split that growth into <span class="v">n</span> pieces. Each piece multiplies by 1 + 1/<span class="v">n</span>, so it adds 1/<span class="v">n</span> of whatever you have <b>now</b>, including what the earlier pieces added. That growth on growth lands you a little further every time you split it finer. Every landing leaves a mark. Zoom in as the marks bunch up: they crowd toward 2.71828…, but never get past it. <b>That number is <span class="v">e</span>.</b></p>
-    </div>
-    <div class="split tall">
-      <svg class="line" id="line1" role="img" aria-label="A number line from 1, with hops of 1 plus 1 over n, landing just short of e"></svg>
-      <div class="side">
-        <div class="stack">
-          <div class="slider">
-            <label for="g-n">Pieces <span class="v">n</span></label>
-            <input type="range" id="g-n" min="0" max="16" step="1" value="0">
-            <output id="g-nOut" for="g-n"></output>
-          </div>
+  <main class="stage">
+    <!-- 1. Growth on growth -->
+    <section class="scene" id="scene-1" role="tabpanel" aria-labelledby="g-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 1</span>
+        <h2 id="g-h">Growth on growth</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Start at 1 and grow it by all of itself in one step: you land on 2. Now split that growth into <span class="v">n</span> pieces. Each piece multiplies by 1 + 1/<span class="v">n</span>, so it also grows what the earlier pieces added. Add pieces and watch how much further each split takes you.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="g-read"></div>
+        <div class="area"><svg class="board line" id="line1" role="img" aria-label="A number line from 1, with hops of 1 plus 1 over n, landing just short of e"></svg></div>
+      </div>
+      <div class="tray">
+        <div class="slider">
+          <label for="g-n">Pieces <span class="v">n</span></label>
+          <input type="range" id="g-n" min="0" max="16" step="1" value="0">
+          <output id="g-nOut" for="g-n" style="--ow: 16ch"></output>
         </div>
-        <div class="zoom-row">
-          <span class="note">Zoom</span>
+        <div class="row">
+          <span class="lbl">Zoom</span>
           <div class="seg" role="group" aria-label="Zoom" id="g-zoom"></div>
         </div>
-        <dl class="pair wide" id="g-out"></dl>
-        <div class="table-wrap"><table class="pieces" id="g-work"></table></div>
-        <p class="note" id="g-note"></p>
+        <div class="work" id="g-step"></div>
+        <div class="table-wrap" id="g-work"></div>
+        <p class="say" id="g-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 2. Powers of e -->
-  <section class="panel" aria-labelledby="p-h">
-    <div class="panel-head">
-      <p class="station">Station 2</p>
-      <h2 id="p-h">Powers of <span class="v">e</span></h2>
-      <p>The recipe takes any push <span class="v">x</span>, not just 1: multiply by 1 + <span class="v">x</span>/<span class="v">n</span>, <span class="v">n</span> times. Push by 2 and look halfway. The first half of the steps push by 1 in <span class="v">n</span>/2 pieces, which is exactly Station 1's recipe, so they land near <span class="v">e</span>. The second half do it again from there. So you land near <span class="v">e</span> × <span class="v">e</span>, and the recipe settles on <b><span class="v">e</span><sup><span class="v">x</span></sup>, <span class="v">e</span> raised to the power <span class="v">x</span></b>. Pushes add while the results multiply.</p>
-    </div>
-    <div class="split tall">
-      <svg class="line" id="line2" role="img" aria-label="A number line from 1, with hops of 1 plus x over n, landing near e to the x"></svg>
-      <div class="side">
+    <!-- 2. Growing as fast as you are big -->
+    <section class="scene" id="scene-2" role="tabpanel" aria-labelledby="d-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 2</span>
+        <h2 id="d-h">As fast as it is big</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Station 1's pieces, spread across time. Each one grows as fast as you were big when it began, then falls behind. The teal curve never does: it always grows exactly as fast as it is big. Drag along it.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="d-read"></div>
+        <div class="area"><svg class="board graph grabby" id="graphD" role="group" aria-label="Size against time from 1: a staircase of pieces, each growing at the speed it had when it began, under a smooth curve that always grows as fast as it is big and reaches e at time 1"></svg></div>
+      </div>
+      <div class="tray">
+        <div class="slider">
+          <label for="d-n">Pieces <span class="v">n</span></label>
+          <input type="range" id="d-n" min="0" max="9" step="1" value="3">
+          <output id="d-nOut" for="d-n" style="--ow: 16ch"></output>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn" id="d-more" aria-pressed="false" aria-keyshortcuts="K">Keep going to time 2<kbd>K</kbd></button>
+        </div>
+        <div class="work" id="d-step"></div>
+        <p class="say" id="d-note"></p>
+      </div>
+    </section>
+
+    <!-- 3. Powers of e -->
+    <section class="scene" id="scene-3" role="tabpanel" aria-labelledby="p-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 3</span>
+        <h2 id="p-h">Powers of <span class="v">e</span></h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Station 2 ran for time 2 and landed on <span class="v">e</span> × <span class="v">e</span>. Station 1's recipe can do that in one go: push by any amount <span class="v">x</span>, multiplying by 1 + <span class="v">x</span>/<span class="v">n</span>, <span class="v">n</span> times. A push of 2 is two pushes of 1.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="p-read"></div>
+        <div class="area"><svg class="board line" id="line2" role="img" aria-label="A number line from 1, with hops of 1 plus x over n, landing near e to the x"></svg></div>
+      </div>
+      <div class="tray">
         <div class="chips" id="p-presets" role="group" aria-label="Set the push x to"></div>
-        <div class="stack">
+        <div class="sliders">
           <div class="slider">
             <label for="p-x">Push <span class="v">x</span></label>
             <input type="range" id="p-x" min="-1" max="3" step="0.05" value="2">
-            <output id="p-xOut" for="p-x"></output>
+            <output id="p-xOut" for="p-x" style="--ow: 9ch"></output>
           </div>
           <div class="slider">
             <label for="p-n">Pieces <span class="v">n</span></label>
             <input type="range" id="p-n" min="0" max="13" step="1" value="8">
-            <output id="p-nOut" for="p-n"></output>
+            <output id="p-nOut" for="p-n" style="--ow: 12ch"></output>
           </div>
         </div>
-        <dl class="pair wide" id="p-out"></dl>
-        <p class="note" id="p-note"></p>
+        <div class="work" id="p-step"></div>
+        <p class="say" id="p-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 3. One sideways piece -->
-  <section class="panel" aria-labelledby="o-h">
-    <div class="panel-head">
-      <p class="station">Station 3</p>
-      <h2 id="o-h">One sideways piece</h2>
-      <p>Every push so far went forward, along the number line. Stand a second number line upright through 0 and the line becomes a plane, the plane of <a href="/complex-numbers/">complex numbers</a>, where multiplying by <span class="v">i</span> turns a number a quarter turn. Now push sideways. Split a push of <span class="v">iθ</span> into <span class="v">n</span> pieces, and each piece multiplies by 1 + <span class="v">iθ</span>/<span class="v">n</span>. To see what one piece does, call wherever you are <span class="v">z</span>. Multiplying it out, <span class="v">z</span>(1 + <span class="v">iθ</span>/<span class="v">n</span>) = <span class="v">z</span> + (<span class="v">θ</span>/<span class="v">n</span>)<span class="v">iz</span>: you keep <span class="v">z</span> and add a small piece of <span class="v">iz</span>, which is <span class="v">z</span> turned a quarter turn. So the piece is <b>at right angles</b> to the line from 0 to <span class="v">z</span>, and it takes you to the amber point <span class="v">z′</span> = <span class="v">z</span>(1 + <span class="v">iθ</span>/<span class="v">n</span>). Drag <span class="v">z</span> anywhere and the piece turns with it. Slide <b>Pieces taken</b> to keep going: <span class="v">z′</span> becomes the new <span class="v">z</span>, and the next piece is at right angles to that, so it leans further round. The dashed circle runs through where you started. A pure turn would keep you on it, but every piece also stretches you a little, so the walk drifts outward. Then shrink the pieces with the <b>Piece size</b> slider: <b>a small sideways piece turns you by about its own size, in radians, and hardly stretches you at all.</b></p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="planeO" role="img" aria-label="A point z, the quarter-turned copy iz, and a small piece of iz added at right angles to z"></svg>
-      <div class="side">
-        <div class="stack long-labels">
+    <!-- 4. One sideways piece -->
+    <section class="scene" id="scene-4" role="tabpanel" aria-labelledby="o-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 4</span>
+        <h2 id="o-h">One sideways piece</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Drag <span class="v">z</span>, take more pieces, then make them smaller.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="o-read"></div>
+        <div class="area"><svg class="board plane grabby" id="planeO" role="group" aria-label="A point z, the quarter-turned copy iz, and a small piece of iz added at right angles to z"></svg></div>
+      </div>
+      <div class="tray">
+        <div class="sliders long-labels">
           <div class="slider">
             <label for="o-size">Piece size</label>
             <input type="range" id="o-size" min="0" max="7" step="1" value="5">
-            <output id="o-sizeOut" for="o-size"></output>
+            <output id="o-sizeOut" for="o-size" style="--ow: 10ch"></output>
           </div>
           <div class="slider">
             <label for="o-m">Pieces taken</label>
             <input type="range" id="o-m" min="0" max="14" step="1" value="0">
-            <output id="o-mOut" for="o-m"></output>
+            <output id="o-mOut" for="o-m" style="--ow: 10ch"></output>
           </div>
         </div>
-        <div class="btns">
-          <button type="button" class="btn" id="o-reset">Reset</button>
-        </div>
-        <dl class="pair wide" id="o-out"></dl>
-        <p class="note" id="o-note"></p>
+        <div class="btns"><button type="button" class="btn" id="o-reset" aria-keyshortcuts="R">Reset<kbd>R</kbd></button></div>
+        <div class="work" id="o-work"></div>
+        <p class="say" id="o-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 4. e^i -->
-  <section class="panel" aria-labelledby="ei-h">
-    <div class="panel-head">
-      <p class="station">Station 4</p>
-      <h2 id="ei-h"><span class="v">e</span><sup><span class="v">i</span></sup>: Station 1, sideways</h2>
-      <p>Station 1 started at 1 and multiplied by 1 + 1/<span class="v">n</span>, <span class="v">n</span> times, so each piece added 1/<span class="v">n</span> of what you had. Change just one thing: make each piece <span class="v">i</span>/<span class="v">n</span> of what you have, and multiply by 1 + <span class="v">i</span>/<span class="v">n</span> instead. Each piece is now 1/<span class="v">n</span> of where you are, turned a quarter turn, so it pushes sideways, and Station 3 showed that it turns you by about 1/<span class="v">n</span> of a radian. All <span class="v">n</span> pieces together turn you about 1 radian. It's Station 2's recipe with <span class="v">x</span> = <span class="v">i</span>, so the sideways walk settles on <b><span class="v">e</span><sup><span class="v">i</span></sup> ≈ 0.5403 + 0.8415<span class="v">i</span></b>, one radian round the circle. There's no π in it. Both walks below use the same <span class="v">n</span>: the forward one is Station 1's, heading for <span class="v">e</span>.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="planeEi" role="img" aria-label="Two walks from 1 with the same number of pieces: forward along the number line toward e, and sideways around the circle toward e to the i"></svg>
-      <div class="side">
-        <div class="stack">
-          <div class="slider">
-            <label for="ei-n">Pieces <span class="v">n</span></label>
-            <input type="range" id="ei-n" min="0" max="13" step="1" value="0">
-            <output id="ei-nOut" for="ei-n"></output>
-          </div>
-        </div>
-        <dl class="pair wide" id="ei-out"></dl>
-        <div class="table-wrap"><table class="pieces" id="ei-work"></table></div>
-        <p class="note" id="ei-note"></p>
+    <!-- 5. e^i -->
+    <section class="scene" id="scene-5" role="tabpanel" aria-labelledby="ei-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 5</span>
+        <h2 id="ei-h"><span class="v">e</span><sup><span class="v">i</span></sup>: Station 1, sideways</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Add pieces to both walks: forward to <span class="v">e</span>, sideways to <span class="v">e</span><sup><span class="v">i</span></sup>.</p>
       </div>
-    </div>
-  </section>
+      <div class="screen">
+        <div class="readings" id="ei-read"></div>
+        <div class="area"><svg class="board plane" id="planeEi" role="img" aria-label="Two walks from 1 with the same number of pieces: forward along the number line toward e, and sideways around the circle toward e to the i"></svg></div>
+      </div>
+      <div class="tray">
+        <div class="slider">
+          <label for="ei-n">Pieces <span class="v">n</span></label>
+          <input type="range" id="ei-n" min="0" max="13" step="1" value="0">
+          <output id="ei-nOut" for="ei-n" style="--ow: 13ch"></output>
+        </div>
+        <div class="work" id="ei-step"></div>
+        <div class="table-wrap" id="ei-work"></div>
+        <p class="say" id="ei-note"></p>
+      </div>
+    </section>
 
-  <!-- 5. Push sideways -->
-  <section class="panel" aria-labelledby="s-h">
-    <div class="panel-head">
-      <p class="station">Station 5</p>
-      <h2 id="s-h">Push sideways</h2>
-      <p>Station 2 took Station 1's recipe and pushed by any <span class="v">x</span>. Do the same with Station 4: push sideways by <span class="v">iθ</span>, so each of the <span class="v">n</span> pieces multiplies by 1 + <span class="v">iθ</span>/<span class="v">n</span>. Each piece turns you about <span class="v">θ</span>/<span class="v">n</span> radians, so together they walk a distance <span class="v">θ</span> round the circle of radius 1, and as <span class="v">n</span> grows the walk settles on <span class="v">e</span><sup><span class="v">iθ</span></sup>. With a few pieces, a small square at each corner marks the right angle. Pushes add while results multiply, just as in Station 2. A push of 2<span class="v">i</span> is two pushes of <span class="v">i</span> in a row, so <span class="v">e</span><sup>2<span class="v">i</span></sup> = <span class="v">e</span><sup><span class="v">i</span></sup> × <span class="v">e</span><sup><span class="v">i</span></sup>, two radians round. Halfway round the circle is π radians, so a push of <span class="v">i</span>π lands on −1.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="plane3" role="img" aria-label="Successive powers of one plus i theta over n, curling from 1 around the unit circle toward e to the i theta"></svg>
-      <div class="side">
+    <!-- 6. Push sideways -->
+    <section class="scene" id="scene-6" role="tabpanel" aria-labelledby="s-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 6</span>
+        <h2 id="s-h">Push sideways</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Pick a push <span class="v">θ</span>, then add pieces until the walk hugs the circle.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="s-read"></div>
+        <div class="area"><svg class="board plane" id="plane3" role="img" aria-label="Successive powers of one plus i theta over n, curling from 1 around the unit circle toward e to the i theta"></svg></div>
+      </div>
+      <div class="tray">
         <div class="chips" id="s-presets" role="group" aria-label="Set the push θ to"></div>
-        <div class="stack">
+        <div class="sliders">
           <div class="slider">
             <label for="s-n">Pieces <span class="v">n</span></label>
             <input type="range" id="s-n" min="0" max="13" step="1" value="0">
-            <output id="s-nOut" for="s-n"></output>
+            <output id="s-nOut" for="s-n" style="--ow: 12ch"></output>
           </div>
           <div class="slider">
             <label for="s-th">Push <span class="v">θ</span></label>
             <input type="range" id="s-th" min="0" max="360" step="1" value="90">
-            <output id="s-thOut" for="s-th"></output>
+            <output id="s-thOut" for="s-th" style="--ow: 15ch"></output>
           </div>
         </div>
-        <dl class="pair wide" id="s-out"></dl>
-        <p class="note" id="s-note"></p>
+        <div class="work" id="s-step"></div>
+        <p class="say" id="s-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 6. Wrap the line around the circle -->
-  <section class="panel" aria-labelledby="w-h">
-    <div class="panel-head">
-      <p class="station">Station 6</p>
-      <h2 id="w-h">Wrap the line around the circle</h2>
-      <p>Each sideways piece is at right angles to the line from 0, so it slides along the circle instead of away from it. Pushing sideways by <span class="v">θ</span> walks a distance <span class="v">θ</span> around the circle. So here is <span class="v">e</span><sup><span class="v">iθ</span></sup> without any pieces: take the number line from 0 to <span class="v">θ</span>, stand it up at 1, and wrap it around the circle. Every number <span class="v">t</span> on it lands on <span class="v">e</span><sup><span class="v">it</span></sup>. The circle is 2π around, so π/2 reaches a quarter of the way, at <span class="v">i</span>, and π reaches exactly halfway, at −1. Halfway is two quarter turns, so <b><span class="v">e</span><sup><span class="v">iπ</span></sup> = <span class="v">i</span> × <span class="v">i</span> = −1</b>, which is Euler's identity, <span class="v">e</span><sup><span class="v">iπ</span></sup> + 1 = 0.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="plane4" role="img" aria-label="The number line from 0 to theta, standing up at 1 and wrapping around the unit circle"></svg>
-      <div class="side">
+    <!-- 7. Wrap the line around the circle -->
+    <section class="scene" id="scene-7" role="tabpanel" aria-labelledby="w-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 7</span>
+        <h2 id="w-h">Wrap the line around the circle</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Press Wrap it, or bend the line yourself.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="w-read"></div>
+        <div class="area"><svg class="board plane" id="plane4" role="img" aria-label="The number line from 0 to theta, standing up at 1 and wrapping around the unit circle"></svg></div>
+      </div>
+      <div class="tray">
         <div class="chips" id="w-presets" role="group" aria-label="Set the length θ to"></div>
-        <div class="stack">
+        <div class="sliders">
           <div class="slider">
             <label for="w-th">Length <span class="v">θ</span></label>
             <input type="range" id="w-th" min="0" max="360" step="1" value="180">
-            <output id="w-thOut" for="w-th"></output>
+            <output id="w-thOut" for="w-th" style="--ow: 15ch"></output>
           </div>
           <div class="slider">
             <label for="w-wrap">Wrap</label>
             <input type="range" id="w-wrap" min="0" max="100" step="1" value="0">
-            <output id="w-wrapOut" for="w-wrap"></output>
+            <output id="w-wrapOut" for="w-wrap" style="--ow: 5ch"></output>
           </div>
         </div>
-        <div class="btns">
-          <button type="button" class="btn" id="w-play">Wrap it</button>
-        </div>
-        <dl class="pair wide" id="w-out"></dl>
-        <p class="note" id="w-note"></p>
+        <div class="btns"><button type="button" class="btn" id="w-play" aria-keyshortcuts="W"><span id="w-playLabel">Wrap it</span><kbd>W</kbd></button></div>
+        <p class="say" id="w-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 7. Reading e^iθ -->
-  <section class="panel" aria-labelledby="r-h">
-    <div class="panel-head">
-      <p class="station">Station 7</p>
-      <h2 id="r-h">Reading <span class="v">e</span><sup><span class="v">iθ</span></sup></h2>
-      <p>Stations 5 and 6 found the same thing two ways. Put plainly, <b><span class="v">e</span><sup><span class="v">iθ</span></sup> is where you end up after walking a distance <span class="v">θ</span> round the circle from 1.</b> Nothing gets added to 1. You only ever multiply, and each symbol has its own job. <span class="v">i</span> sets the direction, <span class="v">θ</span> sets how far, π comes from the circle, and <span class="v">e</span> names where you land. Walk the circle and the readout shows each one at work.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="planeR" role="img" aria-label="A walk of length theta around the unit circle from 1, with an arrow showing the sideways direction i times where you are"></svg>
-      <div class="side">
+    <!-- 8. Reading e^iθ -->
+    <section class="scene" id="scene-8" role="tabpanel" aria-labelledby="r-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 8</span>
+        <h2 id="r-h">Reading <span class="v">e</span><sup><span class="v">iθ</span></sup></h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Walk the circle and see what each symbol does.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="r-read"></div>
+        <div class="area"><svg class="board plane" id="planeR" role="img" aria-label="A walk of length theta around the unit circle from 1, with an arrow showing the sideways direction i times where you are"></svg></div>
+      </div>
+      <div class="tray">
         <div class="chips" id="r-presets" role="group" aria-label="Set the walk θ to"></div>
-        <div class="stack">
-          <div class="slider">
-            <label for="r-th">Walk <span class="v">θ</span></label>
-            <input type="range" id="r-th" min="0" max="360" step="1" value="120">
-            <output id="r-thOut" for="r-th"></output>
-          </div>
+        <div class="slider">
+          <label for="r-th">Walk <span class="v">θ</span></label>
+          <input type="range" id="r-th" min="0" max="360" step="1" value="120">
+          <output id="r-thOut" for="r-th" style="--ow: 15ch"></output>
         </div>
-        <div class="btns">
-          <button type="button" class="btn" id="r-play">Walk it</button>
-        </div>
+        <div class="btns"><button type="button" class="btn" id="r-play" aria-keyshortcuts="W">Walk it<kbd>W</kbd></button></div>
         <dl class="pair" id="r-out"></dl>
-        <p class="note" id="r-note"></p>
+        <p class="say" id="r-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 8. Both at once -->
-  <section class="panel" aria-labelledby="b-h">
-    <div class="panel-head">
-      <p class="station">Station 8</p>
-      <h2 id="b-h">Both at once</h2>
-      <p>Station 2 pushed forward and Station 5 pushed sideways. Push at a slant and you do both. Each piece multiplies by 1 + (<span class="v">a</span> + <span class="v">bi</span>)/<span class="v">n</span>: the forward part <span class="v">a</span> stretches and the sideways part <span class="v">b</span> turns. You land on <span class="v">e</span><sup><span class="v">a</span>+<span class="v">bi</span></sup>, stretched to <span class="v">e</span><sup><span class="v">a</span></sup> and turned <span class="v">b</span> radians, so <b><span class="v">e</span><sup><span class="v">a</span>+<span class="v">bi</span></sup> = <span class="v">e</span><sup><span class="v">a</span></sup> × <span class="v">e</span><sup><span class="v">bi</span></sup></b>, a stretch times a turn. In between, the walk spirals.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="plane5" role="img" aria-label="Successive powers of one plus a plus b i over n, from 1 toward e to the a plus b i"></svg>
-      <div class="side">
+    <!-- 9. Both at once -->
+    <section class="scene" id="scene-9" role="tabpanel" aria-labelledby="b-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 9</span>
+        <h2 id="b-h">Both at once</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Push forward and sideways together, and watch the walk spiral.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="b-read"></div>
+        <div class="area"><svg class="board plane" id="plane5" role="img" aria-label="Successive powers of one plus a plus b i over n, from 1 toward e to the a plus b i"></svg></div>
+      </div>
+      <div class="tray">
         <div class="chips" id="b-presets" role="group" aria-label="Set the push to"></div>
-        <div class="stack long-labels">
+        <div class="sliders long-labels">
           <div class="slider">
             <label for="b-a">Forward <span class="v">a</span></label>
             <input type="range" id="b-a" min="-1" max="2" step="0.05" value="1">
-            <output id="b-aOut" for="b-a"></output>
+            <output id="b-aOut" for="b-a" style="--ow: 9ch"></output>
           </div>
           <div class="slider">
             <label for="b-b">Sideways <span class="v">b</span></label>
             <input type="range" id="b-b" min="0" max="360" step="1" value="90">
-            <output id="b-bOut" for="b-b"></output>
+            <output id="b-bOut" for="b-b" style="--ow: 15ch"></output>
           </div>
           <div class="slider">
             <label for="b-n">Pieces <span class="v">n</span></label>
             <input type="range" id="b-n" min="0" max="13" step="1" value="8">
-            <output id="b-nOut" for="b-n"></output>
+            <output id="b-nOut" for="b-n" style="--ow: 12ch"></output>
           </div>
         </div>
-        <dl class="pair wide" id="b-out"></dl>
-        <p class="note" id="b-note"></p>
+        <div class="work" id="b-step"></div>
+        <p class="say" id="b-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="notes" aria-labelledby="notice-h">
-    <h2 id="notice-h">Things to notice</h2>
-    <ul>
-      <li><b><span class="v">e</span> grows at the rate of its own size.</b> Each piece adds 1/<span class="v">n</span> of what you have now, so the bigger you get, the faster you grow. That's why <span class="v">e</span> turns up wherever something grows or shrinks in proportion to how much there is: money earning interest, a population with room to spread, a cup of tea cooling toward room temperature.</li>
-      <li><b>The last piece adds about <span class="v">e</span> times the first.</b> In Station 1 the first of a million pieces adds a millionth of 1, and the last adds a millionth of nearly <span class="v">e</span>. Growth on growth, all the way up.</li>
-      <li><b>Pushes add, results multiply.</b> Pushing by 2 is pushing by 1 twice, so <span class="v">e</span><sup>2</sup> = <span class="v">e</span> × <span class="v">e</span>. The same rule works sideways: turning by <span class="v">θ</span> then by <span class="v">φ</span> is turning by <span class="v">θ</span> + <span class="v">φ</span>, so <span class="v">e</span><sup><span class="v">iθ</span></sup> × <span class="v">e</span><sup><span class="v">iφ</span></sup> = <span class="v">e</span><sup><span class="v">i</span>(<span class="v">θ</span>+<span class="v">φ</span>)</sup>. That's the complex numbers rule that angles add, written as powers.</li>
-      <li><b><span class="v">e</span><sup><span class="v">iθ</span></sup> isn't <span class="v">e</span> multiplied by itself <span class="v">iθ</span> times.</b> That has no meaning. For a complex power, the recipe is what the power means, and it earns the name by following the rule above.</li>
-      <li><b>Why radians.</b> Station 6 wraps the number line around a circle of radius 1, so a length along the line becomes the same length of arc. An angle measured by its arc on a circle of radius 1 is an angle in radians. In degrees the wrap would need stretching by π/180, which is why <span class="v">e</span><sup><span class="v">iθ</span></sup> = cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span> only works with <span class="v">θ</span> in radians.</li>
-      <li><b>Every number is a stretch and a turn.</b> Any complex number can be written <span class="v">r</span><span class="v">e</span><sup><span class="v">iθ</span></sup>: a length <span class="v">r</span> and an angle <span class="v">θ</span>. Multiplying two of them multiplies the lengths and adds the angles in one step.</li>
-      <li><b>Five numbers in one line.</b> <span class="v">e</span><sup><span class="v">iπ</span></sup> + 1 = 0 uses 0, 1, <span class="v">e</span>, <span class="v">i</span>, and π once each, and nothing else. Read through Station 6, it says something plainer: walk halfway round a circle and you face the other way.</li>
-    </ul>
-  </section>
-
-  <section class="notes" aria-labelledby="history-h">
-    <h2 id="history-h">A little history</h2>
-    <ul>
-      <li><b>Found before anyone noticed it.</b> In 1618 an appendix to an English edition of John Napier's work on logarithms gave a table of what we'd now call natural logarithms, logarithms to the base <span class="v">e</span>. (<a href="../logarithms/">Logarithms</a> explains what a logarithm counts.) It carried no author's name, though it was probably by William Oughtred, and nobody picked out the base as a number worth naming.</li>
-      <li><b>A question about interest.</b> Jacob Bernoulli worked on interest added more and more often: a year's interest of 100% added all at once, or in two halves, or monthly, or every instant. That's Station 1's recipe, (1 + 1/<span class="v">n</span>)<sup><span class="v">n</span></sup>. He published it in 1690 and showed that however often the interest is added, the total stays between 2 and 3.</li>
-      <li><b>Euler gave it its letter.</b> Leonhard Euler wrote <span class="v">e</span> for the number in a paper on firing cannons, written in 1727 or 1728 and not printed until 1862. He used it again in a letter to Christian Goldbach on 25 November 1731, and in print in his <i>Mechanica</i> of 1736. Nobody knows why he picked <span class="v">e</span>. It almost certainly wasn't for his own name.</li>
-      <li><b>The recipe, in Euler's words.</b> In his <i>Introductio in analysin infinitorum</i> of 1748, Euler wrote <span class="v">e</span> as (1 + 1/<span class="v">i</span>)<sup><span class="v">i</span></sup> and <span class="v">e</span><sup><span class="v">z</span></sup> as (1 + <span class="v">z</span>/<span class="v">i</span>)<sup><span class="v">i</span></sup>, Stations 1 and 2 with an infinitely large number of pieces. A chapter later he put a sideways push through the same recipe, (1 + <span class="v">v</span>√−1/<span class="v">i</span>)<sup><span class="v">i</span></sup>, and reached <span class="v">e</span><sup><span class="v">v</span>√−1</sup> = cos <span class="v">v</span> + √−1 sin <span class="v">v</span>, which is Station 5. His <span class="v">i</span> was that infinitely large number, not √−1. He only started writing <span class="v">i</span> for √−1 in 1777.</li>
-      <li><b>Nobody knows who first wrote <span class="v">e</span><sup><span class="v">iπ</span></sup> + 1 = 0.</b> Roger Cotes had the formula in a disguised form, in the language of logarithms, in 1714, and Euler published it plainly in 1748. Either one gives Euler's identity in a line, but the historian Robin Wilson found that neither seems to have written it down, and that it's unknown who first did.</li>
-      <li><b><span class="v">e</span> never settles into a pattern of digits.</b> Euler proved in 1737 that <span class="v">e</span> isn't a fraction, so its decimals never repeat. In 1873 Charles Hermite went further and proved that no equation with whole-number coefficients has <span class="v">e</span> as a solution, so <span class="v">e</span> is transcendental. It was the first number shown to be transcendental that wasn't built for the purpose.</li>
-    </ul>
-  </section>
-
-  <section class="sources" aria-labelledby="sources-h">
-    <h2 id="sources-h">Sources</h2>
-    <ul>
-      <li>John Napier, <i>A Description of the Admirable Table of Logarithmes</i>, translated by Edward Wright (London, 1618 edition), with its anonymous appendix.</li>
-      <li>Jacob Bernoulli, "Quaestiones nonnullae de usuris, cum solutione problematis de sorte alearum," <i>Acta Eruditorum</i> (May 1690), pp. 219–223.</li>
-      <li>Leonhard Euler, "Meditatio in experimenta explosione tormentorum nuper instituta" (written 1727 or 1728), printed in his <i>Opera postuma</i> (St Petersburg, 1862).</li>
-      <li>Leonhard Euler, letter to Christian Goldbach, 25 November 1731, in P. H. Fuss, ed., <i>Correspondance mathématique et physique</i>, volume 1 (St Petersburg, 1843), pp. 56–60.</li>
-      <li>Leonhard Euler, <i>Mechanica</i>, volume 1, chapter 2, §171 (St Petersburg, 1736).</li>
-      <li>Leonhard Euler, "De fractionibus continuis dissertatio" (presented 1737, printed 1744).</li>
-      <li>Leonhard Euler, <i>Introductio in analysin infinitorum</i>, volume 1, chapters 7 and 8 (Lausanne, 1748).</li>
-      <li>Leonhard Euler, "De formulis differentialibus angularibus maxime irrationalibus, quas tamen per logarithmos et arcus circulares integrare licet" (presented 1777, printed 1794), for <span class="v">i</span> as √−1.</li>
-      <li>Roger Cotes, "Logometria," <i>Philosophical Transactions of the Royal Society</i> (1714), reprinted in his <i>Harmonia mensurarum</i> (Cambridge, 1722).</li>
-      <li>Charles Hermite, "Sur la fonction exponentielle," <i>Comptes rendus de l'Académie des sciences</i> 77 (1873).</li>
-      <li>Eli Maor, <i>e: The Story of a Number</i> (Princeton University Press, 1994).</li>
-      <li>Robin Wilson, <i>Euler's Pioneering Equation: The Most Beautiful Theorem in Mathematics</i> (Oxford University Press, 2018), pp. 151–152.</li>
-      <li>J. J. O'Connor and E. F. Robertson, <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/e/">"The number e"</a>, MacTutor History of Mathematics.</li>
-    </ul>
-  </section>
+    <!-- Notes: the introduction, things to notice, history, and sources -->
+    <section class="prose-scene" id="scene-10" role="tabpanel" aria-labelledby="tab-10" hidden>
+      <div class="prose">
+        <section aria-labelledby="about-h">
+          <h2 id="about-h">About this exhibit</h2>
+          <!-- md: text.md#intro -->
+          <p class="lede">Grow 1 by all of itself and you get 2. Grow it in smaller and smaller pieces, each building on the last, and you get a little more every time, but never more than 2.71828…. That number is <span class="v">e</span>. Start on the number line, where <span class="v">e</span> and its powers come from, then push sideways into the plane of <a href="/complex-numbers/">complex numbers</a>, where the same recipe walks around a circle.</p>
+          <p class="howto">Pick a station from the row along the top, or press <kbd>N</kbd> and <kbd>B</kbd> to step through them. The <b>i</b> button beside each station's name, or <kbd>I</kbd>, explains it. Slide the controls in the tray beside each board. In Station 4, drag <span class="v">z</span>, or press anywhere on the board to bring it there. You can also reach it with <kbd>Tab</kbd> and nudge it with the arrow keys. Hold <kbd>Shift</kbd> for bigger steps.</p>
+          <!-- /md -->
+        </section>
+        <section aria-labelledby="notice-h">
+          <h2 id="notice-h">Things to notice</h2>
+          <!-- md: text.md#notes -->
+          <ul>
+            <li><b><span class="v">e</span> grows at the rate of its own size.</b> Each piece adds 1/<span class="v">n</span> of what you have now, so the bigger you get, the faster you grow. That's why <span class="v">e</span> turns up wherever something grows or shrinks in proportion to how much there is: money earning interest, a population with room to spread, a cup of tea cooling toward room temperature.</li>
+            <li><b>The last piece adds about <span class="v">e</span> times the first.</b> In Station 1 the first of a million pieces adds a millionth of 1, and the last adds a millionth of nearly <span class="v">e</span>. Growth on growth, all the way up.</li>
+            <li><b>Pushes add, results multiply.</b> Pushing by 2 is pushing by 1 twice, so <span class="v">e</span><sup>2</sup> = <span class="v">e</span> × <span class="v">e</span>. The same rule works sideways: turning by <span class="v">θ</span> then by <span class="v">φ</span> is turning by <span class="v">θ</span> + <span class="v">φ</span>, so <span class="v">e</span><sup><span class="v">iθ</span></sup> × <span class="v">e</span><sup><span class="v">iφ</span></sup> = <span class="v">e</span><sup><span class="v">i</span>(<span class="v">θ</span>+<span class="v">φ</span>)</sup>. That's the complex numbers rule that angles add, written as powers.</li>
+            <li><b><span class="v">e</span><sup><span class="v">iθ</span></sup> isn't <span class="v">e</span> multiplied by itself <span class="v">iθ</span> times.</b> That has no meaning. For a complex power, the recipe is what the power means, and it earns the name by following the rule above.</li>
+            <li><b>Why radians.</b> Station 7 wraps the number line around a circle of radius 1, so a length along the line becomes the same length of arc. An angle measured by its arc on a circle of radius 1 is an angle in radians. In degrees the wrap would need stretching by π/180, which is why <span class="v">e</span><sup><span class="v">iθ</span></sup> = cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span> only works with <span class="v">θ</span> in radians.</li>
+            <li><b>Every number is a stretch and a turn.</b> Any complex number can be written <span class="v">r</span><span class="v">e</span><sup><span class="v">iθ</span></sup>: a length <span class="v">r</span> and an angle <span class="v">θ</span>. Multiplying two of them multiplies the lengths and adds the angles in one step.</li>
+            <li><b>Five numbers in one line.</b> <span class="v">e</span><sup><span class="v">iπ</span></sup> + 1 = 0 uses 0, 1, <span class="v">e</span>, <span class="v">i</span>, and π once each, and nothing else. Read through Station 7, it says something plainer: walk halfway round a circle and you face the other way.</li>
+          </ul>
+          <!-- /md -->
+        </section>
+        <section aria-labelledby="history-h">
+          <h2 id="history-h">A little history</h2>
+          <!-- md: text.md#history -->
+          <ul>
+            <li><b>Found before anyone noticed it.</b> In 1618 an appendix to an English edition of John Napier's work on logarithms gave a table of what we'd now call natural logarithms, logarithms to the base <span class="v">e</span>. (<a href="../logarithms/">Logarithms</a> explains what a logarithm counts.) It carried no author's name, though it was probably by William Oughtred, and nobody picked out the base as a number worth naming.</li>
+            <li><b>A question about interest.</b> Jacob Bernoulli worked on interest added more and more often: a year's interest of 100% added all at once, or in two halves, or monthly, or every instant. That's Station 1's recipe, (1 + 1/<span class="v">n</span>)<sup><span class="v">n</span></sup>. He published it in 1690 and showed that however often the interest is added, the total stays between 2 and 3.</li>
+            <li><b>Euler gave it its letter.</b> Leonhard Euler wrote <span class="v">e</span> for the number in a paper on firing cannons, written in 1727 or 1728 and not printed until 1862. He used it again in a letter to Christian Goldbach on 25 November 1731, and in print in his <i>Mechanica</i> of 1736. Nobody knows why he picked <span class="v">e</span>. It almost certainly wasn't for his own name.</li>
+            <li><b>The recipe, in Euler's words.</b> In his <i>Introductio in analysin infinitorum</i> of 1748, Euler wrote <span class="v">e</span> as (1 + 1/<span class="v">i</span>)<sup><span class="v">i</span></sup> and <span class="v">e</span><sup><span class="v">z</span></sup> as (1 + <span class="v">z</span>/<span class="v">i</span>)<sup><span class="v">i</span></sup>, Stations 1 and 3 with an infinitely large number of pieces. A chapter later he put a sideways push through the same recipe, (1 + <span class="v">v</span>√−1/<span class="v">i</span>)<sup><span class="v">i</span></sup>, and reached <span class="v">e</span><sup><span class="v">v</span>√−1</sup> = cos <span class="v">v</span> + √−1 sin <span class="v">v</span>, which is Station 6. His <span class="v">i</span> was that infinitely large number, not √−1. He only started writing <span class="v">i</span> for √−1 in 1777.</li>
+            <li><b>Nobody knows who first wrote <span class="v">e</span><sup><span class="v">iπ</span></sup> + 1 = 0.</b> Roger Cotes had the formula in a disguised form, in the language of logarithms, in 1714, and Euler published it plainly in 1748. Either one gives Euler's identity in a line, but the historian Robin Wilson found that neither seems to have written it down, and that it's unknown who first did.</li>
+            <li><b><span class="v">e</span> never settles into a pattern of digits.</b> Euler proved in 1737 that <span class="v">e</span> isn't a fraction, so its decimals never repeat. In 1873 Charles Hermite went further and proved that no equation with whole-number coefficients has <span class="v">e</span> as a solution, so <span class="v">e</span> is transcendental. It was the first number shown to be transcendental that wasn't built for the purpose.</li>
+          </ul>
+          <!-- /md -->
+        </section>
+        <section class="sources" aria-labelledby="sources-h">
+          <h2 id="sources-h">Sources</h2>
+          <!-- md: text.md#sources -->
+          <ul>
+            <li>John Napier, <i>A Description of the Admirable Table of Logarithmes</i>, translated by Edward Wright (London, 1618 edition), with its anonymous appendix.</li>
+            <li>Jacob Bernoulli, "Quaestiones nonnullae de usuris, cum solutione problematis de sorte alearum," <i>Acta Eruditorum</i> (May 1690), pp. 219–223.</li>
+            <li>Leonhard Euler, "Meditatio in experimenta explosione tormentorum nuper instituta" (written 1727 or 1728), printed in his <i>Opera postuma</i> (St Petersburg, 1862).</li>
+            <li>Leonhard Euler, letter to Christian Goldbach, 25 November 1731, in P. H. Fuss, ed., <i>Correspondance mathématique et physique</i>, volume 1 (St Petersburg, 1843), pp. 56–60.</li>
+            <li>Leonhard Euler, <i>Mechanica</i>, volume 1, chapter 2, §171 (St Petersburg, 1736).</li>
+            <li>Leonhard Euler, "De fractionibus continuis dissertatio" (presented 1737, printed 1744).</li>
+            <li>Leonhard Euler, <i>Introductio in analysin infinitorum</i>, volume 1, chapters 7 and 8 (Lausanne, 1748).</li>
+            <li>Leonhard Euler, "De formulis differentialibus angularibus maxime irrationalibus, quas tamen per logarithmos et arcus circulares integrare licet" (presented 1777, printed 1794), for <span class="v">i</span> as √−1.</li>
+            <li>Roger Cotes, "Logometria," <i>Philosophical Transactions of the Royal Society</i> (1714), reprinted in his <i>Harmonia mensurarum</i> (Cambridge, 1722).</li>
+            <li>Charles Hermite, "Sur la fonction exponentielle," <i>Comptes rendus de l'Académie des sciences</i> 77 (1873).</li>
+            <li>Eli Maor, <i>e: The Story of a Number</i> (Princeton University Press, 1994).</li>
+            <li>Robin Wilson, <i>Euler's Pioneering Equation: The Most Beautiful Theorem in Mathematics</i> (Oxford University Press, 2018), pp. 151–152.</li>
+            <li>J. J. O'Connor and E. F. Robertson, <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/e/">"The number e"</a>, MacTutor History of Mathematics.</li>
+          </ul>
+          <!-- /md -->
+        </section>
+      </div>
+    </section>
+  </main>
 </div>
+
+<dialog class="info-box" id="info" aria-labelledby="info-1-h">
+  <div class="info-inner">
+    <article data-for="1">
+      <header><div><span class="station">Station 1</span><h2 id="info-1-h">Growth on growth</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-1 -->
+      <p>Start at 1 and grow it by all of itself in one step: you land on 2. Now split that growth into <span class="v">n</span> pieces. Each piece multiplies by 1 + 1/<span class="v">n</span>, so it adds 1/<span class="v">n</span> of whatever you have <b>now</b>, including what the earlier pieces added. That growth on growth lands you a little further every time you split it finer.</p>
+      <p>Every landing leaves a mark. Zoom in as the marks bunch up: they crowd toward 2.71828…, but never get past it. <b>That number is <span class="v">e</span>.</b> Station 2 shows what it means.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="2" hidden>
+      <header><div><span class="station">Station 2</span><h2 id="info-2-h">As fast as it is big</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-2 -->
+      <p>Station 1 split one step of growth into pieces. Here those pieces run across time, from time 0 to time 1, so you can see how fast each one grows. Call how much you grow in one unit of time your <b>speed</b>.</p>
+      <p>Each piece adds 1/<span class="v">n</span> of your size in 1/<span class="v">n</span> of the time. So during a piece you grow at a speed equal to your size, but only your size <b>when the piece began</b>. Partway through, you've grown and the speed hasn't caught up. The next piece starts from the new size and speeds up to match. That catching up is the growth on growth.</p>
+      <p>More pieces catch up more often, and their corners close in on the smooth teal curve. The curve never falls behind: at every moment its speed equals its size, so <b>it always grows exactly as fast as it is big</b>. Drag along it and the dashed line shows its speed as a slope.</p>
+      <p>Start at 1 and grow that way for one unit of time, and you reach 2.71828…. <b>That's what <span class="v">e</span> is: how big 1 gets in one unit of time when it always grows as fast as it is big.</b> Station 1's landings crept up on it because finer pieces kept their speed closer to their size, and none of them could grow faster than the curve.</p>
+      <p>Press <b>Keep going</b> and run to time 2. The second unit of time starts from <span class="v">e</span> and still grows as fast as it is big, so it does to <span class="v">e</span> what the first did to 1: it multiplies by <span class="v">e</span> again, to <span class="v">e</span> × <span class="v">e</span>. Each unit of time multiplies by <span class="v">e</span>, so after time <span class="v">x</span> you're at <span class="v">e</span><sup><span class="v">x</span></sup>. Station 3 builds those powers.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="3" hidden>
+      <header><div><span class="station">Station 3</span><h2 id="info-3-h">Powers of <span class="v">e</span></h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-3 -->
+      <p>Station 2 ran the curve for two units of time and landed on <span class="v">e</span> × <span class="v">e</span>. Station 1's recipe can do the same. Call how much you grow by the <b>push</b>. Growing by all of yourself, as Station 1 did, is a push of 1, and a push of 1 <b>multiplies by <span class="v">e</span></b>.</p>
+      <p>The recipe takes any push <span class="v">x</span>, not just 1: multiply by 1 + <span class="v">x</span>/<span class="v">n</span>, <span class="v">n</span> times. In one piece, a push of 2 takes 1 to 3, growing by twice yourself. Push by 2 and look halfway. The first half of the steps push by 1 in <span class="v">n</span>/2 pieces, which is exactly Station 1's recipe, so they land near <span class="v">e</span>. The second half do it again from there.</p>
+      <p>So you land near <span class="v">e</span> × <span class="v">e</span>, and the recipe settles on <b><span class="v">e</span><sup><span class="v">x</span></sup>, <span class="v">e</span> raised to the power <span class="v">x</span></b>. Pushes add while the results multiply.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="4" hidden>
+      <header><div><span class="station">Station 4</span><h2 id="info-4-h">One sideways piece</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-4 -->
+      <p>Every push so far went forward, along the number line. Stand a second number line upright through 0 and the line becomes a plane, the plane of <a href="/complex-numbers/">complex numbers</a>, where multiplying by <span class="v">i</span> turns a number a quarter turn. Now push sideways. Split a push of <span class="v">iθ</span> into <span class="v">n</span> pieces, and each piece multiplies by 1 + <span class="v">iθ</span>/<span class="v">n</span>.</p>
+      <p>To see what one piece does, call wherever you are <span class="v">z</span>. Multiplying it out, <span class="v">z</span>(1 + <span class="v">iθ</span>/<span class="v">n</span>) = <span class="v">z</span> + (<span class="v">θ</span>/<span class="v">n</span>)<span class="v">iz</span>: you keep <span class="v">z</span> and add a small piece of <span class="v">iz</span>, which is <span class="v">z</span> turned a quarter turn. So the piece is <b>at right angles</b> to the line from 0 to <span class="v">z</span>, and it takes you to the amber point <span class="v">z′</span> = <span class="v">z</span>(1 + <span class="v">iθ</span>/<span class="v">n</span>). Drag <span class="v">z</span> anywhere and the piece turns with it.</p>
+      <p>Slide <b>Pieces taken</b> to keep going: <span class="v">z′</span> becomes the new <span class="v">z</span>, and the next piece is at right angles to that, so it leans further round. The dashed circle runs through where you started. A pure turn would keep you on it, but every piece also stretches you a little, so the walk drifts outward.</p>
+      <p>Then shrink the pieces with the <b>Piece size</b> slider: <b>a small sideways piece turns you by about its own size, in radians, and hardly stretches you at all.</b></p>
+      <!-- /md -->
+    </article>
+    <article data-for="5" hidden>
+      <header><div><span class="station">Station 5</span><h2 id="info-5-h"><span class="v">e</span><sup><span class="v">i</span></sup>: Station 1, sideways</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-5 -->
+      <p>Station 1 started at 1 and multiplied by 1 + 1/<span class="v">n</span>, <span class="v">n</span> times, so each piece added 1/<span class="v">n</span> of what you had. Change just one thing: make each piece <span class="v">i</span>/<span class="v">n</span> of what you have, and multiply by 1 + <span class="v">i</span>/<span class="v">n</span> instead. Each piece is now 1/<span class="v">n</span> of where you are, turned a quarter turn, so it pushes sideways, and Station 4 showed that it turns you by about 1/<span class="v">n</span> of a radian. All <span class="v">n</span> pieces together turn you about 1 radian.</p>
+      <p>It's Station 3's recipe with <span class="v">x</span> = <span class="v">i</span>, so the sideways walk settles on <b><span class="v">e</span><sup><span class="v">i</span></sup> ≈ 0.5403 + 0.8415<span class="v">i</span></b>, one radian round the circle. There's no π in it. Both walks on the board use the same <span class="v">n</span>: the forward one is Station 1's, heading for <span class="v">e</span>.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="6" hidden>
+      <header><div><span class="station">Station 6</span><h2 id="info-6-h">Push sideways</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-6 -->
+      <p>Station 3 took Station 1's recipe and pushed by any <span class="v">x</span>. Do the same with Station 5: push sideways by <span class="v">iθ</span>, so each of the <span class="v">n</span> pieces multiplies by 1 + <span class="v">iθ</span>/<span class="v">n</span>. Each piece turns you about <span class="v">θ</span>/<span class="v">n</span> radians, so together they walk a distance <span class="v">θ</span> round the circle of radius 1, and as <span class="v">n</span> grows the walk settles on <span class="v">e</span><sup><span class="v">iθ</span></sup>. With a few pieces, a small square at each corner marks the right angle.</p>
+      <p>Pushes add while results multiply, just as in Station 3. A push of 2<span class="v">i</span> is two pushes of <span class="v">i</span> in a row, so <span class="v">e</span><sup>2<span class="v">i</span></sup> = <span class="v">e</span><sup><span class="v">i</span></sup> × <span class="v">e</span><sup><span class="v">i</span></sup>, two radians round. Halfway round the circle is π radians, so a push of <span class="v">i</span>π lands on −1.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="7" hidden>
+      <header><div><span class="station">Station 7</span><h2 id="info-7-h">Wrap the line around the circle</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-7 -->
+      <p>Each sideways piece is at right angles to the line from 0, so it slides along the circle instead of away from it. Pushing sideways by <span class="v">θ</span> walks a distance <span class="v">θ</span> around the circle.</p>
+      <p>So here is <span class="v">e</span><sup><span class="v">iθ</span></sup> without any pieces: take the number line from 0 to <span class="v">θ</span>, stand it up at 1, and wrap it around the circle. Every number <span class="v">t</span> on it lands on <span class="v">e</span><sup><span class="v">it</span></sup>. The circle is 2π around, so π/2 reaches a quarter of the way, at <span class="v">i</span>, and π reaches exactly halfway, at −1. Halfway is two quarter turns, so <b><span class="v">e</span><sup><span class="v">iπ</span></sup> = <span class="v">i</span> × <span class="v">i</span> = −1</b>, which is Euler's identity, <span class="v">e</span><sup><span class="v">iπ</span></sup> + 1 = 0.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="8" hidden>
+      <header><div><span class="station">Station 8</span><h2 id="info-8-h">Reading <span class="v">e</span><sup><span class="v">iθ</span></sup></h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-8 -->
+      <p>Stations 6 and 7 found the same thing two ways. Put plainly, <b><span class="v">e</span><sup><span class="v">iθ</span></sup> is where you end up after walking a distance <span class="v">θ</span> round the circle from 1.</b> Nothing gets added to 1. You only ever multiply, and each symbol has its own job.</p>
+      <p><span class="v">i</span> sets the direction, <span class="v">θ</span> sets how far, π comes from the circle, and <span class="v">e</span> names where you land. Walk the circle and the tray shows each one at work.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="9" hidden>
+      <header><div><span class="station">Station 9</span><h2 id="info-9-h">Both at once</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-9 -->
+      <p>Station 3 pushed forward and Station 6 pushed sideways. Push at a slant and you do both. Each piece multiplies by 1 + (<span class="v">a</span> + <span class="v">bi</span>)/<span class="v">n</span>: the forward part <span class="v">a</span> stretches and the sideways part <span class="v">b</span> turns.</p>
+      <p>You land on <span class="v">e</span><sup><span class="v">a</span>+<span class="v">bi</span></sup>, stretched to <span class="v">e</span><sup><span class="v">a</span></sup> and turned <span class="v">b</span> radians, so <b><span class="v">e</span><sup><span class="v">a</span>+<span class="v">bi</span></sup> = <span class="v">e</span><sup><span class="v">a</span></sup> × <span class="v">e</span><sup><span class="v">bi</span></sup></b>, a stretch times a turn. In between, the walk spirals.</p>
+      <!-- /md -->
+    </article>
+  </div>
+</dialog>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const E = Math.E;
+const motionOK = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- Formatting ----------
 
@@ -685,8 +932,78 @@ const fix = (x, d) => (x < 0 ? MINUS : "") + Math.abs(x).toFixed(d);
 const big = (n) => n.toLocaleString("en-US");
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 const sup = (n) => [...String(n)].map((d) => SUP[d]).join("");
+const plural = (n) => `${big(n)} piece${n === 1 ? "" : "s"}`;
+const V = (s) => `<span class="v">${s}</span>`;
 
-// ---------- The number line ----------
+// a reading on a screen: its name, its value, and maybe a line of detail. w is the widest the value gets, in
+// characters, so the reading keeps its width as the value changes and nothing beside it shifts
+// a reading that repeats a slider's own value is marked dup, and left out on a phone to give the board room.
+// so is a line of detail marked roomy
+const rd = (k, v, { cls = "", w = 6, s = null, dup = false, roomy = false } = {}) =>
+  `<div class="rd ${cls}${dup ? " dup" : ""}" style="--w: ${w}ch"><span class="k">${k}</span><span class="n">${v}</span>${s == null ? "" : `<span class="s${roomy ? " roomy" : ""}">${s}</span>`}</div>`;
+
+// ---------- Steady captions ----------
+
+// a caption changes length as the numbers change, which would shove everything under it about, and on a phone
+// would squeeze the board above it. so each one keeps the height of its longest version, measured on a hidden
+// copy at the same width, and again when that width changes
+const held = new Map();
+function hold(el, versions, key = "") {
+  const width = el.clientWidth, sig = `${width} ${key}`;
+  if (!width || held.get(el) === sig) return;
+  held.set(el, sig);
+  const probe = el.cloneNode(false);
+  ["id", "aria-live"].forEach((a) => probe.removeAttribute(a));
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText = `position: absolute; visibility: hidden; left: 0; top: 0; width: ${width}px; min-height: 0`;
+  el.parentElement.appendChild(probe);
+  let most = 0;
+  for (const html of new Set(versions())) {
+    probe.innerHTML = html;
+    most = Math.max(most, probe.getBoundingClientRect().height);
+  }
+  probe.remove();
+  el.style.minHeight = `${Math.ceil(most)}px`;
+}
+
+// ---------- Complex numbers ----------
+
+const C = (re, im = 0) => ({ re, im });
+const ZERO = C(0), ONE = C(1), I = C(0, 1);
+const mul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+const div = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); };
+const scale = (z, s) => C(z.re * s, z.im * s);
+const abs = (z) => Math.hypot(z.re, z.im);
+const arg = (z) => Math.atan2(z.im, z.re);
+const polar = (r, t) => C(r * Math.cos(t), r * Math.sin(t));
+const DEG = Math.PI / 180;
+function cx(z, d = 2) {
+  const re = +z.re.toFixed(d), im = +z.im.toFixed(d);
+  if (im === 0) return num(re, d);
+  const ip = Math.abs(im) === 1 ? "i" : `${Math.abs(im)}i`;
+  if (re === 0) return (im < 0 ? MINUS : "") + ip;
+  return `${num(re, d)} ${im < 0 ? MINUS : "+"} ${ip}`;
+}
+// the width cx() can reach for numbers whose parts stay under lim, with d decimals
+const cxWidth = (lim, d = 2) => 2 * (String(Math.floor(lim)).length + d + 2) + 4;
+
+// (1 + x/n)^n, and the landing after every step when there are few enough to draw
+const settle = (x, n) => (1 + x / n <= 0 ? (1 + x / n) ** n : Math.exp(n * Math.log1p(x / n)));
+function walk(x, n) {
+  const pts = [1];
+  for (let j = 0; j < n; j++) pts.push(pts[j] * (1 + x / n));
+  return pts;
+}
+// the walk from 1, multiplying by step n times
+function cwalk(step, n) {
+  const pts = [ONE];
+  for (let j = 0; j < n; j++) pts.push(mul(pts[j], step));
+  return pts;
+}
+// keep long walks light: a few hundred corners is plenty to draw
+const thin = (pts) => { const every = Math.ceil((pts.length - 1) / 400); return pts.filter((_, j) => j % every === 0 || j === pts.length - 1); };
+
+// ---------- Boards ----------
 
 const NS = "http://www.w3.org/2000/svg";
 function svgEl(tag, attrs = {}, text) {
@@ -697,35 +1014,77 @@ function svgEl(tag, attrs = {}, text) {
 }
 const f1 = (v) => Math.round(v * 10) / 10;
 
-// a stretch of the number line from lo to hi, with room above it for hops
-class Ruler {
+// a board drawn in screen pixels at whatever size its screen is
+class Board {
   constructor(svg) {
     this.svg = svg;
-    this.W = 520;
-    this.H = 220;
-    this.y0 = 150;
-    this.pad = 34;
-    svg.setAttribute("viewBox", `0 0 ${this.W} ${this.H}`);
-    const id = `${svg.id}-clip`, defs = svgEl("defs"), clip = svgEl("clipPath", { id });
-    clip.appendChild(svgEl("rect", { x: 0, y: 0, width: this.W, height: this.H }));
-    defs.appendChild(clip);
+    this.W = this.H = 0;
     this.base = svgEl("g");
-    this.scene = svgEl("g", { "clip-path": `url(#${id})` });
-    svg.append(defs, this.base, this.scene);
+    this.scene = svgEl("g");
+    this.top = svgEl("g");
+    svg.append(this.base, this.scene, this.top);
+    this.handles = [];
+    // a press anywhere on the board brings the nearest point to it
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest(".handle")) return;
+      const p = this.local(e);
+      let best = null, bd = Infinity;
+      for (const h of this.handles) {
+        const d = Math.hypot(h.x - p.x, h.y - p.y);
+        if (d < bd) { bd = d; best = h; }
+      }
+      if (best) best.grab(e);
+    });
+  }
+  // returns false while the board is hidden and has no size
+  measure() {
+    const W = this.svg.clientWidth, H = this.svg.clientHeight;
+    if (!W || !H) return false;
+    if (W === this.W && H === this.H) return true;
+    this.W = W;
+    this.H = H;
+    this.ox = W / 2;
+    this.oy = H / 2;
+    this.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    this.svg.style.setProperty("--u", clamp(Math.min(W / 600, H / 520), 0.8, 1.15).toFixed(3));
+    this.fit();
+    return true;
+  }
+  local(e) {
+    const b = this.svg.getBoundingClientRect();
+    return { x: e.clientX - b.left, y: e.clientY - b.top };
+  }
+}
+
+// a stretch of the number line from lo to hi, with room above it for hops
+class Ruler extends Board {
+  constructor(svg) {
+    super(svg);
+    this.lo = 0;
+    this.hi = 3;
   }
   setRange(lo, hi) {
     if (lo === this.lo && hi === this.hi) return;
     this.lo = lo;
     this.hi = hi;
-    this.k = (this.W - 2 * this.pad) / (hi - lo);
-    // labels every 1, 2, or 5 of some power of ten, no more than six of them
+    if (this.W) this.fit();
+  }
+  fit() {
+    const { W, H, lo, hi } = this;
+    this.pad = 40;
+    // the line sits low, with the hops arching above it and its labels below
+    this.y0 = Math.round(Math.min(H * 0.62, H - 84));
+    this.hmax = Math.max(30, Math.min(this.y0 - 44, H * 0.42));
+    this.k = (W - 2 * this.pad) / (hi - lo);
+    // labels every 1, 2, or 5 of some power of ten, as many as fit
+    const most = clamp(Math.floor(W / 90), 4, 10);
     let step = 1e-7, m = 1;
     for (let p = -7; p <= 3; p++) {
-      const hit = [1, 2, 5].find((c) => (hi - lo) / (c * 10 ** p) <= 6);
+      const hit = [1, 2, 5].find((c) => (hi - lo) / (c * 10 ** p) <= most);
       if (hit) { m = hit; step = hit * 10 ** p; break; }
     }
     const minor = step / (m === 2 ? 4 : 5), d = Math.max(0, Math.ceil(-Math.log10(step) - 1e-9));
-    const y = this.y0, kids = [svgEl("line", { class: "numline", x1: 12, y1: y, x2: this.W - 12, y2: y })];
+    const y = this.y0, kids = [svgEl("line", { class: "numline", x1: 12, y1: y, x2: W - 12, y2: y })];
     for (let j = Math.ceil(lo / minor - 1e-9); j * minor <= hi + 1e-12; j++) {
       const v = j * minor, x = this.x(v), major = Math.abs(v / step - Math.round(v / step)) < 1e-6;
       kids.push(svgEl("line", { class: "tick", x1: f1(x), y1: y - (major ? 8 : 4), x2: f1(x), y2: y + (major ? 8 : 4) }));
@@ -737,7 +1096,7 @@ class Ruler {
   // a hop from a to b, arching higher the longer it is
   hop(a, b, cls) {
     const xa = this.x(a), xb = this.x(b), y = this.y0;
-    const h = Math.min(70, Math.max(5, Math.abs(xb - xa) * 0.45));
+    const h = Math.min(this.hmax, Math.max(5, Math.abs(xb - xa) * 0.45));
     return svgEl("path", { class: `hop ${cls}`, d: `M${f1(xa)} ${y}Q${f1((xa + xb) / 2)} ${f1(y - 2 * h)} ${f1(xb)} ${y}` });
   }
   dot(v, r, cls) { return svgEl("circle", { class: `dot ${cls}`, cx: f1(this.x(v)), cy: this.y0, r }); }
@@ -751,226 +1110,52 @@ class Ruler {
   }
 }
 
-// a row of buttons, one pressed
-function segButtons(el, labels, what, onPick) {
-  el.replaceChildren(...labels.map((label, j) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = label;
-    b.setAttribute("aria-label", `${what} ${label}`);
-    b.addEventListener("click", () => onPick(j));
-    return b;
-  }));
-}
-const markSeg = (el, j) => [...el.children].forEach((b, i) => b.setAttribute("aria-pressed", i === j));
-
-// (1 + x/n)^n, and the landing after every step when there are few enough to draw
-const settle = (x, n) => (1 + x / n <= 0 ? (1 + x / n) ** n : Math.exp(n * Math.log1p(x / n)));
-function walk(x, n) {
-  const pts = [1];
-  for (let j = 0; j < n; j++) pts.push(pts[j] * (1 + x / n));
-  return pts;
-}
-
-// ---------- Station 1: growth on growth ----------
-
-const g = new Ruler($("line1"));
-const G_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 20, 50, 100, 365, 1000, 10000, 100000, 1000000];
-const G_ZOOMS = [
-  { show: "1×", lo: 0, hi: 3, d: 2 },
-  { show: "3×", lo: 2, hi: 3, d: 3 },
-  { show: "150×", lo: 2.7, hi: 2.72, d: 4 },
-  { show: "10,000×", lo: 2.718, hi: 2.7183, d: 6 },
-];
-const Gs = { ni: 0, zoom: 0, marks: new Set() };
-
-function drawG() {
-  const n = G_STEPS[Gs.ni], z = G_ZOOMS[Gs.zoom], end = settle(1, n);
-  Gs.marks.add(n);
-  g.setRange(z.lo, z.hi);
-  const items = [];
-  // every landing so far
-  for (const m of Gs.marks) items.push(g.dot(settle(1, m), 4, "mark"));
-  // the hops, while they're few enough to see
-  if (n <= 100) {
-    const pts = walk(1, n);
-    for (let j = 0; j < n; j++) items.push(g.hop(pts[j], pts[j + 1], "cp"));
-    if (n <= 20) pts.slice(1, -1).forEach((p) => items.push(g.dot(p, 3, "cp")));
-  } else {
-    items.push(svgEl("line", { class: "hop cp", x1: f1(g.x(1)), y1: g.y0 - 6, x2: f1(g.x(end)), y2: g.y0 - 6 }));
-  }
-  if (z.lo <= 1) items.push(g.dot(1, 5, "cz"), g.lab(1, "1", "cz", -26));
-  items.push(g.ring(E, 9, "ct"), g.lab(E, "e", "var ct", 52));
-  items.push(g.dot(end, 6, "cp"));
-  const off = g.offEdge(end, z.d);
-  if (off) items.push(off);
-  g.scene.replaceChildren(...items);
-
-  const short = E - end;
-  $("g-nOut").textContent = `${big(n)} piece${n === 1 ? "" : "s"}`;
-  $("g-out").innerHTML = [
-    `<div><dt>Step</dt><dd>× (1 + 1/${big(n)})<small>adds 1/${big(n)} of what you have</small></dd></div>`,
-    `<div><dt class="cp">Lands</dt><dd>${fix(end, 7)}<small>after ${big(n)} piece${n === 1 ? "" : "s"}</small></dd></div>`,
-    `<div><dt class="ct">e</dt><dd>2.7182818…<small>${short < 5e-8 ? "less than 0.0000001 more" : `${fix(short, 7)} more`}</small></dd></div>`,
-  ].join("");
-
-  // the first few pieces, each adding a bit more than the last
-  const d = n > 100 ? 7 : 5, row = (j) => {
-    const was = Math.exp(j * Math.log1p(1 / n)), now = was * (1 + 1 / n);
-    return `<tr><td>${big(j + 1)}</td><td>+ ${fix(now - was, d)}</td><td>${fix(now, d)}</td></tr>`;
-  };
-  const rows = n <= 6 ? [...Array(n).keys()].map(row) : [row(0), row(1), row(2), `<tr><td>⋮</td><td>⋮</td><td>⋮</td></tr>`, row(n - 1)];
-  $("g-work").innerHTML = `<caption>Each piece adds 1/${big(n)} of what you have now</caption>`
-    + `<thead><tr><th>piece</th><th>adds</th><th>now</th></tr></thead><tbody>${rows.join("")}</tbody>`;
-
-  const count = Gs.marks.size;
-  $("g-note").innerHTML = (n === 1
-    ? `One piece adds all of 1 at once and lands on 2. Try two pieces: the second one grows the first one's growth too.`
-    : n === 2
-      ? `Two pieces: the first adds 0.5, and the second adds half of 1.5, which is 0.75. The extra 0.25 is growth on growth.`
-      : end > z.hi || end < z.lo
-        ? `It landed off this stretch of the line. Pick a wider view, or more pieces.`
-        : `More pieces add more growth on growth, but each split adds less than the one before.`)
-    + ` <b>${count} landing${count === 1 ? "" : "s"}</b> marked, every one short of <span class="v">e</span>.`;
-  markSeg($("g-zoom"), Gs.zoom);
-}
-
-segButtons($("g-zoom"), G_ZOOMS.map((z) => z.show), "Zoom", (j) => { Gs.zoom = j; drawG(); });
-$("g-n").addEventListener("input", (e) => { Gs.ni = +e.target.value; drawG(); });
-
-// ---------- Station 2: powers of e ----------
-
-const p = new Ruler($("line2"));
-const P_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 20, 50, 100, 365, 1000];
-const Ps = { x: 2, ni: 8 };
-const P_PRESETS = [["½", 0.5], ["1", 1], ["2", 2], ["3", 3], ["−1", -1], ["0", 0]];
-// names for e to a whole power, or a half
-const ePow = (k) => (k === 0 ? "1" : k === 1 ? "e" : k === -1 ? "1/e" : `e${k < 0 ? "⁻" : ""}${sup(Math.abs(k))}`);
-
-function drawP() {
-  const x = Ps.x, n = P_STEPS[Ps.ni], pts = walk(x, n), end = pts[n], target = Math.exp(x);
-  const lo = Math.min(0, ...pts), hi = Math.max(1.25, target * 1.12, ...pts.map((v) => v * 1.05));
-  p.setRange(lo, hi);
-  const items = [];
-  // e to each whole power that fits
-  for (let k = -2; k <= 3; k++) {
-    const v = Math.exp(k);
-    if (k === 0 || v > hi || p.x(v) - p.x(0) < 16) continue;
-    items.push(p.ring(v, 7, "ct"), p.lab(v, ePow(k), "small ct", 52));
-  }
-  for (let j = 0; j < n; j++) items.push(p.hop(pts[j], pts[j + 1], "cp"));
-  if (n <= 20) pts.slice(1, -1).forEach((v) => items.push(p.dot(v, 3, "cp")));
-  items.push(p.dot(1, 5, "cz"), p.lab(1, "1", "cz", -26));
-  if (!Number.isInteger(x)) {
-    items.push(p.ring(target, 9, "ct"));
-    const t = p.lab(target, "e", "var ct", -30);
-    t.appendChild(svgEl("tspan", { dy: -7, "font-size": 13 }, num(x)));
-    items.push(t);
-  }
-  items.push(p.dot(end, 6, "cp"));
-  p.scene.replaceChildren(...items);
-
-  const name = { 0.5: "√e", 1: "e", 2: "e × e", 3: "e × e × e", [-1]: "1/e", 0: "1" }[x];
-  $("p-xOut").textContent = `x = ${num(x)}`;
-  $("p-nOut").textContent = `${big(n)} piece${n === 1 ? "" : "s"}`;
-  $("p-out").innerHTML = [
-    `<div><dt>Step</dt><dd>× (1 ${x < 0 ? MINUS : "+"} ${num(Math.abs(x))}/${big(n)})<small>= ${fix(1 + x / n, 5)}</small></dd></div>`,
-    `<div><dt class="cp">Lands</dt><dd>${fix(end, 5)}<small>after ${big(n)} piece${n === 1 ? "" : "s"}</small></dd></div>`,
-    `<div><dt class="ct">Target</dt><dd>${fix(target, 5)}<small>e<sup>${num(x)}</sup>${name ? ` = ${name}` : ""}</small></dd></div>`,
-  ].join("");
-
-  let note;
-  if (x === 0) note = `No push, no growth: <span class="v">e</span><sup>0</sup> = 1.`;
-  else if (x === 1) note = `This is Station 1's recipe, so it settles on <span class="v">e</span>.`;
-  else if (x === 0.5) note = `A push of ½, done twice, is a push of 1. So <span class="v">e</span><sup>½</sup> is the number that times itself makes <span class="v">e</span>: √<span class="v">e</span> = ${fix(Math.sqrt(E), 5)}.`;
-  else if (x === -1) note = `A backward push shrinks. A push of −1 undoes a push of 1, so <span class="v">e</span><sup>−1</sup> × <span class="v">e</span> = 1 and <span class="v">e</span><sup>−1</sup> = 1/<span class="v">e</span>.`;
-  else if (Number.isInteger(x) && x > 1) note = `A push of ${x} is ${x} pushes of 1 in a row. Each one is Station 1's recipe, multiplying by nearly <span class="v">e</span>, so together they land near ${name}.`;
-  else note = `For any push <span class="v">x</span> the recipe settles on <span class="v">e</span><sup><span class="v">x</span></sup>. Splitting the push splits it into powers that multiply: <span class="v">e</span><sup><span class="v">a</span>+<span class="v">b</span></sup> = <span class="v">e</span><sup><span class="v">a</span></sup> × <span class="v">e</span><sup><span class="v">b</span></sup>.`;
-  const gap = target - end;
-  const pieces = `${big(n)} piece${n === 1 ? "" : "s"}`;
-  note += Math.abs(gap) < 5e-4 ? ` With ${pieces} it's within 0.0005.` : ` With ${pieces} it's ${fix(gap, 4)} short. More pieces close the gap.`;
-  $("p-note").innerHTML = note;
-  [...$("p-presets").children].forEach((b, j) => b.setAttribute("aria-pressed", P_PRESETS[j][1] === x));
-}
-
-$("p-presets").replaceChildren(...P_PRESETS.map(([label, v]) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.textContent = `x = ${label}`;
-  b.setAttribute("aria-label", `Set the push x to ${label}`);
-  b.addEventListener("click", () => { Ps.x = v; $("p-x").value = v; drawP(); });
-  return b;
-}));
-$("p-x").addEventListener("input", (e) => { Ps.x = Math.round(+e.target.value * 100) / 100; drawP(); });
-$("p-n").addEventListener("input", (e) => { Ps.ni = +e.target.value; drawP(); });
-
-// ---------- The plane ----------
-
-const C = (re, im = 0) => ({ re, im });
-const ZERO = C(0), ONE = C(1);
-const mul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
-const scale = (z, s) => C(z.re * s, z.im * s);
-const abs = (z) => Math.hypot(z.re, z.im);
-const arg = (z) => Math.atan2(z.im, z.re);
-const polar = (r, t) => C(r * Math.cos(t), r * Math.sin(t));
-const DEG = Math.PI / 180;
-const motionOK = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
-function cx(z, d = 2) {
-  const re = +z.re.toFixed(d), im = +z.im.toFixed(d);
-  if (im === 0) return num(re, d);
-  const ip = Math.abs(im) === 1 ? "i" : `${Math.abs(im)}i`;
-  if (re === 0) return (im < 0 ? MINUS : "") + ip;
-  return `${num(re, d)} ${im < 0 ? MINUS : "+"} ${ip}`;
-}
-
-const S = 400; // viewBox size
-
-class Plane {
-  constructor(svg, range, { labels = ["Re", "Im"], plainY = false, skipOnes = false } = {}) {
-    this.svg = svg;
-    this.skipOnes = skipOnes;
-    this.labels = labels;
-    this.plainY = plainY;
-    svg.setAttribute("viewBox", `0 0 ${S} ${S}`);
-    this.base = svgEl("g");
-    this.scene = svgEl("g");
-    this.top = svgEl("g");
-    svg.append(this.base, this.scene, this.top);
-    this.setRange(range);
+// the plane, centred on 0. r is how far it shows at least, out from 0 along its shorter side; the longer side shows more
+class Plane extends Board {
+  constructor(svg, range) {
+    super(svg);
+    this.r = range;
   }
   setRange(r) {
     if (r === this.r) return;
     this.r = r;
-    this.k = S / 2 / r;
+    if (this.W) this.fit();
+  }
+  fit() {
+    this.k = Math.min(this.W, this.H) / 2 / this.r;
+    this.rx = this.ox / this.k;
+    this.ry = this.oy / this.k;
     this.drawBase();
   }
-  x(re) { return S / 2 + re * this.k; }
-  y(im) { return S / 2 - im * this.k; }
+  x(re) { return this.ox + re * this.k; }
+  y(im) { return this.oy - im * this.k; }
   at(z) { return [this.x(z.re), this.y(z.im)]; }
   toZ(e) {
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(this.svg.getScreenCTM().inverse());
-    return C((p.x - S / 2) / this.k, (S / 2 - p.y) / this.k);
+    const p = this.local(e);
+    return C((p.x - this.ox) / this.k, (this.oy - p.y) / this.k);
   }
 
   drawBase() {
-    const r = this.r, kids = [];
+    const { r, W, H, ox, oy } = this, kids = [];
     const step = [1, 2, 5, 10, 25, 50].find((st) => r / st <= 8) || 100;
-    for (let v = step; v < r; v += step) for (const s of [v, -v]) {
-      kids.push(svgEl("line", { class: "grid", x1: this.x(s), y1: 0, x2: this.x(s), y2: S }));
-      kids.push(svgEl("line", { class: "grid", x1: 0, y1: this.y(s), x2: S, y2: this.y(s) }));
+    for (let v = step; v < Math.max(this.rx, this.ry); v += step) for (const s of [v, -v]) {
+      if (v < this.rx) kids.push(svgEl("line", { class: "grid", x1: f1(this.x(s)), y1: 0, x2: f1(this.x(s)), y2: H }));
+      if (v < this.ry) kids.push(svgEl("line", { class: "grid", x1: 0, y1: f1(this.y(s)), x2: W, y2: f1(this.y(s)) }));
     }
-    kids.push(svgEl("line", { class: "axis", x1: 0, y1: S / 2, x2: S, y2: S / 2 }));
-    kids.push(svgEl("line", { class: "axis", x1: S / 2, y1: 0, x2: S / 2, y2: S }));
+    kids.push(svgEl("line", { class: "axis", x1: 0, y1: oy, x2: W, y2: oy }));
+    kids.push(svgEl("line", { class: "axis", x1: ox, y1: 0, x2: ox, y2: H }));
     // label every other line when labels would crowd
-    const every = r / step > 5 ? 2 * step : step;
-    for (let v = step; v < r - 0.25; v += step) for (const s of [v, -v]) {
-      if ((this.skipOnes && v === 1) || v % every) continue;
-      kids.push(svgEl("text", { class: "tick-lab", x: this.x(s), y: S / 2 + 15, "text-anchor": "middle" }, num(s)));
-      const yl = this.plainY ? num(s) : s === 1 ? "i" : s === -1 ? MINUS + "i" : num(s) + "i";
-      kids.push(svgEl("text", { class: "tick-lab", x: S / 2 - 6, y: this.y(s) + 4, "text-anchor": "end" }, yl));
+    let every = r / step > 5 ? 2 * step : step;
+    while (every * this.k < 34) every *= 2;
+    for (let v = step; v < Math.max(this.rx, this.ry) - 0.25; v += step) for (const s of [v, -v]) {
+      // 1 and i are left to the points drawn there: the circle's marks and the walks' starts
+      if (v % every || v === 1) continue;
+      if ((this.rx - v) * this.k > 18) kids.push(svgEl("text", { class: "tick-lab", x: f1(this.x(s)), y: oy + 15, "text-anchor": "middle" }, num(s)));
+      const yl = s === 1 ? "i" : s === -1 ? MINUS + "i" : num(s) + "i";
+      if ((this.ry - v) * this.k > 12) kids.push(svgEl("text", { class: "tick-lab", x: ox - 6, y: f1(this.y(s) + 4), "text-anchor": "end" }, yl));
     }
-    kids.push(svgEl("text", { class: "ax-lab", x: S - 8, y: S / 2 - 9, "text-anchor": "end" }, this.labels[0]));
-    kids.push(svgEl("text", { class: "ax-lab", x: S / 2 + 9, y: 19 }, this.labels[1]));
+    kids.push(svgEl("text", { class: "ax-lab", x: W - 10, y: oy - 9, "text-anchor": "end" }, "Re"));
+    kids.push(svgEl("text", { class: "ax-lab", x: ox + 9, y: 20 }, "Im"));
     this.base.replaceChildren(...kids);
   }
 
@@ -987,8 +1172,12 @@ class Plane {
     const [x, y] = this.at(z);
     return svgEl("circle", { class: cls, cx: f1(x), cy: f1(y), r });
   }
+  ring(z, r, cls) {
+    const [x, y] = this.at(z);
+    return svgEl("circle", { class: `ring ${cls}`, cx: f1(x), cy: f1(y), r });
+  }
   circle(radius, cls) {
-    return svgEl("circle", { class: cls, cx: S / 2, cy: S / 2, r: f1(radius * this.k) });
+    return svgEl("circle", { class: cls, cx: this.ox, cy: this.oy, r: f1(radius * this.k) });
   }
   lab(z, text, cls, dx = 0, dy = 0) {
     const [x, y] = this.at(z);
@@ -1004,7 +1193,7 @@ class Plane {
   arc(rp, a0, a1, cls, arrow = true) {
     const d = a1 - a0;
     if (Math.abs(d) < 0.01 || rp < 1) return [];
-    const P = (a) => [f1(S / 2 + rp * Math.cos(a)), f1(S / 2 - rp * Math.sin(a))];
+    const P = (a) => [f1(this.ox + rp * Math.cos(a)), f1(this.oy - rp * Math.sin(a))];
     const [x0, y0] = P(a0), [x1, y1] = P(a1);
     const sweep = d > 0 ? 0 : 1;
     let path;
@@ -1029,24 +1218,36 @@ class Plane {
   // the little square that marks a right angle at zero, between angle a and a + 90°
   rightAngle(a, cls, s = 13) {
     const u = [Math.cos(a), -Math.sin(a)], v = [-Math.sin(a), -Math.cos(a)];
-    const o = [S / 2, S / 2];
-    const pt = (p, q) => `${f1(o[0] + (u[0] * p + v[0] * q) * s)},${f1(o[1] + (u[1] * p + v[1] * q) * s)}`;
+    const pt = (p, q) => `${f1(this.ox + (u[0] * p + v[0] * q) * s)},${f1(this.oy + (u[1] * p + v[1] * q) * s)}`;
+    return svgEl("polyline", { class: `thin ${cls}`, fill: "none", points: `${pt(1, 0)} ${pt(1, 1)} ${pt(0, 1)}` });
+  }
+  // the little square at a point p on a walk, between the line back to 0 and the step forward from p
+  cornerAt(p, cls, sq) {
+    const r = abs(p), u = [p.re / r, -p.im / r], v = [-p.im / r, -p.re / r], [x, y] = this.at(p);
+    const pt = (a, b) => `${f1(x + (-u[0] * a + v[0] * b) * sq)},${f1(y + (-u[1] * a + v[1] * b) * sq)}`;
     return svgEl("polyline", { class: `thin ${cls}`, fill: "none", points: `${pt(1, 0)} ${pt(1, 1)} ${pt(0, 1)}` });
   }
 }
 
-// keep a point on the board, snapping drags to friendly values
+// each board redraws itself whenever its screen changes size, or first shows
+const PAINT = new Map();
+const sizer = new ResizeObserver((entries) => {
+  const todo = new Set(entries.map((e) => PAINT.get(e.target)).filter(Boolean));
+  todo.forEach((paint) => paint());
+});
+function watch(board, paint) {
+  PAINT.set(board.svg, paint);
+  sizer.observe(board.svg);
+}
+
+// ---------- A draggable point ----------
+
 const halfSnap = (v) => {
   const h = Math.round(v * 2) / 2;
   return Math.abs(v - h) < 0.08 ? h : Math.round(v * 20) / 20;
 };
-function tidy(plane, z, how) {
-  const lim = plane.r - 0.15;
-  const re = clamp(z.re, -lim, lim), im = clamp(z.im, -lim, lim);
-  return how === "drag" ? C(halfSnap(re), halfSnap(im)) : C(Math.round(re * 100) / 100, Math.round(im * 100) / 100);
-}
+const r2 = (v) => Math.round(v * 100) / 100;
 
-// a point you can drag, or move with the arrow keys
 function handle(plane, { cls, label, name, set, get, start, end: done }) {
   const g = svgEl("g", {
     class: `handle ${cls}`, tabindex: 0, role: "slider",
@@ -1062,16 +1263,33 @@ function handle(plane, { cls, label, name, set, get, start, end: done }) {
   plane.top.appendChild(g);
 
   let dragging = false;
-  g.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    dragging = true;
-    g.setPointerCapture(e.pointerId);
-    g.classList.add("drag");
-    g.focus({ preventScroll: true });
-    if (start) start();
-    set(plane.toZ(e), "drag");
-  });
+  const h = {
+    x: 0, y: 0,
+    grab(e) {
+      e.preventDefault();
+      dragging = true;
+      g.setPointerCapture(e.pointerId);
+      g.classList.add("drag");
+      g.focus({ preventScroll: true });
+      if (start) start();
+      set(plane.toZ(e), "drag");
+    },
+    place(z, valueText) {
+      const [x, y] = plane.at(z);
+      h.x = x;
+      h.y = y;
+      g.setAttribute("transform", `translate(${f1(x)} ${f1(y)})`);
+      const r = abs(z), u = r < 1e-6 ? C(0.7, 0.7) : scale(z, 1 / r);
+      let lx = u.re * 20, ly = -u.im * 20;
+      // flip the label back over the point when it would fall off the board
+      if (x + lx < 10 || x + lx > plane.W - 10) lx = -lx;
+      if (y + ly < 12 || y + ly > plane.H - 12) ly = -ly;
+      text.setAttribute("x", f1(lx));
+      text.setAttribute("y", f1(ly));
+      g.setAttribute("aria-valuetext", valueText);
+    },
+  };
+  g.addEventListener("pointerdown", (e) => { if (e.button === 0) h.grab(e); });
   g.addEventListener("pointermove", (e) => { if (dragging) set(plane.toZ(e), "drag"); });
   const end = () => {
     if (!dragging) return;
@@ -1080,47 +1298,31 @@ function handle(plane, { cls, label, name, set, get, start, end: done }) {
     if (done) done();
   };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => g.addEventListener(t, end));
-  // keep a finger on a point from scrolling the page
-  g.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
   g.addEventListener("keydown", (e) => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
     if (!d) return;
     e.preventDefault();
-    const st = e.shiftKey ? 0.5 : 0.1, z = get();
-    set(C(z.re + d[0] * st, z.im + d[1] * st), "key");
+    const s = e.shiftKey ? 0.5 : 0.1, z = get();
+    set(C(z.re + d[0] * s, z.im + d[1] * s), "key");
   });
-
-  return {
-    place(z, valueText) {
-      const [x, y] = plane.at(z);
-      g.setAttribute("transform", `translate(${f1(x)} ${f1(y)})`);
-      const r = abs(z), u = r < 1e-6 ? C(0.7, 0.7) : scale(z, 1 / r);
-      text.setAttribute("x", f1(u.re * 20));
-      text.setAttribute("y", f1(-u.im * 20 + 5));
-      g.setAttribute("aria-valuetext", valueText);
-    },
-  };
+  plane.handles.push(h);
+  return h;
 }
 
-// turns that have a tidy name in terms of π, by whole degrees
-const PI_NAMES = { 45: "π/4", 90: "π/2", 180: "π", 270: "3π/2", 360: "2π" };
-// a radian amount for a slider readout, with its π name when it has one
-const radOut = (sym, deg) => `${sym} = ${PI_NAMES[deg] ? `${PI_NAMES[deg]} ≈ ` : ""}${num(deg * DEG)}`;
-// the point label "e^power" with the power as a raised tspan
-function eLabel(pl, z, power, d = 24) {
-  const t = pl.labOut(z, "e", "var ct", d);
-  if (power) t.appendChild(svgEl("tspan", { dy: -7, "font-size": 12 }, power));
-  return t;
+// ---------- Controls ----------
+
+// a row of buttons, one pressed
+function segButtons(el, labels, what, onPick) {
+  el.replaceChildren(...labels.map((label, j) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-label", `${what} ${label}`);
+    b.addEventListener("click", () => onPick(j));
+    return b;
+  }));
 }
-// a step-count label beside the walk's end, kept clear of the target's label
-function endLabel(pl, end, target, text) {
-  const [x, y] = pl.at(end), [tx, ty] = pl.at(target);
-  const u = abs(target) > 1e-9 ? scale(target, 1 / abs(target)) : C(1, 0);
-  const lx = tx + u.re * 24, ly = ty - u.im * 24, ex = clamp(x, 50, S - 50);
-  let dy = end.im >= 0 ? -18 : 18;
-  if (Math.abs(ex - lx) < 70 && Math.abs(y + dy - ly) < 14) dy = -dy;
-  return svgEl("text", { class: "lab small cp", x: f1(ex), y: f1(clamp(y + dy, 14, S - 14)) }, text);
-}
+const markSeg = (el, j) => [...el.children].forEach((b, i) => b.setAttribute("aria-pressed", i === j));
 function chipRow(el, items, what, onPick) {
   el.replaceChildren(...items.map(([html, aria], j) => {
     const b = document.createElement("button");
@@ -1132,29 +1334,369 @@ function chipRow(el, items, what, onPick) {
   }));
 }
 const pressChips = (el, test) => [...el.children].forEach((b, j) => b.setAttribute("aria-pressed", test(j)));
-const W_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 20, 50, 100, 250, 1000];
-const plural = (n) => `${big(n)} piece${n === 1 ? "" : "s"}`;
-// the walk from 1, multiplying by step n times
-function cwalk(step, n) {
-  const pts = [ONE];
-  for (let j = 0; j < n; j++) pts.push(mul(pts[j], step));
-  return pts;
-}
-// keep long walks light: a few hundred corners is plenty to draw
-const thin = (pts) => { const every = Math.ceil((pts.length - 1) / 400); return pts.filter((_, j) => j % every === 0 || j === pts.length - 1); };
 
+// ---------- Turns ----------
+
+// turns that have a tidy name in terms of π, by whole degrees
+const PI_NAMES = { 45: "π/4", 90: "π/2", 180: "π", 270: "3π/2", 360: "2π" };
+// a radian amount for a slider readout, with its π name when it has one
+const radOut = (sym, deg) => `${sym} = ${PI_NAMES[deg] ? `${PI_NAMES[deg]} ≈ ` : ""}${num(deg * DEG)}`;
 // a push θ, either from the whole-degree slider or exactly 1 radian
 const turnOf = (deg) => ({ deg, th: deg * DEG, name: PI_NAMES[deg] || null });
 const ONE_RADIAN = { deg: 57, th: 1, name: "1" };
 const thOut = (t) => (t.name === "1" ? "θ = 1" : radOut("θ", t.deg));
+// θ for a reading: its π name, or the number
+const thVal = (t) => t.name || num(t.th);
 // a number times i, leaving out a 1: i, 1.57i
 const iCoef = (v) => (v === 1 ? "i" : `${num(v)}i`);
 // iθ written the usual way: i, iπ/2, iπ, 3πi/2, 2πi, 1.2i
 const iTimes = (t) => (t.name === "1" ? "i" : t.name === "2π" ? "2πi" : t.name === "3π/2" ? "3πi/2" : t.name ? `i${t.name}` : `${num(t.th)}i`);
 const TURN_PRESETS = [ONE_RADIAN, turnOf(90), turnOf(180), turnOf(270), turnOf(360)];
 const sameTurn = (a, b) => a.deg === b.deg && a.th === b.th;
+const W_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 20, 50, 100, 250, 1000];
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+// the point label "e^power" with the power as a raised tspan
+function eLabel(pl, z, power, d = 24) {
+  const t = pl.labOut(z, "e", "var ct", d);
+  if (power) t.appendChild(svgEl("tspan", { dy: -7, "font-size": "0.6em" }, power));
+  return t;
+}
+// a step-count label beside the walk's end, kept clear of the target's label and the board's edges
+function endLabel(pl, end, target, text) {
+  const [x, y] = pl.at(end), [tx, ty] = pl.at(target);
+  const u = abs(target) > 1e-9 ? scale(target, 1 / abs(target)) : C(1, 0);
+  const lx = tx + u.re * 24, ly = ty - u.im * 24, ex = clamp(x, 60, pl.W - 60);
+  let dy = end.im >= 0 ? -20 : 20;
+  if (Math.abs(ex - lx) < 80 && Math.abs(y + dy - ly) < 16) dy = -dy;
+  return svgEl("text", { class: "lab small cp", x: f1(ex), y: f1(clamp(y + dy, 14, pl.H - 14)) }, text);
+}
 
-// ---------- Station 3: one sideways piece ----------
+// ---------- Station 1: growth on growth ----------
+
+const g = new Ruler($("line1"));
+const G_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 20, 50, 100, 365, 1000, 10000, 100000, 1000000];
+const G_ZOOMS = [
+  { show: "1×", lo: 0, hi: 3, d: 2 },
+  { show: "3×", lo: 2, hi: 3, d: 3 },
+  { show: "150×", lo: 2.7, hi: 2.72, d: 4 },
+  { show: "10,000×", lo: 2.718, hi: 2.7183, d: 6 },
+];
+const Gs = { ni: 0, zoom: 0, marks: new Set() };
+
+// the split before this one, to compare against
+const prevG = (n) => G_STEPS[G_STEPS.indexOf(n) - 1];
+// how much further n pieces land than the split before
+const gainG = (n) => (n === 1 ? 0 : settle(1, n) - settle(1, prevG(n)));
+// enough digits to see a gain however small it gets
+const tiny = (v) => (v >= 0.001 ? fix(v, 4) : String(+v.toPrecision(2)));
+// once the pieces are this fine the landings have all but stopped moving, so the point gets its name
+const G_NAMED = 100000;
+
+function noteG(n, zoom, count) {
+  const z = G_ZOOMS[zoom], end = settle(1, n), extra = end - 2;
+  return (n === 1
+    ? `One piece adds all of 1 at once and lands on 2. Nothing had grown before it, so there's no growth on growth yet. Try two pieces.`
+    : n === 2
+      ? `Two pieces: the first adds 0.5, and the second adds half of 1.5, which is 0.75. Together they add 1.25 to the 1: all of itself, plus 0.25 of growth on growth.`
+      : end > z.hi || end < z.lo
+        ? `It landed off this stretch of the line. Pick a wider view, or more pieces.`
+        : n >= G_NAMED
+          ? `${plural(n)} add all of the 1 plus ${fix(extra, 5)} of growth on growth, and splitting finer now adds only ${tiny(gainG(n))} more. The growth on growth settles near 0.71828, so the landings bunch up at one point, about 2.71828, and never get past it. That point is a number called ${V("e")}.`
+          : `${plural(n)} add all of the 1 plus ${fix(extra, 4)} of growth on growth, ${tiny(gainG(n))} more than ${plural(prevG(n))} did. Each split adds less extra than the one before, so the landings bunch up. Zoom in to watch them.`)
+    + ` <b>${count} landing${count === 1 ? "" : "s"}</b> marked.`;
+}
+// the first few pieces, each adding a bit more than the last
+function tableG(n) {
+  const d = n > 100 ? 7 : 5, row = (j) => {
+    const was = Math.exp(j * Math.log1p(1 / n)), now = was * (1 + 1 / n);
+    return `<tr><td>${big(j + 1)}</td><td>+ ${fix(now - was, d)}</td><td>${fix(now, d)}</td></tr>`;
+  };
+  const rows = n <= 6 ? [...Array(n).keys()].map(row) : [row(0), row(1), row(2), `<tr><td>⋮</td><td>⋮</td><td>⋮</td></tr>`, row(n - 1)];
+  return `<table class="pieces"><caption>Each piece adds 1/${big(n)} of what you have now</caption>`
+    + `<thead><tr><th>piece</th><th>adds</th><th>now</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+}
+const stepG = (n) => `<h3>Each piece multiplies by</h3><div>1 + 1/${big(n)}</div><span class="why">Each piece adds 1/${big(n)} of what you have.</span>`;
+
+function paintG() {
+  if (!g.measure()) return;
+  hold($("g-note"), () => G_STEPS.flatMap((n) => G_ZOOMS.map((_, zi) => noteG(n, zi, 17))));
+  hold($("g-work"), () => [tableG(6), tableG(1000000)]);
+  hold($("g-step"), () => [stepG(1000000)]);
+  drawG();
+}
+
+function drawG() {
+  if (!g.W) return;
+  const n = G_STEPS[Gs.ni], z = G_ZOOMS[Gs.zoom], end = settle(1, n);
+  Gs.marks.add(n);
+  g.setRange(z.lo, z.hi);
+  const items = [];
+  // every landing so far
+  for (const m of Gs.marks) items.push(g.dot(settle(1, m), 4, "mark"));
+  // the hops, while they're few enough to see
+  if (n <= 100) {
+    const pts = walk(1, n);
+    for (let j = 0; j < n; j++) items.push(g.hop(pts[j], pts[j + 1], "cp"));
+    if (n <= 20) pts.slice(1, -1).forEach((v) => items.push(g.dot(v, 3, "cp")));
+  } else {
+    items.push(svgEl("line", { class: "hop cp", x1: f1(g.x(1)), y1: g.y0 - 6, x2: f1(g.x(end)), y2: g.y0 - 6 }));
+  }
+  if (z.lo <= 1) items.push(g.dot(1, 5, "cz"), g.lab(1, "1", "cz", -26));
+  if (n >= G_NAMED) items.push(g.ring(E, 9, "ct"), g.lab(E, "e", "var ct", 56));
+  items.push(g.dot(end, 6, "cp"));
+  const off = g.offEdge(end, z.d);
+  if (off) items.push(off);
+  g.scene.replaceChildren(...items);
+
+  $("g-nOut").textContent = plural(n);
+  $("g-read").innerHTML = rd(`pieces ${V("n")}`, big(n), { w: 9, dup: true })
+    + rd("lands on", fix(end, 7), { cls: "cp", w: 9 })
+    // one piece adds all of the 1; anything past that is growth on growth
+    + rd("added to 1", `+${fix(end - 1, 7)}`, { w: 10, s: n === 1 ? "exactly all of itself" : `all of itself + ${fix(end - 2, 7)}` });
+  $("g-step").innerHTML = stepG(n);
+  $("g-work").innerHTML = tableG(n);
+  $("g-note").innerHTML = noteG(n, Gs.zoom, Gs.marks.size);
+  markSeg($("g-zoom"), Gs.zoom);
+}
+
+segButtons($("g-zoom"), G_ZOOMS.map((z) => z.show), "Zoom", (j) => { Gs.zoom = j; drawG(); });
+$("g-n").addEventListener("input", (e) => { Gs.ni = +e.target.value; drawG(); });
+watch(g, paintG);
+
+// ---------- Station 2: as fast as it is big ----------
+
+// size against time, from time 0 at the bottom left
+class Graph extends Board {
+  constructor(svg) {
+    super(svg);
+    this.tmax = 1;
+    this.ymax = 3;
+  }
+  setRange(tmax, ymax) {
+    if (tmax === this.tmax && ymax === this.ymax) return;
+    this.tmax = tmax;
+    this.ymax = ymax;
+    if (this.W) this.fit();
+  }
+  fit() {
+    const { W, H, tmax, ymax } = this, u = clamp(Math.min(W / 600, H / 520), 0.8, 1.15);
+    this.l = Math.round(46 * u);
+    this.r = 26;
+    this.t = 22;
+    this.b = Math.round(42 * u);
+    this.kx = (W - this.l - this.r) / tmax;
+    this.ky = (H - this.t - this.b) / ymax;
+    // labels as close as they comfortably fit
+    const tStep = [0.25, 0.5, 1].find((v) => v * this.kx >= 56 * u);
+    const yStep = [0.5, 1, 2, 5].find((v) => v * this.ky >= 40 * u);
+    const kids = [];
+    for (let j = 0; j * tStep <= tmax + 1e-9; j++) {
+      const v = j * tStep, x = this.x(v);
+      kids.push(svgEl("line", { class: "grid", x1: f1(x), y1: this.t, x2: f1(x), y2: this.y(0) }));
+      kids.push(svgEl("text", { class: "tick-lab x", x: f1(x), y: this.y(0) + 16 * u }, String(v)));
+    }
+    for (let j = 0; j * yStep <= ymax + 1e-9; j++) {
+      const v = j * yStep, y = this.y(v);
+      kids.push(svgEl("line", { class: "grid", x1: this.x(0), y1: f1(y), x2: W - this.r, y2: f1(y) }));
+      // e and its powers get labels of their own on this axis, so a number right beside one stays off
+      const crowded = [1, 2].some((w) => w <= tmax && Math.abs(y - this.y(Math.exp(w))) < 16 * u);
+      if (j && !crowded) kids.push(svgEl("text", { class: "tick-lab y", x: this.l - 8, y: f1(y) }, String(v)));
+    }
+    kids.push(svgEl("line", { class: "axis", x1: this.x(0), y1: this.y(0), x2: W - this.r + 8, y2: this.y(0) }));
+    kids.push(svgEl("line", { class: "axis", x1: this.x(0), y1: this.y(0), x2: this.x(0), y2: this.t - 8 }));
+    kids.push(svgEl("text", { class: "ax-lab x", x: W - this.r + 8, y: this.y(0) + 34 * u }, "time"));
+    kids.push(svgEl("text", { class: "ax-lab y", x: this.x(0) + 8, y: this.t + 4 }, "size"));
+    this.base.replaceChildren(...kids);
+  }
+  x(t) { return this.l + t * this.kx; }
+  y(v) { return this.H - this.b - v * this.ky; }
+  at(z) { return [this.x(z.re), this.y(z.im)]; }
+  toZ(e) {
+    const p = this.local(e);
+    return C((p.x - this.l) / this.kx, (this.y(0) - p.y) / this.ky);
+  }
+  path(pts, cls) { return svgEl("polyline", { class: cls, points: pts.map(([t, v]) => `${f1(this.x(t))},${f1(this.y(v))}`).join(" ") }); }
+  dot(t, v, r, cls) { return svgEl("circle", { class: `dot ${cls}`, cx: f1(this.x(t)), cy: f1(this.y(v)), r }); }
+  ring(t, v, r, cls) { return svgEl("circle", { class: `ehat ${cls}`, cx: f1(this.x(t)), cy: f1(this.y(v)), r }); }
+}
+
+const d = new Graph($("graphD"));
+const D_STEPS = [1, 2, 3, 4, 6, 8, 12, 20, 50, 100];
+const Ds = { ni: 3, t: 1, more: false };
+
+// the pieces as they run: n of them to each unit of time, each growing at your size when it began
+function stairAt(n, t) {
+  const j = Math.min(Math.floor(t * n + 1e-9), Math.round(n * d.tmax) - 1), was = (1 + 1 / n) ** Math.max(j, 0);
+  return { size: was * (1 + (t - j / n)), speed: was, began: j / n };
+}
+
+function noteD(n, t, more) {
+  const s = stairAt(n, t), et = Math.exp(t), T = V("t");
+  const pieces = n === 1 && !more
+    ? `One piece sets its speed once, at the start: 1. It never speeds up, so by time 1 it has only reached 2, and by then it's twice as big as it's growing.`
+    : `With ${plural(n)} to each unit of time, each piece keeps the speed it had when it began, so it falls behind as you grow, then speeds up at the next corner. More pieces speed up more often and hug the curve.`;
+  const curve = Math.abs(t - 1) < 1e-9
+    ? `At time 1 the curve reaches 2.71828: ${V("e")}. <b>That's what ${V("e")} is: how big 1 gets in one unit of time when it always grows as fast as it is big.</b> Station 1's landings crept toward it because finer pieces kept their speed closer to their size.`
+    : Math.abs(t - 2) < 1e-9
+      ? `At time 2 the curve reaches 7.38906, ${V("e")} × ${V("e")}. The second unit of time started from ${V("e")} and grew as fast as it was big, so it multiplied by ${V("e")} again. Station 3 builds these powers of ${V("e")}.`
+      : `At time ${T} = ${fix(t, 2)} the curve is ${fix(et, 3)} big and growing ${fix(et, 3)} per unit of time. The pieces, at ${fix(s.size, 3)}, are growing only ${fix(s.speed, 3)}.${more ? "" : ` Drag to time 1.`}`;
+  return `${pieces} ${curve}`;
+}
+const stepD = (n) => `<h3>Each piece adds 1/${big(n)} of your size</h3><div>in 1/${big(n)} of the time</div><span class="why">So its speed is your size when it began: size added per unit of time.</span>`;
+
+const hD = handle(d, {
+  cls: "ct", label: "t", name: "Time t, on the curve",
+  get: () => C(Ds.t, Math.exp(Ds.t)),
+  set: (z, how) => {
+    let t = clamp(z.re, 0, d.tmax);
+    t = how === "drag" ? Math.round(t * 20) / 20 : Math.round(t * 100) / 100;
+    // the whole units of time catch a near miss
+    for (const w of [1, 2]) if (Math.abs(t - w) < 0.04) t = w;
+    Ds.t = clamp(t, 0, d.tmax);
+    drawD();
+  },
+});
+
+function paintD() {
+  if (!d.measure()) return;
+  const ts = [0.35, 1, 1.5, 2];
+  hold($("d-note"), () => D_STEPS.flatMap((n) => ts.flatMap((t) => [noteD(n, t, t > 1), noteD(n, t, true)])));
+  hold($("d-step"), () => [stepD(100)]);
+  drawD();
+}
+
+function drawD() {
+  if (!d.W) return;
+  const n = D_STEPS[Ds.ni], tmax = Ds.more ? 2 : 1, t = Ds.t, et = Math.exp(t);
+  d.setRange(tmax, tmax === 1 ? 3 : 8);
+  const items = [];
+  // where the curve is at each whole unit of time: e, then e × e
+  for (let w = 1; w <= tmax; w++) {
+    const v = Math.exp(w);
+    items.push(svgEl("line", { class: "faint ct", x1: d.x(0), y1: f1(d.y(v)), x2: f1(d.x(w)), y2: f1(d.y(v)) }));
+    items.push(svgEl("line", { class: "faint ct", x1: f1(d.x(w)), y1: d.y(0), x2: f1(d.x(w)), y2: f1(d.y(v)) }));
+    const lab = svgEl("text", { class: "lab var ct", x: d.l - 14, y: f1(d.y(v)), "text-anchor": "end" }, "e");
+    if (w > 1) lab.appendChild(svgEl("tspan", { dy: -7, "font-size": "0.6em" }, String(w)));
+    items.push(lab, d.ring(w, v, 8, "ct"));
+  }
+  // the pieces
+  const k = Math.round(n * tmax), corners = [...Array(k + 1).keys()].map((j) => [j / n, (1 + 1 / n) ** j]);
+  items.push(d.path(corners, "stair cp"));
+  if (n <= 20) corners.forEach(([a, v]) => items.push(d.dot(a, v, 3.5, "cp")));
+  // the curve that grows as fast as it is big
+  const curve = [...Array(161).keys()].map((j) => { const a = (j / 160) * tmax; return [a, Math.exp(a)]; });
+  items.push(d.path(curve, "curve ct"));
+  // where both are at time t, and the curve's speed there as a slope
+  const s = stairAt(n, t), w = 0.16 * tmax;
+  items.push(svgEl("line", { class: "faint cz", x1: f1(d.x(t)), y1: d.y(0), x2: f1(d.x(t)), y2: f1(d.y(et)) }));
+  items.push(svgEl("line", { class: "leg ct", x1: f1(d.x(t - w)), y1: f1(d.y(et * (1 - w))), x2: f1(d.x(Math.min(t + w, tmax + 0.04))), y2: f1(d.y(et * (1 + Math.min(w, tmax + 0.04 - t)))) }));
+  items.push(d.dot(t, s.size, 5, "cp"));
+  d.scene.replaceChildren(...items);
+  hD.place(C(t, et), `time ${fix(t, 2)}, size ${fix(et, 3)}`);
+
+  $("d-nOut").textContent = `${plural(n)} per unit`;
+  $("d-read").innerHTML = rd(`time ${V("t")}`, fix(t, 2), { w: 4, dup: true })
+    + rd("curve: size", fix(et, 4), { cls: "ct", w: 7 })
+    + rd("speed", fix(et, 4), { cls: "ct", w: 7, s: "= its size", roomy: true })
+    + rd("pieces: size", fix(s.size, 4), { cls: "cp", w: 7 })
+    + rd("speed", fix(s.speed, 4), { cls: "cp", w: 7, s: `its size at ${V("t")} = ${fix(s.began, 2)}`, roomy: true });
+  $("d-step").innerHTML = stepD(n);
+  $("d-note").innerHTML = noteD(n, t, Ds.more);
+  $("d-more").setAttribute("aria-pressed", Ds.more);
+}
+function moreD() {
+  Ds.more = !Ds.more;
+  // past time 1 there's nothing to show once the board stops at 1
+  Ds.t = Ds.more ? 2 : Math.min(Ds.t, 1);
+  drawD();
+}
+
+$("d-n").addEventListener("input", (e) => { Ds.ni = +e.target.value; drawD(); });
+$("d-more").addEventListener("click", moreD);
+watch(d, paintD);
+
+// ---------- Station 3: powers of e ----------
+
+const p = new Ruler($("line2"));
+const P_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 20, 50, 100, 365, 1000];
+const Ps = { x: 2, ni: 8 };
+const P_PRESETS = [["½", 0.5], ["1", 1], ["2", 2], ["3", 3], ["−1", -1], ["0", 0]];
+const P_NAMES = { 0.5: "√e", 1: "e", 2: "e × e", 3: "e × e × e", [-1]: "1/e", 0: "1" };
+// names for e to a whole power
+const ePow = (k) => (k === 0 ? "1" : k === 1 ? "e" : k === -1 ? "1/e" : `e${k < 0 ? "⁻" : ""}${sup(Math.abs(k))}`);
+
+function noteP(x, n) {
+  const name = P_NAMES[x], end = settle(x, n), gap = Math.exp(x) - end;
+  let note;
+  if (x === 0) note = `No push, no growth: ${V("e")}<sup>0</sup> = 1.`;
+  else if (x === 1) note = `This is Station 1's recipe, so it settles on ${V("e")}.`;
+  else if (x === 0.5) note = `A push of ½, done twice, is a push of 1. So ${V("e")}<sup>½</sup> is the number that times itself makes ${V("e")}: √${V("e")} = ${fix(Math.sqrt(E), 5)}.`;
+  else if (x === -1) note = `A backward push shrinks. A push of −1 undoes a push of 1, so ${V("e")}<sup>−1</sup> × ${V("e")} = 1 and ${V("e")}<sup>−1</sup> = 1/${V("e")}.`;
+  else if (Number.isInteger(x) && x > 1) note = `A push of ${x} is ${x} pushes of 1 in a row. Each one is Station 1's recipe, multiplying by nearly ${V("e")}, so together they land near ${name}.${n % x ? ` Pick a number of pieces that ${x} divides to see where each push of 1 ends.` : ` The amber rings mark where each push of 1 ends.`}`;
+  else note = `For any push ${V("x")} the recipe settles on ${V("e")}<sup>${V("x")}</sup>. Splitting the push splits it into powers that multiply: ${V("e")}<sup>${V("a")}+${V("b")}</sup> = ${V("e")}<sup>${V("a")}</sup> × ${V("e")}<sup>${V("b")}</sup>.`;
+  note += Math.abs(gap) < 5e-4 ? ` With ${plural(n)} it's within 0.0005.` : ` With ${plural(n)} it's ${fix(gap, 4)} short. More pieces close the gap.`;
+  return note;
+}
+const stepP = (x, n) => `<h3>Each piece multiplies by</h3><div>1 ${x < 0 ? MINUS : "+"} ${num(Math.abs(x))}/${big(n)} = ${fix(1 + x / n, 5)}</div>`
+  + `<span class="why">Each piece adds ${num(x)}/${big(n)} of what you have.</span>`;
+
+function paintP() {
+  if (!p.measure()) return;
+  hold($("p-note"), () => [0, 1, 0.5, -1, 2, 3, 1.35].flatMap((x) => [1, 3, 1000].map((n) => noteP(x, n))));
+  hold($("p-step"), () => [stepP(-0.95, 1000)]);
+  drawP();
+}
+
+function drawP() {
+  if (!p.W) return;
+  const x = Ps.x, n = P_STEPS[Ps.ni], pts = walk(x, n), end = pts[n], target = Math.exp(x);
+  const lo = Math.min(0, ...pts), hi = Math.max(1.25, target * 1.12, ...pts.map((v) => v * 1.05));
+  p.setRange(lo, hi);
+  const items = [];
+  // e to each whole power that fits
+  for (let k = -2; k <= 3; k++) {
+    const v = Math.exp(k);
+    if (k === 0 || v > hi || p.x(v) - p.x(0) < 16) continue;
+    items.push(p.ring(v, 7, "ct"), p.lab(v, ePow(k), "small ct", 56));
+  }
+  for (let j = 0; j < n; j++) items.push(p.hop(pts[j], pts[j + 1], "cp"));
+  if (n <= 20) pts.slice(1, -1).forEach((v) => items.push(p.dot(v, 3, "cp")));
+  items.push(p.dot(1, 5, "cz"), p.lab(1, "1", "cz", -26));
+  // a whole push splits into pushes of 1, each one Station 1's walk, so ring where each one ends
+  const whole = Number.isInteger(x) && x > 1, even = whole && n % x === 0;
+  if (even) for (let j = 1; j < x; j++) items.push(p.ring(pts[(j * n) / x], 10, "cp"));
+  if (!Number.isInteger(x)) {
+    items.push(p.ring(target, 9, "ct"));
+    const t = p.lab(target, "e", "var ct", -30);
+    t.appendChild(svgEl("tspan", { dy: -7, "font-size": "0.55em" }, num(x)));
+    items.push(t);
+  }
+  items.push(p.dot(end, 6, "cp"));
+  p.scene.replaceChildren(...items);
+
+  const name = P_NAMES[x];
+  $("p-xOut").textContent = `x = ${num(x)}`;
+  $("p-nOut").textContent = plural(n);
+  $("p-read").innerHTML = rd(`push ${V("x")}`, num(x), { w: 5 , dup: true })
+    + rd(`pieces ${V("n")}`, big(n), { w: 5 , dup: true })
+    + rd("lands on", fix(end, 5), { cls: "cp", w: 8 })
+    + rd(`${V("e")}<sup>${V("x")}</sup>`, fix(target, 5), { cls: "ct", w: 8, s: name ? `= ${name}` : "&nbsp;" })
+    + (whole ? rd("after a push of 1", even ? fix(pts[n / x], 5) : "–", { cls: "cp", w: 7, s: even ? "Station 1's walk, near e" : `needs pieces in ${x}s`, roomy: true }) : "");
+  $("p-step").innerHTML = stepP(x, n);
+  $("p-note").innerHTML = noteP(x, n);
+  pressChips($("p-presets"), (j) => P_PRESETS[j][1] === x);
+}
+
+chipRow($("p-presets"), P_PRESETS.map(([label]) => [`x = ${label}`, label]), "Set the push x to", (j) => {
+  Ps.x = P_PRESETS[j][1];
+  $("p-x").value = Ps.x;
+  drawP();
+});
+$("p-x").addEventListener("input", (e) => { Ps.x = Math.round(+e.target.value * 100) / 100; drawP(); });
+$("p-n").addEventListener("input", (e) => { Ps.ni = +e.target.value; drawP(); });
+watch(p, paintP);
+
+// ---------- Station 4: one sideways piece ----------
 
 const pO = new Plane($("planeO"), 1.6);
 const O_SIZES = [0.01, 0.05, 0.1, 0.2, 0.25, 0.5, 0.75, 1];
@@ -1172,17 +1714,16 @@ function oMax(e, r0) {
   const full = Math.ceil((2 * Math.PI) / Math.atan(e) - 1e-9);
   return Math.max(1, Math.min(full, Math.floor(Math.log(30 / r0) / Math.log(Math.hypot(1, e)))));
 }
+const oPath = () => cwalk(C(1, O_SIZES[Os.si]), Os.m);
 
 // the walk is the start times a fixed path, so dragging its end z carries the whole walk
-const div = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); };
 const hO = handle(pO, {
   cls: "cz", label: "z", name: "Point z",
-  get: () => cwalk(C(1, O_SIZES[Os.si]), Os.m).map((p) => mul(Os.z0, p))[Os.m],
+  get: () => mul(Os.z0, oPath()[Os.m]),
   set: (z, how) => {
-    const t = how === "drag" ? C(halfSnap(z.re), halfSnap(z.im)) : C(Math.round(z.re * 100) / 100, Math.round(z.im * 100) / 100);
-    const path = cwalk(C(1, O_SIZES[Os.si]), Os.m)[Os.m];
+    const t = how === "drag" ? C(halfSnap(z.re), halfSnap(z.im)) : C(r2(z.re), r2(z.im));
     // keep the start within the board's usual view, however far out the walk has zoomed it
-    let z0 = div(t, path);
+    let z0 = div(t, oPath()[Os.m]);
     if (abs(z0) > 1.45) z0 = scale(z0, 1.45 / abs(z0));
     Os.z0 = z0;
     drawO();
@@ -1191,11 +1732,43 @@ const hO = handle(pO, {
   end: () => { Os.dragging = false; drawO(); },
 });
 
+function noteO(e, r0, m, M) {
+  const turn = Math.atan(e), stretch = Math.hypot(1, e), Z = V("z");
+  let note;
+  if (r0 < 1e-6) note = `At 0 there's nothing to turn: ${V("i")} × 0 = 0, so the piece has no length. Drag ${Z} away from 0.`;
+  else if (e >= 0.5) note = `A piece this big turns ${Z} by ${fix(turn, 3)} radians, less than its size of ${num(e)}, and stretches it by ${pctOf((stretch - 1) * 100)}. Make the piece smaller.`;
+  else note = `The turn, ${sig(turn)} radians, is within ${(e - turn) / e < 1e-4 ? "0.01%" : pctOf(((e - turn) / e) * 100)} of the piece size, ${num(e)}, and the stretch adds ${stretch - 1 < 1e-4 ? "under 0.01%" : `only ${pctOf((stretch - 1) * 100)}`}. Halve the piece and the turn halves, but the extra stretch drops to about a quarter. So tiny pieces are almost pure turns, each by its own size, and ${V("n")} pieces of ${V("θ")}/${V("n")} turn you ${V("θ")} radians.`;
+  if (m > 0 && r0 > 1e-6) {
+    note += ` After ${plural(m)} the stretches have added up: ${Z} is ${drift(stretch ** m)} the dashed circle.`;
+    note += m * turn >= 2 * Math.PI - 1e-9
+      ? ` That's a full turn. Shrink the pieces and the walk drifts out less, which is how Station 5's walk can settle onto the circle.`
+      : m === M ? ` That's as far out as this walk goes.` : "";
+  }
+  return note;
+}
+function workO(e, r, m) {
+  const turn = Math.atan(e), stretch = Math.hypot(1, e);
+  return `<h3>The piece</h3><div>${num(e)} × iz, length ${num(e * r, 3)}</div><span class="why">At right angles to the line from 0 to ${V("z")}.</span>`
+    + `<h3>So far</h3><div>${plural(m)}, turned ${fix(m * turn, 3)} rad</div>`
+    + `<span class="why">${m ? `${drift(stretch ** m)} the dashed circle.` : "Still on the dashed circle."}</span>`;
+}
+
+function paintO() {
+  if (!pO.measure()) return;
+  hold($("o-note"), () => O_SIZES.flatMap((e) => {
+    const M = oMax(e, 1);
+    return [0, 1, M - 1, M].map((m) => noteO(e, 1, Math.max(0, m), M));
+  }).concat([noteO(0.5, 0, 0, 0)]));
+  hold($("o-work"), () => [workO(0.75, 22.5, 1000), workO(0.01, 1, 0)]);
+  drawO();
+}
+
 function drawO() {
+  if (!pO.W) return;
   const e = O_SIZES[Os.si], r0 = abs(Os.z0), M = oMax(e, r0);
   Os.m = Math.min(Os.m, M);
-  const m = Os.m, pts = cwalk(C(1, e), m).map((p) => mul(Os.z0, p)), z = pts[m], r = abs(z);
-  const iz = mul(C(0, 1), z), next = C(z.re + e * iz.re, z.im + e * iz.im);
+  const m = Os.m, pts = cwalk(C(1, e), m).map((q) => mul(Os.z0, q)), z = pts[m], r = abs(z);
+  const iz = mul(I, z), next = C(z.re + e * iz.re, z.im + e * iz.im);
   // while z is being dragged the zoom only grows, so the point stays under the pointer
   const want = Math.max(1.6, Math.ceil(Math.max(abs(next), r0) * 1.3 * 2) / 2);
   pO.setRange(Os.dragging ? Math.max(want, pO.r) : want);
@@ -1205,7 +1778,7 @@ function drawO() {
   // the pieces already taken
   if (m > 0) {
     items.push(pO.poly(thin(pts), "ray cp"));
-    if (m <= 60) pts.slice(1).forEach((p) => items.push(pO.dot(p, 3, "dot cp")));
+    if (m <= 60) pts.slice(1).forEach((q) => items.push(pO.dot(q, 3, "dot cp")));
   }
   if (r > 1e-6) {
     // iz, the quarter turn of z, drawn from 0
@@ -1215,9 +1788,7 @@ function drawO() {
     items.push(...pO.arc(Math.min(40, r * pO.k * 0.5), arg(z), arg(z) + Math.atan(e), "cp", false));
     // the piece itself: a short copy of iz, from z, at right angles to the line from 0
     const [x, y] = pO.at(z), [tx, ty] = pO.at(next), len = Math.hypot(tx - x, ty - y);
-    const u = [z.re / r, -z.im / r], v = [-z.im / r, -z.re / r], sq = Math.min(9, len * 0.6);
-    const pt = (a, b) => `${f1(x + (-u[0] * a + v[0] * b) * sq)},${f1(y + (-u[1] * a + v[1] * b) * sq)}`;
-    if (len > 6) items.push(svgEl("polyline", { class: "thin cw", fill: "none", points: `${pt(1, 0)} ${pt(1, 1)} ${pt(0, 1)}` }));
+    if (len > 6) items.push(pO.cornerAt(z, "cw", Math.min(9, len * 0.6)));
     items.push(pO.line(z, next, "ray cw"));
     if (len > 14) {
       const dx = (tx - x) / len, dy = (ty - y) / len, L = 9, W = 4.5;
@@ -1227,7 +1798,7 @@ function drawO() {
     // a tiny piece leaves z′ almost on z, too close for both labels
     if (len > 24) items.push(pO.labOut(next, "z′", "var cp", 20));
     // once the walk has moved on, mark where it started
-    if (m > 0) items.push(pO.dot(Os.z0, 4, "dot cz"), pO.labOut(Os.z0, "start", "small cz", 22));
+    if (m > 0) items.push(pO.dot(Os.z0, 4, "dot cz"), pO.labOut(Os.z0, "start", "small cz", 24));
   }
   pO.scene.replaceChildren(...items);
   hO.place(z, `z = ${cx(z)}`);
@@ -1239,26 +1810,12 @@ function drawO() {
   slider.value = m;
   slider.disabled = M === 0;
   $("o-mOut").textContent = `${big(m)} of ${big(M)}`;
-  const rows = [
-    `<div><dt class="cw">Piece</dt><dd>${num(e)} × iz<small>length ${num(e * r, 3)}, at right angles to z</small></dd></div>`,
-    `<div><dt class="cp">Turns z</dt><dd>${sig(turn)} radians<small>${num(turn / DEG, 2)}°, for a piece of size ${num(e)}</small></dd></div>`,
-    `<div><dt class="cp">Stretches</dt><dd>×${fix(stretch, 5)}<small>length ${num(r, 3)} becomes ${num(r * stretch, 3)}</small></dd></div>`,
-  ];
-  if (m > 0) rows.push(`<div><dt>So far</dt><dd>${big(m)} piece${m === 1 ? "" : "s"}<small>turned ${fix(m * turn, 3)} radians in all, ${drift(stretch ** m)} the dashed circle</small></dd></div>`);
-  $("o-out").innerHTML = rows.join("");
-
-  const Z = '<span class="v">z</span>';
-  let note;
-  if (r0 < 1e-6) note = `At 0 there's nothing to turn: <span class="v">i</span> × 0 = 0, so the piece has no length. Drag ${Z} away from 0.`;
-  else if (e >= 0.5) note = `A piece this big turns ${Z} by ${fix(turn, 3)} radians, less than its size of ${num(e)}, and stretches it by ${pctOf((stretch - 1) * 100)}. Make the piece smaller.`;
-  else note = `The turn, ${sig(turn)} radians, is within ${(e - turn) / e < 1e-4 ? "0.01%" : pctOf(((e - turn) / e) * 100)} of the piece size, ${num(e)}, and the stretch adds ${stretch - 1 < 1e-4 ? "under 0.01%" : `only ${pctOf((stretch - 1) * 100)}`}. Halve the piece and the turn halves, but the extra stretch drops to about a quarter. So tiny pieces are almost pure turns, each by its own size, and <span class="v">n</span> pieces of <span class="v">θ</span>/<span class="v">n</span> turn you <span class="v">θ</span> radians.`;
-  if (m > 0 && r0 > 1e-6) {
-    note += ` After ${big(m)} piece${m === 1 ? "" : "s"} the stretches have added up: ${Z} is ${drift(stretch ** m)} the dashed circle.`;
-    note += m * turn >= 2 * Math.PI - 1e-9
-      ? ` That's a full turn. Shrink the pieces and the walk drifts out less, which is how Station 4's walk can settle onto the circle.`
-      : m === M ? ` That's as far out as this walk goes.` : "";
-  }
-  $("o-note").innerHTML = note;
+  $("o-read").innerHTML = rd(V("z"), cx(z), { cls: "cz", w: 15, s: `length ${num(r, 3)}` })
+    + rd(`${V("z′")} = ${V("z")}(1 + ${num(e)}${V("i")})`, cx(next), { cls: "cp", w: 15, s: `length ${num(r * stretch, 3)}` })
+    + rd("turns", sig(turn), { w: 7, s: `rad, ${num(turn / DEG, 2)}°` })
+    + rd("stretches", `×${fix(stretch, 5)}`, { w: 8 });
+  $("o-work").innerHTML = workO(e, r, m);
+  $("o-note").innerHTML = noteO(e, r0, m, M);
   $("o-reset").disabled = m === 0 && Os.si === O_START.si && Os.z0.re === 1 && Os.z0.im === 0;
 }
 
@@ -1270,13 +1827,15 @@ $("o-size").addEventListener("input", (ev) => {
   drawO();
 });
 $("o-m").addEventListener("input", (ev) => { Os.m = +ev.target.value; drawO(); });
-$("o-reset").addEventListener("click", () => {
+function resetO() {
   Object.assign(Os, O_START);
   $("o-size").value = Os.si;
   drawO();
-});
+}
+$("o-reset").addEventListener("click", resetO);
+watch(pO, paintO);
 
-// ---------- Station 4: e^i ----------
+// ---------- Station 5: e^i ----------
 
 const pEi = new Plane($("planeEi"), 3);
 const EI_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 20, 50, 100, 1000, 10000];
@@ -1286,7 +1845,38 @@ const Ei = { ni: 0 };
 // a complex number that may break between its two parts on a narrow screen
 const wrapCx = (t) => t.replace(/^(.*\S) ([+−] \S+)$/, '<span class="nw">$1</span> <span class="nw">$2</span>');
 
+function noteEi(n) {
+  const end = cwalk(C(1, 1 / n), n)[n], miss = abs(C(end.re - EI.re, end.im - EI.im)), Iv = V("i");
+  return n === 1
+    ? `One piece adds all of ${Iv} at once, from 1 straight up to 1 + ${Iv}. Forward, one piece landed on 2. Try two pieces: the second is at right angles to where the first left you, so the walk starts to turn.`
+    : n === 2
+      ? `Two pieces. The first adds ${Iv}/2 and lands on 1 + 0.5${Iv}. The second adds ${Iv}/2 of that, which is −0.25 + 0.5${Iv}: it leans back, because multiplying by ${Iv} turned it. Forward it's growth on growth; sideways it's turn on turn.`
+      : `${miss < 0.005 ? "Within 0.005 of" : `Off by ${num(miss, 3)} from`} ${V("e")}<sup>${Iv}</sup>. Same recipe and same ${V("n")} as the forward walk; the only change is pieces of ${Iv}/${V("n")} instead of 1/${V("n")}. Forward pieces point along where you are, so they grow you toward ${V("e")}. Sideways pieces point across it, so they turn you, 1 radian in all.`;
+}
+// the first few sideways pieces: each adds i/n of what you have now
+function tableEi(n) {
+  const side = cwalk(C(1, 1 / n), n), d = n <= 6 ? 3 : n <= 100 ? 4 : n <= 1000 ? 5 : 6;
+  const row = (j) => {
+    const was = side[j], now = side[j + 1];
+    const add = cx(C(now.re - was.re, now.im - was.im), d);
+    return `<tr><td>${big(j + 1)}</td><td>${wrapCx(/ /.test(add) ? `+ (${add})` : `+ ${add}`)}</td><td>${wrapCx(cx(now, d))}</td></tr>`;
+  };
+  const rows = n <= 6 ? [...Array(n).keys()].map(row) : [row(0), row(1), row(2), `<tr><td>⋮</td><td>⋮</td><td>⋮</td></tr>`, row(n - 1)];
+  return `<table class="pieces"><caption>Each piece adds i/${big(n)} of what you have now</caption>`
+    + `<thead><tr><th>piece</th><th>adds</th><th>now</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+}
+const stepEi = (n) => `<h3>Each piece multiplies by</h3><div>1 + i/${big(n)}</div><span class="why">Each piece adds ${V("i")}/${big(n)} of what you have: 1/${big(n)} of it, turned a quarter turn.</span>`;
+
+function paintEi() {
+  if (!pEi.measure()) return;
+  hold($("ei-note"), () => [1, 2, 3, 10000].map(noteEi));
+  hold($("ei-work"), () => [tableEi(6), tableEi(10000)]);
+  hold($("ei-step"), () => [stepEi(10000)]);
+  drawEi();
+}
+
 function drawEi() {
+  if (!pEi.W) return;
   const n = EI_STEPS[Ei.ni], side = cwalk(C(1, 1 / n), n), end = side[n];
   const fwd = walk(1, n), fend = fwd[n];
   const items = [pEi.circle(1, "unit")];
@@ -1295,109 +1885,105 @@ function drawEi() {
   if (n <= 20) fwd.slice(1, -1).forEach((v) => items.push(pEi.dot(C(v), 3, "dot cz")));
   // the same recipe with i: every piece sideways
   items.push(pEi.poly(thin(side), "ray cp"));
-  if (n <= 20) side.slice(1, -1).forEach((p) => items.push(pEi.dot(p, 3, "dot cp")));
+  if (n <= 20) side.slice(1, -1).forEach((q) => items.push(pEi.dot(q, 3, "dot cp")));
   items.push(pEi.dot(ONE, 4, "dot cz"));
-  items.push(svgEl("circle", { class: "ring ct", cx: f1(pEi.x(E)), cy: f1(pEi.y(0)), r: 8 }), pEi.lab(C(E), "e", "var ct", 0, 28));
-  items.push(svgEl("circle", { class: "ring ct", cx: f1(pEi.x(EI.re)), cy: f1(pEi.y(EI.im)), r: 8 }), eLabel(pEi, EI, "i", -24));
+  items.push(pEi.ring(C(E), 8, "ct"), pEi.lab(C(E), "e", "var ct", 0, 28));
+  items.push(pEi.ring(EI, 8, "ct"), eLabel(pEi, EI, "i", -24));
   items.push(pEi.dot(C(fend), 5, "dot cz"), pEi.dot(end, 6, "dot cp"));
   pEi.scene.replaceChildren(...items);
 
-  const miss = abs(C(end.re - EI.re, end.im - EI.im));
   $("ei-nOut").textContent = plural(n);
-  $("ei-out").innerHTML = [
-    `<div><dt>Step</dt><dd>× (1 + i/${big(n)})<small>adds i/${big(n)} of what you have: 1/${big(n)} of it, turned a quarter turn</small></dd></div>`,
-    `<div><dt class="cz">Forward</dt><dd>${fix(fend, 5)}<small>Station 1's (1 + 1/${big(n)})${sup(n)}, heading for e = 2.71828…</small></dd></div>`,
-    `<div><dt class="cp">Sideways</dt><dd>${cx(end, 4)}<small>(1 + i/${big(n)})${sup(n)}: length ${fix(abs(end), 4)}, turned ${fix(arg(end), 4)} radians</small></dd></div>`,
-    `<div><dt class="ct sym">e<sup>i</sup></dt><dd>0.5403 + 0.8415i<small>length 1, turned 1 radian, about 57.3°</small></dd></div>`,
-  ].join("");
-
-  // the first few sideways pieces: each adds i/n of what you have now
-  const d = n <= 6 ? 3 : n <= 100 ? 4 : n <= 1000 ? 5 : 6;
-  const row = (j) => {
-    const was = side[j], now = side[j + 1];
-    const add = cx(C(now.re - was.re, now.im - was.im), d);
-    return `<tr><td>${big(j + 1)}</td><td>${wrapCx(/ /.test(add) ? `+ (${add})` : `+ ${add}`)}</td><td>${wrapCx(cx(now, d))}</td></tr>`;
-  };
-  const rows = n <= 6 ? [...Array(n).keys()].map(row) : [row(0), row(1), row(2), `<tr><td>⋮</td><td>⋮</td><td>⋮</td></tr>`, row(n - 1)];
-  $("ei-work").innerHTML = `<caption>Each piece adds i/${big(n)} of what you have now</caption>`
-    + `<thead><tr><th>piece</th><th>adds</th><th>now</th></tr></thead><tbody>${rows.join("")}</tbody>`;
-
-  const I = '<span class="v">i</span>';
-  $("ei-note").innerHTML = n === 1
-    ? `One piece adds all of ${I} at once, from 1 straight up to 1 + ${I}. Forward, one piece landed on 2. Try two pieces: the second is at right angles to where the first left you, so the walk starts to turn.`
-    : n === 2
-      ? `Two pieces. The first adds ${I}/2 and lands on 1 + 0.5${I}. The second adds ${I}/2 of that, which is −0.25 + 0.5${I}: it leans back, because multiplying by ${I} turned it. Forward it's growth on growth; sideways it's turn on turn.`
-      : `${miss < 0.005 ? "Within 0.005 of" : `Off by ${num(miss, 3)} from`} <span class="v">e</span><sup>${I}</sup>. Same recipe and same <span class="v">n</span> as the forward walk; the only change is pieces of ${I}/<span class="v">n</span> instead of 1/<span class="v">n</span>. Forward pieces point along where you are, so they grow you toward <span class="v">e</span>. Sideways pieces point across it, so they turn you, 1 radian in all.`;
+  $("ei-read").innerHTML = rd(`pieces ${V("n")}`, big(n), { w: 6 , dup: true })
+    + rd("forward", fix(fend, 5), { cls: "cz", w: 7, s: "(1 + 1/n)ⁿ" })
+    + rd("sideways", cx(end, 4), { cls: "cp", w: 16, s: `length ${fix(abs(end), 4)}, ${fix(arg(end), 4)} rad` })
+    + rd(`${V("e")}<sup>${V("i")}</sup>`, "0.5403 + 0.8415i", { cls: "ct", w: 16, s: "length 1, 1 rad" });
+  $("ei-step").innerHTML = stepEi(n);
+  $("ei-work").innerHTML = tableEi(n);
+  $("ei-note").innerHTML = noteEi(n);
 }
 
 $("ei-n").addEventListener("input", (e) => { Ei.ni = +e.target.value; drawEi(); });
+watch(pEi, paintEi);
 
-// ---------- Station 5: push sideways ----------
+// ---------- Station 6: push sideways ----------
 
 const p3 = new Plane($("plane3"), 1.6);
 const Ss = { t: turnOf(90), ni: 0 };
 
+function noteS(t, n) {
+  const th = t.th, pts = cwalk(C(1, th / n), n), end = pts[n], target = polar(1, th);
+  const stretch = Math.hypot(1, th / n) ** n, miss = abs(C(end.re - target.re, end.im - target.im));
+  const Iv = V("i"), Ev = V("e");
+  let note = n === 1
+    ? `One piece pushes straight up from 1, at right angles to it, and lands on 1 + ${th === 1 ? "" : num(th)}${Iv}. One big push stretches as much as it turns, so it overshoots the circle. Split it into more pieces and watch the walk bend round. `
+    : miss < 0.005
+      ? `Within 0.005 of the circle. `
+      : `Off by <b>${num(miss, 3)}</b>. Each piece turns a little and stretches a tiny bit more, and the stretches add up to ×${num(stretch, 3)}. More, smaller pieces shrink each stretch faster than they pile up. `;
+  if (t.name === "π/2") note += `<b>${Ev}<sup>${Iv}π/2</sup> = ${Iv}.</b> The circle is 2π around, so a sideways push of π/2 goes a quarter of the way round, a quarter turn. That's the same quarter turn as multiplying by ${Iv}.`;
+  else if (t.name === "π") note += `<b>${Ev}<sup>${Iv}π</sup> = −1.</b> Split the push of ${Iv}π into two halves of ${Iv}π/2. The first half settles on ${Ev}<sup>${Iv}π/2</sup> = ${Iv}, the ringed point, a quarter turn from 1. The second half does the same quarter turn again from there, which multiplies by ${Iv} again. So ${Ev}<sup>${Iv}π</sup> = ${Iv} × ${Iv} = −1. That's Euler's identity: ${Iv}² = −1, done as one smooth half turn instead of two quarter-turn jumps.`;
+  else if (t.name === "3π/2") note += `<b>${Ev}<sup>3π${Iv}/2</sup> = −${Iv}.</b> Three quarter turns, so ${Iv} × ${Iv} × ${Iv} = −${Iv}.`;
+  else if (t.name === "2π") note += `<b>${Ev}<sup>2π${Iv}</sup> = 1.</b> Four quarter turns, so ${Iv} × ${Iv} × ${Iv} × ${Iv} = 1. All the way round brings you home.`;
+  else if (t.name === "1") note += `<b>${Ev}<sup>${Iv}</sup> = cos 1 + ${Iv} sin 1 ≈ 0.5403 + 0.8415${Iv}.</b> A push of 1 sideways goes one radian round the circle, about 57.3°.`;
+  else note += `With infinitely many pieces it lands exactly on the circle, at ${Ev}<sup>${V("iθ")}</sup> = cos ${V("θ")} + ${Iv} sin ${V("θ")}.`;
+  return note;
+}
+function stepS(t, n) {
+  const e = t.th / n;
+  return `<h3>Each piece multiplies by</h3><div>1 + ${iCoef(t.th)}/${big(n)}</div><div>= ${cx(C(1, e), 4)}</div>`
+    + `<span class="why">Each piece turns ${num(Math.atan(e) / DEG, 2)}° and stretches ×${num(Math.hypot(1, e), 6)}.</span>`;
+}
+
+function paintS() {
+  if (!p3.measure()) return;
+  hold($("s-note"), () => [...TURN_PRESETS, turnOf(123)].flatMap((t) => [1, 4, 1000].map((n) => noteS(t, n))));
+  hold($("s-step"), () => [stepS(turnOf(359), 3), stepS(turnOf(359), 1000)]);
+  drawS();
+}
+
 function drawS() {
+  if (!p3.W) return;
   const n = W_STEPS[Ss.ni], th = Ss.t.th, pts = cwalk(C(1, th / n), n), end = pts[n], target = polar(1, th);
   p3.setRange(Math.max(1.6, Math.ceil(Math.max(...pts.map(abs)) * 1.3 * 2) / 2));
   const k = p3.k, items = [p3.circle(1, "unit")];
   // each piece is at right angles to the spoke it starts from
-  if (n <= 60) pts.forEach((p) => items.push(p3.line(ZERO, p, "faint cp")));
+  if (n <= 60) pts.forEach((q) => items.push(p3.line(ZERO, q, "faint cp")));
   if (th > 0) items.push(...p3.arc(k, 0, th, "ct", false));
   items.push(p3.poly(thin(pts), "ray cp"));
   // while the pieces are big enough to see, mark each corner's right angle and number each landing
-  const scr = pts.map((p) => p3.at(p)), gap = Math.min(...scr.slice(1).map(([x, y], j) => Math.hypot(x - scr[j][0], y - scr[j][1])));
-  if (n <= 12 && gap > 18) {
-    pts.slice(0, -1).forEach((p, j) => {
-      const r = abs(p), u = [p.re / r, -p.im / r], v = [-p.im / r, -p.re / r], [x, y] = scr[j], sq = 8;
-      const pt = (a, b) => `${f1(x + (-u[0] * a + v[0] * b) * sq)},${f1(y + (-u[1] * a + v[1] * b) * sq)}`;
-      items.push(svgEl("polyline", { class: "thin cp", fill: "none", points: `${pt(1, 0)} ${pt(1, 1)} ${pt(0, 1)}` }));
-    });
-  }
-  if (n <= 60) pts.slice(1, -1).forEach((p) => items.push(p3.dot(p, 3, "dot cp")));
-  if (n <= 12 && gap > 22) pts.slice(1, -1).forEach((p, j) => items.push(p3.labOut(p, String(j + 1), "small cp", 13)));
-  items.push(p3.dot(ONE, 4, "dot cz"), p3.lab(ONE, "1", "small cz", 9, 12));
+  const scr = pts.map((q) => p3.at(q)), gap = Math.min(...scr.slice(1).map(([x, y], j) => Math.hypot(x - scr[j][0], y - scr[j][1])));
+  if (n <= 12 && gap > 18) pts.slice(0, -1).forEach((q) => items.push(p3.cornerAt(q, "cp", 8)));
+  if (n <= 60) pts.slice(1, -1).forEach((q) => items.push(p3.dot(q, 3, "dot cp")));
+  if (n <= 12 && gap > 22) pts.slice(1, -1).forEach((q, j) => items.push(p3.labOut(q, String(j + 1), "small cp", 14)));
+  items.push(p3.dot(ONE, 4, "dot cz"), p3.lab(ONE, "1", "small cz", 9, 13));
   // a half turn is two quarter turns, so ring the quarter-turn point i that the walk passes halfway
   if (Ss.t.name === "π") {
-    items.push(svgEl("circle", { class: "ring ct", cx: f1(p3.x(0)), cy: f1(p3.y(1)), r: 7 }));
+    items.push(p3.ring(I, 7, "ct"));
     // zoomed far out, its label would sit on top of the target's
-    if (k > 54) items.push(eLabel(p3, C(0, 1), "iπ/2", -26));
+    if (k > 54) items.push(eLabel(p3, I, "iπ/2", -26));
   }
-  items.push(svgEl("circle", { class: "ring ct", cx: f1(p3.x(target.re)), cy: f1(p3.y(target.im)), r: 8 }));
+  items.push(p3.ring(target, 8, "ct"));
   // the walk always lands outside the circle, so the target is labelled from inside it
   items.push(eLabel(p3, target, iTimes(Ss.t), -26));
   items.push(p3.dot(end, 6, "dot cp"));
   // out from the end of the walk, or above or below it when that would run off the board
-  const endLab = p3.labOut(end, plural(n), "small cp", 16 + Math.abs(end.re / abs(end)) * 28);
-  const half = plural(n).length * 3.4 + 4, lx = +endLab.getAttribute("x");
-  if (lx < half || lx > S - half) {
+  const label = plural(n), endLab = p3.labOut(end, label, "small cp", 18 + Math.abs(end.re / abs(end)) * 32);
+  const half = label.length * 4.2 + 6, lx = +endLab.getAttribute("x");
+  if (lx < half || lx > p3.W - half) {
     const [x, y] = p3.at(end);
-    endLab.setAttribute("x", f1(clamp(x, half, S - half)));
-    endLab.setAttribute("y", f1(y + (end.im >= 0 ? -14 : 20)));
+    endLab.setAttribute("x", f1(clamp(x, half, p3.W - half)));
+    endLab.setAttribute("y", f1(y + (end.im >= 0 ? -16 : 22)));
   }
   items.push(endLab);
   p3.scene.replaceChildren(...items);
 
-  const e = th / n, stretch = Math.hypot(1, e) ** n, miss = abs(C(end.re - target.re, end.im - target.im));
   $("s-thOut").textContent = thOut(Ss.t);
   $("s-nOut").textContent = plural(n);
-  $("s-out").innerHTML = [
-    `<div><dt>Step</dt><dd>× (1 + ${iCoef(th)}/${big(n)})<small>= ${cx(C(1, e), 4)}, turns ${num(Math.atan(e) / DEG, 2)}°, stretches ×${num(Math.hypot(1, e), 6)}</small></dd></div>`,
-    `<div><dt class="cp">Lands</dt><dd>${cx(end, 4)}<small>length ${num(abs(end), 4)}</small></dd></div>`,
-    `<div><dt class="ct">Target</dt><dd>${cx(target, 4)}<small>e<sup>${iTimes(Ss.t)}</sup> = cos θ + i sin θ, length 1</small></dd></div>`,
-  ].join("");
-  let note = n === 1
-    ? `One piece pushes straight up from 1, at right angles to it, and lands on 1 + ${th === 1 ? "" : num(th)}<span class="v">i</span>. One big push stretches as much as it turns, so it overshoots the circle. Split it into more pieces and watch the walk bend round. `
-    : miss < 0.005
-      ? `Within 0.005 of the circle. `
-      : `Off by <b>${num(miss, 3)}</b>. Each piece turns a little and stretches a tiny bit more, and the stretches add up to ×${num(stretch, 3)}. More, smaller pieces shrink each stretch faster than they pile up. `;
-  if (Ss.t.name === "π/2") note += `<b><span class="v">e</span><sup><span class="v">i</span>π/2</sup> = <span class="v">i</span>.</b> The circle is 2π around, so a sideways push of π/2 goes a quarter of the way round, a quarter turn. That's the same quarter turn as multiplying by <span class="v">i</span>.`;
-  else if (Ss.t.name === "π") note += `<b><span class="v">e</span><sup><span class="v">i</span>π</sup> = −1.</b> Split the push of <span class="v">i</span>π into two halves of <span class="v">i</span>π/2. The first half settles on <span class="v">e</span><sup><span class="v">i</span>π/2</sup> = <span class="v">i</span>, the ringed point, a quarter turn from 1. The second half does the same quarter turn again from there, which multiplies by <span class="v">i</span> again. So <span class="v">e</span><sup><span class="v">i</span>π</sup> = <span class="v">i</span> × <span class="v">i</span> = −1. That's Euler's identity: <span class="v">i</span>² = −1, done as one smooth half turn instead of two quarter-turn jumps.`;
-  else if (Ss.t.name === "3π/2") note += `<b><span class="v">e</span><sup>3π<span class="v">i</span>/2</sup> = −<span class="v">i</span>.</b> Three quarter turns, so <span class="v">i</span> × <span class="v">i</span> × <span class="v">i</span> = −<span class="v">i</span>.`;
-  else if (Ss.t.name === "2π") note += `<b><span class="v">e</span><sup>2π<span class="v">i</span></sup> = 1.</b> Four quarter turns, so <span class="v">i</span> × <span class="v">i</span> × <span class="v">i</span> × <span class="v">i</span> = 1. All the way round brings you home.`;
-  else if (Ss.t.name === "1") note += `<b><span class="v">e</span><sup><span class="v">i</span></sup> = cos 1 + <span class="v">i</span> sin 1 ≈ 0.5403 + 0.8415<span class="v">i</span>.</b> A push of 1 sideways goes one radian round the circle, about 57.3°.`;
-  else note += `With infinitely many pieces it lands exactly on the circle, at <span class="v">e</span><sup><span class="v">iθ</span></sup> = cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>.`;
-  $("s-note").innerHTML = note;
+  $("s-read").innerHTML = rd(`push ${V("θ")}`, thVal(Ss.t), { w: 4 , dup: true })
+    + rd(`pieces ${V("n")}`, big(n), { w: 5 , dup: true })
+    + rd("lands on", cx(end, 4), { cls: "cp", w: 18, s: `length ${fix(abs(end), 4)}` })
+    + rd(`${V("e")}<sup>${V("iθ")}</sup>`, cx(target, 4), { cls: "ct", w: 16, s: "length 1" });
+  $("s-step").innerHTML = stepS(Ss.t, n);
+  $("s-note").innerHTML = noteS(Ss.t, n);
   pressChips($("s-presets"), (j) => sameTurn(TURN_PRESETS[j], Ss.t));
 }
 
@@ -1408,8 +1994,9 @@ chipRow($("s-presets"), TURN_PRESETS.map((t) => [`θ = ${t.name}`, t.name]), "Se
 });
 $("s-th").addEventListener("input", (e) => { Ss.t = turnOf(+e.target.value); drawS(); });
 $("s-n").addEventListener("input", (e) => { Ss.ni = +e.target.value; drawS(); });
+watch(p3, paintS);
 
-// ---------- Station 6: wrap the line around the circle ----------
+// ---------- Station 7: wrap the line around the circle ----------
 
 const p4 = new Plane($("plane4"), 3.5);
 const Ws = { t: turnOf(180), wrap: 0, anim: 0 };
@@ -1420,7 +2007,24 @@ function bend(t, c) {
   return C(1 - 1 / c + Math.cos(c * t) / c, Math.sin(c * t) / c);
 }
 
+function noteW(t, pct) {
+  const Iv = V("i"), Ev = V("e");
+  if (pct < 100) return `Bend the line until it hugs the circle. Its tip is heading for the ring.`;
+  if (t.name === "π") return `<b>${Ev}<sup>${V("iπ")}</sup> = −1.</b> The circle is 2π around, so a length of π reaches halfway, facing the other way. Each quarter of the way, π/2, is a quarter turn, which is multiplying by ${Iv}, so this is ${Iv} × ${Iv} = −1. That's Euler's identity, ${Ev}<sup>${V("iπ")}</sup> + 1 = 0.`;
+  if (t.name === "π/2") return `<b>${Ev}<sup>${V("iπ")}/2</sup> = ${Iv}.</b> A quarter of the way round is a quarter turn.`;
+  if (t.name === "2π") return `<b>${Ev}<sup>2π${Iv}</sup> = 1.</b> The whole circle is 2π long, so the line wraps once round and comes home.`;
+  if (t.name === "1") return `<b>One radian.</b> A length of 1 wrapped round a circle of radius 1 makes an angle of about 57.3°. That's what a radian is.`;
+  return `Wrapped, the number ${V("θ")} lands on ${Ev}<sup>${V("iθ")}</sup> = cos ${V("θ")} + ${Iv} sin ${V("θ")}, the point ${num(t.th)} of the way along the circle.`;
+}
+
+function paintW() {
+  if (!p4.measure()) return;
+  hold($("w-note"), () => [...W_PRESETS, turnOf(270), turnOf(123)].map((t) => noteW(t, 100)).concat(noteW(W_PRESETS[0], 0)));
+  drawW();
+}
+
 function drawW() {
+  if (!p4.W) return;
   const th = Ws.t.th, c = Ws.wrap, tip = bend(th, c), target = polar(1, th);
   const N = 240, line = [...Array(N + 1).keys()].map((j) => bend((th * j) / N, c));
   const far = Math.max(1.3, ...line.map((z) => Math.max(Math.abs(z.re), Math.abs(z.im))));
@@ -1428,7 +2032,7 @@ function drawW() {
   const items = [p4.circle(1, "unit")];
   if (th > 0) items.push(p4.poly(line, "ray cp"));
   // ticks along the line, with π's marks in teal
-  const tick = (t, cls, len, label, out = 15) => {
+  const tick = (t, cls, len, label, out = 16) => {
     const z = bend(t, c), nrm = c < 1e-6 ? C(1, 0) : polar(1, c * t);
     const a = p4.at(z), px = nrm.re, py = -nrm.im;
     items.push(svgEl("line", { class: `tick ${cls}`, x1: f1(a[0] - px * len), y1: f1(a[1] - py * len), x2: f1(a[0] + px * len), y2: f1(a[1] + py * len) }));
@@ -1439,29 +2043,22 @@ function drawW() {
     const t = j * 0.5, whole = j % 2 === 0;
     tick(t, "cz", whole ? 5 : 3, whole ? String(t) : null);
   }
-  for (const [t, name] of pis) tick(t, "ct", 7, name, -16);
+  for (const [t, name] of pis) tick(t, "ct", 7, name, -18);
   items.push(p4.dot(ONE, 4, "dot cz"));
-  items.push(svgEl("circle", { class: "ring ct", cx: f1(p4.x(target.re)), cy: f1(p4.y(target.im)), r: 8 }));
+  items.push(p4.ring(target, 8, "ct"));
   items.push(eLabel(p4, target, iTimes(Ws.t), 26));
   items.push(p4.dot(tip, 6, "dot cp"));
   p4.scene.replaceChildren(...items);
 
-  const pct = Math.round(c * 100), name = Ws.t.name || num(th);
+  const pct = Math.round(c * 100);
   $("w-thOut").textContent = thOut(Ws.t);
   $("w-wrapOut").textContent = `${pct}%`;
-  $("w-out").innerHTML = [
-    `<div><dt class="cp">Tip</dt><dd>${cx(tip, 3)}<small>the number ${name} on the line, ${pct === 100 ? "wrapped" : pct === 0 ? "standing straight up" : `${pct}% wrapped`}</small></dd></div>`,
-    `<div><dt class="ct">Target</dt><dd>${cx(target, 3)}<small>e<sup>${iTimes(Ws.t)}</sup>, ${num(th / DEG, 1)}° round the circle</small></dd></div>`,
-  ].join("");
-  let note;
-  if (pct < 100) note = `Bend the line until it hugs the circle. Its tip is heading for the ring.`;
-  else if (Ws.t.name === "π") note = `<b><span class="v">e</span><sup><span class="v">iπ</span></sup> = −1.</b> The circle is 2π around, so a length of π reaches halfway, facing the other way. Each quarter of the way, π/2, is a quarter turn, which is multiplying by <span class="v">i</span>, so this is <span class="v">i</span> × <span class="v">i</span> = −1. That's Euler's identity, <span class="v">e</span><sup><span class="v">iπ</span></sup> + 1 = 0.`;
-  else if (Ws.t.name === "π/2") note = `<b><span class="v">e</span><sup><span class="v">iπ</span>/2</sup> = <span class="v">i</span>.</b> A quarter of the way round is a quarter turn.`;
-  else if (Ws.t.name === "2π") note = `<b><span class="v">e</span><sup>2π<span class="v">i</span></sup> = 1.</b> The whole circle is 2π long, so the line wraps once round and comes home.`;
-  else if (Ws.t.name === "1") note = `<b>One radian.</b> A length of 1 wrapped round a circle of radius 1 makes an angle of about 57.3°. That's what a radian is.`;
-  else note = `Wrapped, the number <span class="v">θ</span> lands on <span class="v">e</span><sup><span class="v">iθ</span></sup> = cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>, the point ${num(th)} of the way along the circle.`;
-  $("w-note").innerHTML = note;
-  $("w-play").textContent = c >= 1 ? "Unwrap it" : "Wrap it";
+  $("w-read").innerHTML = rd(`length ${V("θ")}`, thVal(Ws.t), { w: 4 , dup: true })
+    + rd("wrapped", `${pct}%`, { w: 4 , dup: true })
+    + rd("tip", cx(tip, 3), { cls: "cp", w: 15, s: pct === 100 ? "wrapped" : pct === 0 ? "standing straight up" : "bending" })
+    + rd(`${V("e")}<sup>${V("iθ")}</sup>`, cx(target, 3), { cls: "ct", w: 15, s: `${num(th / DEG, 1)}° round` });
+  $("w-note").innerHTML = noteW(Ws.t, pct);
+  $("w-playLabel").textContent = c >= 1 ? "Unwrap it" : "Wrap it";
   pressChips($("w-presets"), (j) => sameTurn(W_PRESETS[j], Ws.t));
 }
 
@@ -1471,18 +2068,19 @@ function setWrap(c) {
   drawW();
 }
 function stopWrap() { if (Ws.anim) { cancelAnimationFrame(Ws.anim); Ws.anim = 0; } }
-$("w-play").addEventListener("click", () => {
+function playWrap() {
   stopWrap();
   const from = Ws.wrap, to = from >= 1 ? 0 : 1;
   if (!motionOK()) { setWrap(to); return; }
   const ms = 1600 * Math.abs(to - from), t0 = performance.now();
   const frame = (now) => {
-    const t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-    setWrap(from + (to - from) * e);
+    const t = Math.min(1, (now - t0) / ms);
+    setWrap(from + (to - from) * ease(t));
     Ws.anim = t < 1 ? requestAnimationFrame(frame) : 0;
   };
   Ws.anim = requestAnimationFrame(frame);
-});
+}
+$("w-play").addEventListener("click", playWrap);
 chipRow($("w-presets"), W_PRESETS.map((t) => [`θ = ${t.name}`, t.name]), "Set the length θ to", (j) => {
   Ws.t = W_PRESETS[j];
   $("w-th").value = Ws.t.deg;
@@ -1490,70 +2088,88 @@ chipRow($("w-presets"), W_PRESETS.map((t) => [`θ = ${t.name}`, t.name]), "Set t
 });
 $("w-th").addEventListener("input", (e) => { Ws.t = turnOf(+e.target.value); drawW(); });
 $("w-wrap").addEventListener("input", (e) => { stopWrap(); Ws.wrap = +e.target.value / 100; drawW(); });
+watch(p4, paintW);
 
-// ---------- Station 7: reading e^iθ ----------
+// ---------- Station 8: reading e^iθ ----------
 
 const pR = new Plane($("planeR"), 1.6);
 const Rs = { t: turnOf(120), anim: 0 };
 const QUARTERS = [[90, "π/2", "a quarter of the way round"], [180, "π", "halfway round"], [270, "3π/2", "three quarters of the way round"], [360, "2π", "all the way round"]];
 
+function pairR(t) {
+  const th = t.th, w = polar(1, th), iw = mul(I, w), deg0 = t.deg === 0;
+  const name = thVal(t), quarter = QUARTERS.find(([d]) => d === t.deg);
+  const share = quarter ? quarter[2] : `${num(th / (2 * Math.PI), 2)} of the way round, ${num(th / DEG, 1)}°`;
+  // brackets only round a number with two parts or a minus sign
+  const wb = /[ −]/.test(cx(w)) ? `(${cx(w)})` : cx(w);
+  return [
+    `<div><dt class="cw">${V("i")}</dt><dd>Direction<small>${V("i")} × ${wb} = ${cx(iw)}, at right angles to where you are, so you slide along the circle</small></dd></div>`,
+    `<div><dt class="cp">${V("θ")}</dt><dd>How far: ${name}<small>${th > 0 ? `the length of the amber arc from 1` : "no walk yet"}</small></dd></div>`,
+    `<div><dt class="cz">π</dt><dd>The circle: 2π ≈ 6.28 around<small>${deg0 ? "you haven't started round it" : `so a walk of ${name} is ${share}`}</small></dd></div>`,
+    `<div><dt class="ct">${V("e")}</dt><dd>e<sup>${deg0 ? "0" : iTimes(t)}</sup> = ${cx(w, 3)}<small>the recipe's name for where you land, cos θ + i sin θ</small></dd></div>`,
+  ].join("");
+}
+function noteR(t) {
+  const Iv = V("i"), Ev = V("e"), w = polar(1, t.th), name = thVal(t);
+  if (t.deg === 0) return `No walk, so you stay at 1: ${Ev}<sup>0</sup> = 1. At 1 the direction ${Iv} points straight up.`;
+  if (t.name === "π/2") return `<b>${Ev}<sup>${Iv}π/2</sup> = ${Iv}.</b> A quarter of the circle is π/2 long, so walking π/2 is a quarter turn, the same turn as multiplying by ${Iv}.`;
+  if (t.name === "π") return `<b>${Ev}<sup>${Iv}π</sup> = −1.</b> Half the circle is π long, so walking π puts you facing the other way. That's two quarter turns, ${Iv} × ${Iv} = −1, done as one smooth walk. It's Euler's identity, ${Ev}<sup>${Iv}π</sup> + 1 = 0.`;
+  if (t.name === "3π/2") return `<b>${Ev}<sup>3π${Iv}/2</sup> = −${Iv}.</b> Three quarters of the way round is three quarter turns: ${Iv} × ${Iv} × ${Iv} = −${Iv}.`;
+  if (t.name === "2π") return `<b>${Ev}<sup>2π${Iv}</sup> = 1.</b> The whole circle is 2π long, so you're home. Four quarter turns: ${Iv} × ${Iv} × ${Iv} × ${Iv} = 1.`;
+  if (t.name === "1") return `<b>${Ev}<sup>${Iv}</sup> ≈ 0.5403 + 0.8415${Iv}.</b> A walk of 1 round a circle of radius 1 is one radian, about 57.3°.`;
+  return `Walking ${name} round the circle lands on ${Ev}<sup>${V("iθ")}</sup> = ${cx(w, 3)}. Because ${Ev}<sup>${V("iθ")}</sup> is a number you multiply by, multiplying any point by it turns that point by ${name} around 0, the same as it turned 1.`;
+}
+
+function paintR() {
+  if (!pR.measure()) return;
+  const samples = [...TURN_PRESETS, turnOf(0), turnOf(123), turnOf(181), turnOf(333)];
+  hold($("r-out"), () => samples.map(pairR));
+  hold($("r-note"), () => samples.map(noteR));
+  drawR();
+}
+
 function drawR() {
-  const th = Rs.t.th, w = polar(1, th), iw = mul(C(0, 1), w), deg0 = Rs.t.deg === 0;
+  if (!pR.W) return;
+  const th = Rs.t.th, w = polar(1, th), iw = mul(I, w), deg0 = Rs.t.deg === 0;
   const items = [pR.circle(1, "unit")];
   // the circle's length, marked off in quarters
   for (const [deg, name] of QUARTERS) {
     const q = polar(1, deg * DEG), [x, y] = pR.at(q), u = [q.re, -q.im];
     items.push(svgEl("line", { class: "tick cz", x1: f1(x - u[0] * 6), y1: f1(y - u[1] * 6), x2: f1(x + u[0] * 6), y2: f1(y + u[1] * 6) }));
     // 2π sits above 1, out of the way of the start's label
-    items.push(deg === 360 ? pR.lab(q, name, "small cz", 16, -12) : pR.labOut(q, name, "small cz", 20));
+    items.push(deg === 360 ? pR.lab(q, name, "small cz", 18, -14) : pR.labOut(q, name, "small cz", 22));
   }
   // the walk, a distance θ along the circle
   if (th > 0) {
     const N = Math.max(2, Math.ceil(Rs.t.deg / 3));
-    items.push(pR.poly([...Array(N + 1).keys()].map((j) => polar(1, (th * j) / N)), "ray cp walk"));
+    items.push(pR.poly([...Array(N + 1).keys()].map((j) => polar(1, (th * j) / N)), "ray cp"));
     // halfway along the arc, inside it, but kept off the π mark at −1
     const mid = Math.abs(th / 2 - Math.PI) < 0.4 ? Math.PI - 0.55 : th / 2;
-    if (th > 0.45) items.push(pR.lab(polar(0.62, mid), `θ = ${Rs.t.name || num(th)}`, "small cp"));
+    if (th > 0.45) items.push(pR.lab(polar(0.62, mid), `θ = ${thVal(Rs.t)}`, "small cp"));
   }
   items.push(pR.line(ZERO, w, "faint cp"));
   items.push(pR.dot(ONE, 4, "dot cz"));
   // the direction: i times where you are, at right angles to the spoke
   const [x, y] = pR.at(w), tip = C(w.re + iw.re * 0.55, w.im + iw.im * 0.55), [tx, ty] = pR.at(tip);
-  const ux = -w.re, uy = w.im, sq = 8;
-  const pt = (a, b) => `${f1(x + (ux * a - w.im * b) * sq)},${f1(y + (uy * a - w.re * b) * sq)}`;
-  items.push(svgEl("polyline", { class: "thin cw", fill: "none", points: `${pt(1, 0)} ${pt(1, 1)} ${pt(0, 1)}` }));
+  items.push(pR.cornerAt(w, "cw", 8));
   items.push(pR.line(w, tip, "ray cw"));
-  const dx = (tx - x) / Math.hypot(tx - x, ty - y), dy = (ty - y) / Math.hypot(tx - x, ty - y), L = 9, Wd = 4.5;
+  const len = Math.hypot(tx - x, ty - y), dx = (tx - x) / len, dy = (ty - y) / len, L = 9, Wd = 4.5;
   items.push(svgEl("polygon", { class: "head cw", points: `${f1(tx + dx * 3)},${f1(ty + dy * 3)} ${f1(tx - dx * L - dy * Wd)},${f1(ty - dy * L + dx * Wd)} ${f1(tx - dx * L + dy * Wd)},${f1(ty - dy * L - dx * Wd)}` }));
-  items.push(svgEl("text", { class: "lab var cw", x: f1(tx + dx * 14), y: f1(ty + dy * 14 + 5) }, "i"));
+  items.push(svgEl("text", { class: "lab var cw", x: f1(tx + dx * 16), y: f1(ty + dy * 16) }, "i"));
   items.push(pR.dot(w, 6, "dot cp"));
   // the label sits inside the circle, just behind the walker, clear of the arrow
-  const back = C(-0.8 * w.re - 0.6 * iw.re, -0.8 * w.im - 0.6 * iw.im), lw = pR.lab(w, "e", "var ct", back.re * 26, -back.im * 26 + 6);
-  lw.appendChild(svgEl("tspan", { dy: -7, "font-size": 12 }, deg0 ? "0" : iTimes(Rs.t)));
+  const back = C(-0.8 * w.re - 0.6 * iw.re, -0.8 * w.im - 0.6 * iw.im);
+  const lw = pR.lab(w, "e", "var ct", back.re * 28, -back.im * 28 + 4);
+  lw.appendChild(svgEl("tspan", { dy: -7, "font-size": "0.6em" }, deg0 ? "0" : iTimes(Rs.t)));
   items.push(lw);
   pR.scene.replaceChildren(...items);
 
-  const name = Rs.t.name || num(th), deg = Rs.t.deg, quarter = QUARTERS.find(([d]) => d === deg);
-  const share = quarter ? quarter[2] : `${num(th / (2 * Math.PI), 2)} of the way round, ${num(th / DEG, 1)}°`;
-  // brackets only round a number with two parts or a minus sign
-  const wb = /[ −]/.test(cx(w)) ? `(${cx(w)})` : cx(w);
   $("r-thOut").textContent = thOut(Rs.t);
-  $("r-out").innerHTML = [
-    `<div><dt class="cw"><span class="v">i</span></dt><dd>Direction<small><span class="v">i</span> × ${wb} = ${cx(iw)}, at right angles to where you are, so you slide along the circle</small></dd></div>`,
-    `<div><dt class="cp"><span class="v">θ</span></dt><dd>How far: ${name}<small>${th > 0 ? `the length of the amber arc from 1` : "no walk yet"}</small></dd></div>`,
-    `<div><dt class="cz">π</dt><dd>The circle: 2π ≈ 6.28 around<small>${deg0 ? "you haven't started round it" : `so a walk of ${name} is ${share}`}</small></dd></div>`,
-    `<div><dt class="ct"><span class="v">e</span></dt><dd>e<sup>${deg0 ? "0" : iTimes(Rs.t)}</sup> = ${cx(w, 3)}<small>the recipe's name for where you land, cos θ + i sin θ</small></dd></div>`,
-  ].join("");
-  const I = '<span class="v">i</span>', E = '<span class="v">e</span>';
-  let note;
-  if (deg === 0) note = `No walk, so you stay at 1: ${E}<sup>0</sup> = 1. At 1 the direction ${I} points straight up.`;
-  else if (Rs.t.name === "π/2") note = `<b>${E}<sup>${I}π/2</sup> = ${I}.</b> A quarter of the circle is π/2 long, so walking π/2 is a quarter turn, the same turn as multiplying by ${I}.`;
-  else if (Rs.t.name === "π") note = `<b>${E}<sup>${I}π</sup> = −1.</b> Half the circle is π long, so walking π puts you facing the other way. That's two quarter turns, ${I} × ${I} = −1, done as one smooth walk. It's Euler's identity, ${E}<sup>${I}π</sup> + 1 = 0.`;
-  else if (Rs.t.name === "3π/2") note = `<b>${E}<sup>3π${I}/2</sup> = −${I}.</b> Three quarters of the way round is three quarter turns: ${I} × ${I} × ${I} = −${I}.`;
-  else if (Rs.t.name === "2π") note = `<b>${E}<sup>2π${I}</sup> = 1.</b> The whole circle is 2π long, so you're home. Four quarter turns: ${I} × ${I} × ${I} × ${I} = 1.`;
-  else if (Rs.t.name === "1") note = `<b>${E}<sup>${I}</sup> ≈ 0.5403 + 0.8415${I}.</b> A walk of 1 round a circle of radius 1 is one radian, about 57.3°.`;
-  else note = `Walking ${name} round the circle lands on ${E}<sup><span class="v">iθ</span></sup> = ${cx(w, 3)}. Because ${E}<sup><span class="v">iθ</span></sup> is a number you multiply by, multiplying any point by it turns that point by ${name} around 0, the same as it turned 1.`;
-  $("r-note").innerHTML = note;
+  $("r-read").innerHTML = rd(`walk ${V("θ")}`, thVal(Rs.t), { cls: "cp", w: 4, s: `${num(th / DEG, 1)}°` })
+    + rd(`${V("e")}<sup>${V("iθ")}</sup>`, cx(w, 3), { cls: "ct", w: 15, s: "cos θ + i sin θ" })
+    + rd(`direction ${V("i")}${V("e")}<sup>${V("iθ")}</sup>`, cx(iw, 3), { cls: "cw", w: 15, s: "a quarter turn ahead" });
+  $("r-out").innerHTML = pairR(Rs.t);
+  $("r-note").innerHTML = noteR(Rs.t);
   pressChips($("r-presets"), (j) => !Rs.anim && sameTurn(TURN_PRESETS[j], Rs.t));
 }
 
@@ -1563,22 +2179,24 @@ function setR(t) {
   drawR();
 }
 function stopR() { if (Rs.anim) { cancelAnimationFrame(Rs.anim); Rs.anim = 0; } }
-$("r-play").addEventListener("click", () => {
+function playR() {
   stopR();
   const goal = Rs.t.deg > 0 ? Rs.t : turnOf(360);
   if (!motionOK()) { setR(goal); return; }
   const ms = 400 + 1600 * (goal.deg / 360), t0 = performance.now();
   const frame = (now) => {
-    const t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const t = Math.min(1, (now - t0) / ms), e = ease(t);
     Rs.anim = t < 1 ? requestAnimationFrame(frame) : 0;
     setR(t < 1 ? { deg: goal.deg * e, th: goal.th * e, name: null } : goal);
   };
   Rs.anim = requestAnimationFrame(frame);
-});
+}
+$("r-play").addEventListener("click", playR);
 chipRow($("r-presets"), TURN_PRESETS.map((t) => [`θ = ${t.name}`, t.name]), "Set the walk θ to", (j) => { stopR(); setR(TURN_PRESETS[j]); });
 $("r-th").addEventListener("input", (e) => { stopR(); Rs.t = turnOf(+e.target.value); drawR(); });
+watch(pR, paintR);
 
-// ---------- Station 8: both at once ----------
+// ---------- Station 9: both at once ----------
 
 const p5 = new Plane($("plane5"), 3.5);
 const Bs = { a: 1, deg: 90, ni: 8 };
@@ -1591,7 +2209,32 @@ function power(a, deg) {
 const eTo = (a, deg) => (a === 1 && deg === 0 ? "e" : `e<sup>${power(a, deg)}</sup>`);
 const B_PRESETS = [[1, 0], [0, 180], [1, 90], [-0.5, 360], [0.5, 270]];
 
+function noteB(a, deg, n) {
+  const b = deg * DEG, step = C(1 + a / n, b / n), end = cwalk(step, n)[n], target = polar(Math.exp(a), b);
+  const miss = abs(C(end.re - target.re, end.im - target.im));
+  const gap = miss < 0.005 ? ` With ${plural(n)} it's within 0.005.` : ` With ${plural(n)} it's off by <b>${num(miss, 3)}</b>. More pieces close the gap.`;
+  return (deg === 0
+    ? `With no sideways push it stays on the number line, as in Station 3, and settles on ${V("e")}<sup>${num(a)}</sup> = ${num(Math.exp(a), 3)}.`
+    : Math.abs(a) < 1e-9
+      ? `With no forward push it stays on the circle, as in Station 6, and settles on ${V("e")}<sup>${power(a, deg)}</sup>.`
+      : `The forward push stretches the length to ${V("e")}<sup>${num(a)}</sup> = ${num(Math.exp(a), 3)}. The sideways push turns it ${num(b)} radians. ${a < 0 ? "Shrinking" : "Growing"} while turning makes a spiral.`) + gap;
+}
+function stepB(a, deg, n) {
+  const b = deg * DEG, step = C(1 + a / n, b / n), grow = abs(step);
+  const push = a !== 0 && deg > 0 ? `+ (${cx(C(a, b))})` : a < 0 && deg === 0 ? `${MINUS} ${num(-a)}` : `+ ${cx(C(a, b))}`;
+  return `<h3>Each piece multiplies by</h3><div>1 ${push}/${big(n)}</div><div>= ${cx(step, 4)}</div>`
+    + `<span class="why">Each piece ${grow >= 1 ? "grows" : "shrinks"} ×${num(grow, 4)}${deg > 0 ? ` and turns ${num(arg(step) / DEG, 2)}°` : ""}.</span>`;
+}
+
+function paintB() {
+  if (!p5.measure()) return;
+  hold($("b-note"), () => [[1, 0], [-0.55, 0], [0, 180], [1.35, 123], [-0.55, 359]].flatMap(([a, d]) => [1, 1000].map((n) => noteB(a, d, n))));
+  hold($("b-step"), () => [stepB(-0.55, 359, 1000), stepB(-0.55, 359, 1)]);
+  drawB();
+}
+
 function drawB() {
+  if (!p5.W) return;
   const { a, deg } = Bs, n = W_STEPS[Bs.ni], b = deg * DEG;
   const step = C(1 + a / n, b / n), pts = cwalk(step, n), end = pts[n], target = polar(Math.exp(a), b);
   const far = Math.max(abs(target), ...pts.map(abs));
@@ -1600,32 +2243,26 @@ function drawB() {
   if (Math.abs(a) > 1e-9 && deg > 0) items.push(p5.circle(abs(target), "orbit"));
   if (deg > 0) items.push(...p5.arc(abs(target) * k, 0, b, "ct", false));
   items.push(p5.poly(thin(pts), "ray cp"));
-  if (n <= 60) pts.slice(1, -1).forEach((p) => items.push(p5.dot(p, 3, "dot cp")));
-  items.push(p5.dot(ONE, 4, "dot cz"), p5.lab(ONE, "1", "small cz", 9, 12));
-  items.push(svgEl("circle", { class: "ring ct", cx: f1(p5.x(target.re)), cy: f1(p5.y(target.im)), r: 8 }));
+  if (n <= 60) pts.slice(1, -1).forEach((q) => items.push(p5.dot(q, 3, "dot cp")));
+  items.push(p5.dot(ONE, 4, "dot cz"), p5.lab(ONE, "1", "small cz", 9, 13));
+  items.push(p5.ring(target, 8, "ct"));
   items.push(eLabel(p5, target, a === 1 && deg === 0 ? "" : power(a, deg)));
   items.push(p5.dot(end, 6, "dot cp"));
   if (abs(end) > 0) items.push(endLabel(p5, end, target, plural(n)));
   p5.scene.replaceChildren(...items);
 
-  const grow = abs(step), turnDeg = arg(step) / DEG;
-  const how = (len, turned) => [`length ${num(len, 3)}`, deg > 0 ? `turned ${num(turned, 1)}°` : ""].filter(Boolean).join(", ");
-  const push = a !== 0 && deg > 0 ? `+ (${cx(C(a, b))})` : a < 0 && deg === 0 ? `${MINUS} ${num(-a)}` : `+ ${cx(C(a, b))}`;
+  const turned = (arg(step) / DEG) * n;
+  const how = (len, t) => [`length ${num(len, 3)}`, deg > 0 ? `${num(t, 1)}°` : ""].filter(Boolean).join(", ");
   $("b-aOut").textContent = `a = ${num(a)}`;
   $("b-bOut").textContent = radOut("b", deg);
   $("b-nOut").textContent = plural(n);
-  $("b-out").innerHTML = [
-    `<div><dt>Step</dt><dd>× (1 ${push}/${big(n)})<small>= ${cx(step, 4)}, ${grow >= 1 ? "grows" : "shrinks"} ×${num(grow, 4)}${deg > 0 ? `, turns ${num(turnDeg, 2)}°` : ""}</small></dd></div>`,
-    `<div><dt class="cp">Lands</dt><dd>${cx(end, 4)}<small>${how(abs(end), turnDeg * n)}</small></dd></div>`,
-    `<div><dt class="ct">Target</dt><dd>${cx(target, 4)}<small>${eTo(a, deg)}, ${how(Math.exp(a), deg)}</small></dd></div>`,
-  ].join("");
-  const miss = abs(C(end.re - target.re, end.im - target.im));
-  const gap = miss < 0.005 ? ` With ${plural(n)} it's within 0.005.` : ` With ${plural(n)} it's off by <b>${num(miss, 3)}</b>. More pieces close the gap.`;
-  $("b-note").innerHTML = (deg === 0
-    ? `With no sideways push it stays on the number line, as in Station 2, and settles on <span class="v">e</span><sup>${num(a)}</sup> = ${num(Math.exp(a), 3)}.`
-    : Math.abs(a) < 1e-9
-      ? `With no forward push it stays on the circle, as in Station 5, and settles on <span class="v">e</span><sup>${power(a, deg)}</sup>.`
-      : `The forward push stretches the length to <span class="v">e</span><sup>${num(a)}</sup> = ${num(Math.exp(a), 3)}. The sideways push turns it ${num(b)} radians. ${a < 0 ? "Shrinking" : "Growing"} while turning makes a spiral.`) + gap;
+  $("b-read").innerHTML = rd(`forward ${V("a")}`, num(a), { w: 5 , dup: true })
+    + rd(`sideways ${V("b")}`, PI_NAMES[deg] || num(b), { w: 4 , dup: true })
+    + rd(`pieces ${V("n")}`, big(n), { w: 5 , dup: true })
+    + rd("lands on", cx(end, 3), { cls: "cp", w: 17, s: how(abs(end), turned) })
+    + rd(`${V("e")}<sup>${V("a")}+${V("bi")}</sup>`, cx(target, 3), { cls: "ct", w: 15, s: how(Math.exp(a), deg) });
+  $("b-step").innerHTML = stepB(a, deg, n);
+  $("b-note").innerHTML = noteB(a, deg, n);
   pressChips($("b-presets"), (j) => B_PRESETS[j][0] === a && B_PRESETS[j][1] === deg);
 }
 
@@ -1638,45 +2275,86 @@ chipRow($("b-presets"), B_PRESETS.map(([a, deg]) => [eTo(a, deg), `e to the ${po
 $("b-a").addEventListener("input", (e) => { Bs.a = Math.round(+e.target.value * 100) / 100; drawB(); });
 $("b-b").addEventListener("input", (e) => { Bs.deg = +e.target.value; drawB(); });
 $("b-n").addEventListener("input", (e) => { Bs.ni = +e.target.value; drawB(); });
+watch(p5, paintB);
 
-// ---------- Bigger boards ----------
+// ---------- Stations ----------
 
-// a button under each board that spreads the station across the window, with the board as tall as it fits
-const GROW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>`;
-document.querySelectorAll(".split").forEach((split) => {
-  const board = split.querySelector(":scope > svg");
-  if (!board || !split.querySelector(":scope > .side")) return;
-  const box = document.createElement("div");
-  box.className = "board-box";
-  board.before(box);
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "grow";
-  b.innerHTML = GROW_ICON;
-  b.title = "Enlarge the board";
-  b.setAttribute("aria-label", "Enlarge the board");
-  b.setAttribute("aria-pressed", "false");
-  b.addEventListener("click", () => {
-    // the board's column takes the board's shape, so the board fits the window and the button stays at its corner
-    const { width, height } = board.viewBox.baseVal;
-    split.style.setProperty("--ar", width / height);
-    const on = split.classList.toggle("big");
-    b.setAttribute("aria-pressed", on);
-    if (on) box.scrollIntoView({ block: "nearest", behavior: motionOK() ? "smooth" : "auto" });
+const TABS = [...document.querySelectorAll('#tabs [role="tab"]')];
+const SCENES = TABS.map((t) => $(t.getAttribute("aria-controls")));
+const NOTES = SCENES.length - 1;
+const PAINTS = [paintG, paintD, paintP, paintO, paintEi, paintS, paintW, paintR, paintB];
+let current = 0;
+function show(i, { focus = false } = {}) {
+  i = (i + SCENES.length) % SCENES.length;
+  // an animation left running on a hidden station jumps to its end
+  if (i !== 6 && Ws.anim) { stopWrap(); setWrap(Ws.wrap > 0.5 ? 1 : 0); }
+  if (i !== 7 && Rs.anim) { stopR(); setR(Rs.t.name ? Rs.t : turnOf(Math.round(Rs.t.deg))); }
+  current = i;
+  SCENES.forEach((s, j) => (s.hidden = j !== i));
+  TABS.forEach((t, j) => {
+    t.setAttribute("aria-selected", j === i);
+    t.tabIndex = j === i ? 0 : -1;
   });
-  box.append(board, b);
+  if (focus) TABS[i].focus();
+  // a board sizes itself to its screen once it shows
+  if (PAINTS[i]) PAINTS[i]();
+  const q = new URLSearchParams();
+  if (i) q.set("station", i === NOTES ? "notes" : i + 1);
+  history.replaceState(null, "", q.size ? `#${q}` : location.pathname + location.search);
+}
+TABS.forEach((t, j) => t.addEventListener("click", () => show(j)));
+$("tabs").addEventListener("keydown", (e) => {
+  const to = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: NOTES }[e.key];
+  if (to == null) return;
+  e.preventDefault();
+  show(to, { focus: true });
+});
+
+// ---------- About ----------
+
+const INFO = $("info");
+function openInfo() {
+  if (current === NOTES) return;
+  const n = String(current + 1);
+  INFO.querySelectorAll("article").forEach((a) => (a.hidden = a.dataset.for !== n));
+  INFO.setAttribute("aria-labelledby", `info-${n}-h`);
+  INFO.showModal();
+  INFO.querySelector(".info-inner").scrollTop = 0;
+}
+document.querySelectorAll(".scene .info").forEach((b) => b.addEventListener("click", openInfo));
+// a click on the shade around the window closes it
+INFO.addEventListener("click", (e) => { if (e.target === INFO) INFO.close(); });
+
+// ---------- Keyboard ----------
+
+// N and B step through the stations and I tells you about this one. K runs Station 2 on to time 2,
+// R resets Station 4's walk, and W wraps the line in Station 7 and walks the circle in Station 8.
+// arrows stay with the focused point, slider, or row of stations
+const STATION_KEYS = {
+  1: { k: moreD },
+  3: { r: resetO },
+  6: { w: playWrap },
+  7: { w: playR },
+};
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || INFO.open) return;
+  if (e.target.closest?.("input:not([type=range]):not([type=checkbox]), textarea, select")) return;
+  const k = e.key.toLowerCase(), own = STATION_KEYS[current]?.[k];
+  if (k === "n") show(current + 1);
+  else if (k === "b") show(current - 1);
+  else if (k === "i" && current !== NOTES) openInfo();
+  else if (own) { if (!e.repeat) own(); }
+  else return;
+  e.preventDefault();
 });
 
 // ---------- Start ----------
 
-drawG();
-drawP();
-drawO();
-drawEi();
-drawS();
-drawW();
-drawR();
-drawB();
+// each station draws itself when it first shows
+{
+  const st = new URLSearchParams(location.hash.slice(1)).get("station");
+  show(st === "notes" ? NOTES : +st >= 1 && +st <= NOTES ? +st - 1 : 0);
+}
 </script>
 </body>
 </html>

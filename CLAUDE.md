@@ -189,7 +189,7 @@ stories/check-saves game.z5 commands.txt  # any story file and commands of your 
 
 ## Exhibit structure
 
-The newer exhibits (`exploring-e`, `morse-code`, `odometers`, `lehmer-codes`) share a shape worth following:
+The newer exhibits (`morse-code`, `odometers`, `lehmer-codes`) share a shape worth following:
 
 - `.back`, `h1`, `.lede`, and optionally a `.howto` line explaining the controls.
 - One or more `<section class="panel">` blocks holding the interactive parts. Multi-step exhibits number them as stations: `<p class="station">Station 3</p>` above the `h2` in a `.panel-head`, each building on the last. Notes inside a station point forward to the next ("Station 2 makes room for it").
@@ -200,7 +200,7 @@ The newer exhibits (`exploring-e`, `morse-code`, `odometers`, `lehmer-codes`) sh
 
 ### Wide screens
 
-Exhibits built around boards (`exploring-e`, `conway-life`, `go-and-move-37`, `lucas-sequences`) use a wide screen without changing the phone layout. `exploring-e` is the model.
+Exhibits built around boards (`conway-life`, `go-and-move-37`, `lucas-sequences`) use a wide screen without changing the phone layout. `lucas-sequences` is the model.
 
 - `.wrap` runs to 1240px. Prose keeps its own `max-width` in `ch`, so lines stay readable as the page widens.
 - A station's board sits in a `.split` beside a `.side` column of controls and readouts. The board's column grows with the window: `minmax(0, clamp(420px, 52%, 600px)) minmax(0, 1fr)`, or up to 720px for wide boards. Below about 820px the split stacks, as before.
@@ -220,7 +220,7 @@ Guides are long, hands-on walkthroughs you work through over several sittings. `
 - Reference material (abbreviations, full tables, troubleshooting) sits at the end, then a `.foot` naming the sources the guide is built from.
 - Every section uses `aria-labelledby` pointing at its `h2` id, as in exhibits.
 
-`water-towers` is a full-screen exhibit, the model for one whose stations each want the whole window. A bar across the top holds the back link, the name, a tab per station plus a Notes tab (`role="tablist"`, arrow keys move along it), and the units switch. Each station fills the rest with its board and a tray of controls beside it, or right under it on a phone. Boards are drawn in screen pixels from their own size, so they fill any window. Readings are drawn on the board itself, not in text beside it. The station's prose opens in a `<dialog>` from an **i** button by its name (or <kbd>I</kbd>), Things to notice and Sources sit on the Notes tab, and <kbd>N</kbd> and <kbd>B</kbd> step through the stations. `circles-and-triangles` and `complex-numbers` follow it too, with each station's readings in a strip across the top of its screen. Where a station's own letter takes <kbd>I</kbd> (`complex-numbers` multiplies by *i*), the **i** button answers to <kbd>A</kbd> for About.
+`water-towers` is a full-screen exhibit, the model for one whose stations each want the whole window. A bar across the top holds the back link, the name, a tab per station plus a Notes tab (`role="tablist"`, arrow keys move along it), and the units switch. Each station fills the rest with its board and a tray of controls beside it, or right under it on a phone. Boards are drawn in screen pixels from their own size, so they fill any window. Readings are drawn on the board itself, not in text beside it. The station's prose opens in a `<dialog>` from an **i** button by its name (or <kbd>I</kbd>), Things to notice and Sources sit on the Notes tab, and <kbd>N</kbd> and <kbd>B</kbd> step through the stations. `circles-and-triangles`, `complex-numbers`, and `exploring-e` follow it too, with each station's readings in a strip across the top of its screen. Where a station's own letter takes <kbd>I</kbd> (`complex-numbers` multiplies by *i*), the **i** button answers to <kbd>A</kbd> for About.
 
 `pocket-places` is a full-screen toy, not a document page, and is the model for that kind of curio: a fixed canvas filling the viewport, the title overlaid in a corner, controls in a floating tray that can be hidden, and its own day/night/storm palettes instead of light and dark tokens. It has no `.wrap` and no back link.
 
