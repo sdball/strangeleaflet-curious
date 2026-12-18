@@ -220,6 +220,8 @@ Guides are long, hands-on walkthroughs you work through over several sittings. `
 - Reference material (abbreviations, full tables, troubleshooting) sits at the end, then a `.foot` naming the sources the guide is built from.
 - Every section uses `aria-labelledby` pointing at its `h2` id, as in exhibits.
 
+`water-towers` is a full-screen exhibit, the model for one whose stations each want the whole window. A bar across the top holds the back link, the name, a tab per station plus a Notes tab (`role="tablist"`, arrow keys move along it), and the units switch. Each station fills the rest with its board and a tray of controls beside it, or right under it on a phone. Boards are drawn in screen pixels from their own size, so they fill any window. Readings are drawn on the board itself, not in text beside it. The station's prose opens in a `<dialog>` from an **i** button by its name (or <kbd>I</kbd>), Things to notice and Sources sit on the Notes tab, and <kbd>N</kbd> and <kbd>B</kbd> step through the stations.
+
 `pocket-places` is a full-screen toy, not a document page, and is the model for that kind of curio: a fixed canvas filling the viewport, the title overlaid in a corner, controls in a floating tray that can be hidden, and its own day/night/storm palettes instead of light and dark tokens. It has no `.wrap` and no back link.
 
 ## JavaScript conventions
