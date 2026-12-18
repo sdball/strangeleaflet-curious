@@ -18,8 +18,9 @@
   --line: #C4CED0;
   --plate: #F4F7F6;
   --focus: #B23A22;
+  --shade: rgba(16, 25, 32, .55);
 
-  /* Panel: a slate plotting board, dark in either theme */
+  /* Stations: a slate plotting board, dark in either theme */
   --board: #17222C;
   --board-deep: #101920;
   --board-edge: #2D3C49;
@@ -39,127 +40,277 @@
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #11181D; --ink: #E4EAEC; --muted: #9CA9B1; --line: #2D3940; --plate: #182127;
-    --focus: #F08A6C; --board: #151F28; --board-deep: #0D151B; --board-edge: #2A3946;
+    --focus: #F08A6C; --board: #151F28; --board-deep: #0D151B; --board-edge: #2A3946; --shade: rgba(0, 0, 0, .6);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #11181D; --ink: #E4EAEC; --muted: #9CA9B1; --line: #2D3940; --plate: #182127;
-  --focus: #F08A6C; --board: #151F28; --board-deep: #0D151B; --board-edge: #2A3946;
+  --focus: #F08A6C; --board: #151F28; --board-deep: #0D151B; --board-edge: #2A3946; --shade: rgba(0, 0, 0, .6);
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: inherit; }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font: 400 1.0625rem/1.55 var(--sans);
+  overflow: hidden;
   -webkit-text-size-adjust: 100%;
 }
-/* up to 1240px on a wide screen, so the boards can grow; the prose keeps its own reading width */
-.wrap { max-width: 1240px; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-kbd { font: 500 .85em var(--mono); }
+kbd { font: 500 .8em var(--mono); border: 1px solid currentColor; border-radius: 4px; padding: 0 .3em; opacity: .85; }
 .v { font: italic 400 1.08em var(--serif); }
-
-.back {
-  display: inline-block;
-  color: var(--muted);
-  font-size: .95rem;
-  text-underline-offset: 3px;
-  margin-bottom: 1rem;
-}
-h1 {
-  font: 400 clamp(2.3rem, 7vw, 3.5rem)/1.05 var(--serif);
-  letter-spacing: -0.015em;
-  margin: 0 0 .5rem;
-}
-.lede { margin: 0 0 .6rem; color: var(--muted); max-width: 62ch; }
-.zoom-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
-.zoom-row .note { flex: 1 1 12rem; }
-.howto { margin: 0 0 1.4rem; color: var(--muted); font-size: .95rem; max-width: 62ch; }
-h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
-
-/* ---------- Panels ---------- */
-.panel {
-  background: var(--board);
-  color: var(--board-ink);
-  border: 1px solid var(--board-edge);
-  border-radius: 14px;
-  padding: 1rem 1rem 1.1rem;
-  margin-bottom: 1.5rem;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 32px -24px rgba(0,0,0,.8);
-}
-.panel :focus-visible { outline-color: var(--zw); }
-.station { font: 700 .75rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--board-muted); margin: 0 0 .15rem; }
-.panel-head h2 { margin: 0; }
-.panel-head p { margin: .25rem 0 0; color: var(--board-muted); max-width: 64ch; }
-.panel-head p b { color: var(--board-ink); font-weight: 700; }
-
-.split {
-  display: grid;
-  /* the board's column grows with the window, from 430px up to 600px */
-  grid-template-columns: minmax(0, clamp(430px, 52%, 600px)) minmax(0, 1fr);
-  gap: 1rem 1.5rem;
-  margin-top: 1rem;
-  align-items: start;
-}
-.split.tall { grid-template-columns: minmax(0, clamp(520px, 62%, 720px)) minmax(0, 1fr); }
-@media (max-width: 800px) { .split, .split.tall { grid-template-columns: minmax(0, 1fr); } }
-.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; align-content: start; min-width: 0; }
 
 .cz { color: var(--z); }
 .cw { color: var(--w); }
 .cp { color: var(--zw); }
 .ct { color: var(--frame); }
 
-/* ---------- The plane ---------- */
-.plane {
+/* ---------- The frame: a bar of stations over one full-screen station ---------- */
+.app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .9rem;
+  padding: .45rem .8rem;
+  background: var(--plate);
+  border-bottom: 1px solid var(--line);
+}
+.back { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-size: .92rem; text-decoration: none; }
+.back:hover { color: var(--ink); text-decoration: underline; }
+.back .short { display: none; }
+h1 { font: 400 1.4rem/1.1 var(--serif); letter-spacing: -0.01em; margin: 0; white-space: nowrap; }
+.tabs { display: flex; gap: .2rem; flex: 1; justify-content: center; min-width: 0; }
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 42px;
+  min-width: 42px;
+  padding: 0 .65rem 0 .4rem;
+  font: 700 .92rem var(--sans);
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabs button:hover { color: var(--ink); border-color: var(--line); }
+.tabs .n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: 500 .85rem var(--mono);
+}
+.tabs button[aria-selected="true"] { color: var(--board-ink); background: var(--board); border-color: var(--board); }
+@media (max-width: 1240px) {
+  /* the stations get a row of their own, and only the chosen one shows its name */
+  .tabs { order: 3; flex-basis: 100%; justify-content: space-between; gap: .15rem; }
+  .tabs button { padding: 0; justify-content: center; }
+  .tabs button .t { display: none; }
+  .tabs button[aria-selected="true"] { padding: 0 .75rem 0 .35rem; }
+  .tabs button[aria-selected="true"] .t { display: inline; }
+}
+@media (max-width: 520px) {
+  .bar { padding: .3rem .55rem .4rem; gap: .1rem .6rem; }
+  .back .long { display: none; }
+  .back .short { display: inline; }
+  h1 { font-size: 1.2rem; }
+  /* numbers only: the station's name is right under the bar */
+  .tabs button[aria-selected="true"] { padding: 0; }
+  .tabs button[aria-selected="true"] .t { display: none; }
+}
+
+/* ---------- A station ---------- */
+.stage { position: relative; min-height: 0; }
+.scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "head head" "screen tray";
+  gap: .6rem .8rem;
+  padding: .7rem .9rem .9rem;
+}
+.scene-head { grid-area: head; display: flex; align-items: center; gap: .3rem .7rem; flex-wrap: wrap; min-width: 0; }
+.scene-head h2 { font: 400 1.6rem/1.15 var(--serif); margin: 0; }
+.scene-head .station { font: 700 .75rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hint { margin: 0; color: var(--muted); font-size: .95rem; }
+.info {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 .7rem 0 .35rem;
+  font: 700 .9rem var(--sans);
+  color: var(--ink);
+  background: var(--plate);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.info:hover { border-color: var(--muted); }
+.info .i {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--board);
+  color: var(--zw);
+  font: italic 600 1rem/1 var(--serif);
+}
+/* the screen: readings across the top, the board under them */
+.screen {
+  grid-area: screen;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--board-deep);
+  color: var(--board-ink);
+  border: 1px solid var(--board-edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1.5rem;
+  padding: .45rem .9rem .4rem;
+  background: var(--board);
+  border-bottom: 1px solid var(--board-edge);
+}
+/* a name over a value, sometimes with a line of detail under it. --w is the widest the value gets */
+.rd { display: grid; text-align: right; line-height: 1.2; }
+.rd .k { font: 700 .78rem var(--mono); color: var(--board-muted); }
+.rd[class*=" c"] .k { color: currentColor; }
+.rd .k .v { font-size: 1.2em; font-weight: 400; }
+.rd .n { font: 500 1.35rem var(--mono); color: var(--board-ink); white-space: nowrap; min-width: var(--w, 6ch); }
+.rd .s { font: 500 .78rem var(--mono); color: var(--board-muted); white-space: nowrap; }
+.area { position: relative; flex: 1; min-height: 0; }
+.tray {
+  grid-area: tray;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* each row as tall as what's in it, so a full tray scrolls rather than squashing the sums */
+  grid-auto-rows: max-content;
+  gap: .8rem;
+  align-content: start;
+  padding: .9rem;
+  background: var(--board);
+  color: var(--board-ink);
+  border: 1px solid var(--board-edge);
+  border-radius: 12px;
+  overscroll-behavior: contain;
+}
+.tray :focus-visible, .screen :focus-visible { outline-color: var(--zw); }
+@media (max-width: 760px) and (min-height: 521px), (max-aspect-ratio: 4/5) {
+  /* a phone, or any tall window: the controls sit right under the screen */
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "head" "screen" "tray";
+    gap: .45rem;
+    padding: .45rem .5rem .5rem;
+  }
+  .tray { max-height: 36dvh; padding: .7rem .75rem; gap: .6rem; }
+  .scene-head h2 { font-size: 1.3rem; }
+  .scene-head .station { display: none; }
+  .hint { flex-basis: 100%; font-size: .9rem; line-height: 1.35; }
+  .info { padding: 0; width: 40px; justify-content: center; }
+  .info .l { display: none; }
+  .readings { gap: .05rem .5rem; padding: .3rem .6rem; }
+  .rd .k { font-size: .7rem; }
+  .rd .n { font-size: .84rem; }
+  .rd .s { font-size: .68rem; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  /* a phone on its side: one short bar, and every bit of height for the board */
+  .bar { flex-wrap: nowrap; padding: .2rem .6rem; gap: .6rem; }
+  .tabs { order: 0; flex-basis: auto; justify-content: center; }
+  .back .long { display: none; }
+  .back .short { display: inline; }
+  h1 { font-size: 1.1rem; }
+  .scene { grid-template-columns: minmax(0, 1fr) 18rem; gap: .35rem .5rem; padding: .3rem .5rem .4rem; }
+  .scene-head .station, .hint { display: none; }
+  .scene-head h2 { font-size: 1.15rem; }
+  .info { padding: 0; width: 40px; justify-content: center; }
+  .info .l { display: none; }
+  .tray { padding: .6rem; gap: .5rem; }
+  .readings { gap: 0 1rem; padding: .25rem .6rem; }
+  .rd .k { font-size: .7rem; }
+  .rd .n { font-size: 1rem; }
+  .rd .s { font-size: .68rem; }
+}
+
+/* ---------- Boards ---------- */
+.board {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  max-width: 600px;
-  height: auto;
-  aspect-ratio: 1 / 1;
-  margin: 0 auto;
-  background: var(--board-deep);
-  border: 1px solid var(--board-edge);
-  border-radius: 8px;
+  height: 100%;
   -webkit-user-select: none;
   user-select: none;
+  /* nothing scrolls under a board, so a finger can drag anywhere on it */
+  touch-action: none;
+  /* --u scales the labels: smaller on a phone, a little bigger on a big screen */
+  --u: 1;
 }
-.line {
-  display: block;
-  width: 100%;
-  max-width: 720px;
-  height: auto;
-  aspect-ratio: 520 / 380;
-  margin: 0 auto;
-  background: var(--board-deep);
-  border: 1px solid var(--board-edge);
-  border-radius: 8px;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.plane .numline, .line .numline { stroke: var(--z); stroke-width: 3; stroke-opacity: .75; stroke-linecap: round; }
+.board .numline { stroke: var(--z); stroke-width: 3; stroke-opacity: .75; stroke-linecap: round; }
 .line .tick { stroke: var(--board-muted); stroke-width: 1.5; }
-.line .tick-lab { fill: var(--board-muted); font: 500 17px var(--mono); text-anchor: middle; }
-.plane .hop, .line .hop { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; }
-.line .head, .line .dot { fill: currentColor; }
-.line .mark { fill: var(--zw); fill-opacity: .5; }
-.line .ring { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 3 3; }
-.line .lab {
+.line .tick-lab { fill: var(--board-muted); font: 500 calc(15px * var(--u)) var(--mono); text-anchor: middle; }
+.board .hop { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.board .mark { fill: var(--zw); fill-opacity: .5; }
+.board .grid { stroke: var(--grid); stroke-width: 1; }
+.board .axis { stroke: var(--axis); stroke-width: 1.5; }
+.plane .tick-lab { fill: var(--board-muted); font: 500 calc(12px * var(--u)) var(--mono); }
+.board .ax-lab { fill: var(--board-muted); font: italic 400 calc(16px * var(--u)) var(--serif); }
+.board .unit { fill: none; stroke: var(--axis); stroke-width: 1.25; stroke-dasharray: 3 4; }
+.board .orbit { fill: none; stroke: var(--axis); stroke-width: 1; stroke-dasharray: 2 5; }
+.board .ray { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.board .thin { stroke: currentColor; stroke-width: 1.25; stroke-opacity: .55; }
+.board .dash { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.board .faint { fill: none; stroke: currentColor; stroke-width: 1; stroke-opacity: .35; stroke-dasharray: 3 5; }
+.board .leg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-dasharray: 5 4; stroke-opacity: .85; }
+.board .tri { fill: currentColor; fill-opacity: .13; stroke: currentColor; stroke-opacity: .55; stroke-width: 1.25; stroke-dasharray: 4 4; }
+.board .tgrid { stroke: currentColor; stroke-opacity: .2; stroke-width: 1; }
+.board .taxis { stroke: currentColor; stroke-opacity: .65; stroke-width: 1.5; }
+.board .tick { stroke: currentColor; stroke-width: 1.5; }
+.board .arc { fill: none; stroke: currentColor; stroke-width: 2; }
+.board .head, .board .dot { fill: currentColor; }
+.board .ring { fill: none; stroke: currentColor; stroke-width: 2; }
+.board .ring.dashed { stroke-dasharray: 3 3; }
+.board .lab {
   fill: currentColor;
-  font: 700 19px var(--sans);
+  font: 700 calc(16px * var(--u)) var(--sans);
   text-anchor: middle;
   dominant-baseline: central;
   paint-order: stroke;
@@ -168,39 +319,11 @@ h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
   stroke-linejoin: round;
   pointer-events: none;
 }
-.line .lab.var { font: italic 400 24px var(--serif); }
-.line .lab.small { font: 500 16px var(--mono); }
-.plane .grid { stroke: var(--grid); stroke-width: 1; }
-.plane .axis { stroke: var(--axis); stroke-width: 1.5; }
-.plane .tick-lab { fill: var(--board-muted); font: 500 11px var(--mono); }
-.plane .ax-lab { fill: var(--board-muted); font: italic 400 15px var(--serif); }
-.plane .unit { fill: none; stroke: var(--axis); stroke-width: 1.25; stroke-dasharray: 3 4; }
-.plane .orbit { fill: none; stroke: var(--axis); stroke-width: 1; stroke-dasharray: 2 5; }
-.plane .ray { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; }
-.plane .thin { stroke: currentColor; stroke-width: 1.25; stroke-opacity: .55; }
-.plane .dash { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 4 4; }
-.plane .faint { fill: none; stroke: currentColor; stroke-width: 1; stroke-opacity: .35; stroke-dasharray: 3 5; }
-.plane .leg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-dasharray: 5 4; stroke-opacity: .85; }
-.plane .tri { fill: currentColor; fill-opacity: .13; stroke: currentColor; stroke-opacity: .55; stroke-width: 1.25; stroke-dasharray: 4 4; }
-.plane .tgrid { stroke: currentColor; stroke-opacity: .2; stroke-width: 1; }
-.plane .taxis { stroke: currentColor; stroke-opacity: .65; stroke-width: 1.5; }
-.plane .tick { stroke: currentColor; stroke-width: 1.5; }
-.plane .arc { fill: none; stroke: currentColor; stroke-width: 2; }
-.plane .head, .plane .dot { fill: currentColor; }
-.plane .ring { fill: none; stroke: currentColor; stroke-width: 2; }
-.plane .lab {
-  fill: currentColor;
-  font: 700 14px var(--sans);
-  text-anchor: middle;
-  dominant-baseline: central;
-  paint-order: stroke;
-  stroke: var(--board-deep);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-.plane .lab.var { font: italic 400 17px var(--serif); }
-.plane .lab.small { font: 500 11px var(--mono); }
+.board .lab.var { font: italic 400 calc(21px * var(--u)) var(--serif); }
+.board .lab.small { font: 500 calc(13px * var(--u)) var(--mono); }
+.line .lab { font-size: calc(18px * var(--u)); }
+.line .lab.var { font-size: calc(24px * var(--u)); }
+.line .lab.small { font-size: calc(15px * var(--u)); }
 
 .handle { cursor: grab; outline: none; touch-action: none; }
 .handle.drag { cursor: grabbing; }
@@ -219,11 +342,13 @@ h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
   border: 1px solid var(--board-edge);
   border-radius: 6px;
   padding: .35rem .85rem;
-  min-height: 42px;
+  min-height: 44px;
   min-width: 44px;
   cursor: pointer;
 }
+.btn:hover { border-color: var(--board-muted); }
 .btn .v { font-size: 1.15em; }
+.btn kbd { margin-left: .45em; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .chips button {
   font: 500 .88rem var(--mono);
@@ -232,9 +357,11 @@ h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
   border: 1px solid var(--board-edge);
   border-radius: 999px;
   padding: 0 .75rem;
-  min-height: 36px;
+  min-height: 40px;
+  min-width: 40px;
   cursor: pointer;
 }
+.chips button:hover { color: var(--board-ink); border-color: var(--board-muted); }
 .chips button[aria-pressed="true"] { color: var(--board-deep); background: var(--w); border-color: var(--w); }
 
 .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--board-edge); border-radius: 6px; overflow: hidden; }
@@ -243,43 +370,40 @@ h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
   color: var(--board-muted);
   background: transparent;
   border: 0;
-  padding: .4rem .85rem;
-  min-height: 42px;
+  padding: .4rem .8rem;
+  min-height: 44px;
+  min-width: 44px;
   cursor: pointer;
 }
 .seg button + button { border-left: 1px solid var(--board-edge); }
 .seg button[aria-pressed="true"] { background: var(--board-edge); color: var(--board-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.row > .lbl { font-size: .92rem; color: var(--board-muted); }
 
 .slider { display: flex; align-items: center; gap: .6rem; }
-.slider label { font-size: .92rem; color: var(--board-muted); white-space: nowrap; min-width: 4.2rem; }
-.slider input { flex: 1; min-width: 0; margin: 0; accent-color: var(--zw); }
-.slider output { font: 500 .88rem var(--mono); white-space: nowrap; min-width: 6.5rem; text-align: right; }
-.check { display: flex; align-items: center; gap: .5rem; font-size: .95rem; min-height: 36px; cursor: pointer; }
-.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--zw); }
-.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+.slider label { font-size: .92rem; color: var(--board-muted); white-space: nowrap; min-width: 4.4rem; }
+.slider input { flex: 1; min-width: 0; margin: 0; height: 40px; accent-color: var(--zw); }
+.slider output { font: 500 .88rem var(--mono); white-space: nowrap; min-width: var(--ow, 12ch); text-align: right; }
+.check { display: flex; align-items: center; gap: .55rem; font-size: .95rem; min-height: 40px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--zw); }
 
-/* ---------- Readouts ---------- */
-.pair { margin: 0; display: grid; gap: .35rem; }
-.pair > div { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: baseline; gap: .6rem; }
-.pair dt { font: italic 400 1.25rem/1 var(--serif); text-align: right; }
-.pair dd { margin: 0; font: 500 1rem var(--mono); overflow-wrap: anywhere; }
-.pair dd small { display: block; font: 400 .9rem var(--sans); color: var(--board-muted); }
-.pair.wide > div { grid-template-columns: 4.6rem minmax(0, 1fr); }
-.pair.wide dt { font: 700 .8rem var(--sans); text-transform: uppercase; letter-spacing: .06em; }
+.say { margin: 0; font-size: .98rem; }
+.say b { font-weight: 700; }
+.say kbd { font-size: .78em; }
 
 .work {
-  font: 500 .95rem/1.7 var(--mono);
+  font: 500 .9rem/1.7 var(--mono);
   background: var(--board-deep);
   border: 1px solid var(--board-edge);
   border-radius: 8px;
-  padding: .55rem .75rem;
+  padding: .5rem .75rem;
   overflow-x: auto;
 }
 .work div { white-space: nowrap; }
-.work.wrap div { white-space: normal; }
-.work .why { color: var(--board-muted); font: 400 .88rem var(--sans); margin-left: .5rem; }
-.work h3 { font: 700 .75rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--board-muted); margin: .2rem 0 .1rem; }
-.work h3:not(:first-child) { margin-top: .7rem; }
+.work .why { color: var(--board-muted); font: 400 .85rem var(--sans); margin-left: .5rem; }
+.work .why.ok { color: var(--zw); font-weight: 700; }
+.work h3 { font: 700 .72rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--board-muted); margin: .15rem 0 .1rem; }
+.work h3:not(:first-child) { margin-top: .6rem; }
 
 .eq { display: flex; align-items: center; gap: .45rem; white-space: nowrap; padding: .15rem 0; }
 .mat {
@@ -292,21 +416,6 @@ h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
   border-radius: 6px;
   text-align: right;
   line-height: 1.45;
-}
-
-.table-wrap { overflow-x: auto; }
-table.polar { width: 100%; border-collapse: collapse; font: 500 .95rem var(--mono); }
-.polar th, .polar td { padding: .3rem .4rem; text-align: right; vertical-align: top; border-bottom: 1px solid var(--board-edge); }
-.polar thead th { font: 700 .75rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--board-muted); }
-.polar tbody th { font: italic 400 1.2rem/1.1 var(--serif); text-align: left; }
-.polar td { white-space: nowrap; }
-.polar td:nth-child(2) { text-align: left; }
-.polar small { display: block; font: 400 .78rem var(--mono); color: var(--board-muted); white-space: nowrap; }
-.polar tr:last-child th, .polar tr:last-child td { border-bottom: 0; }
-@media (max-width: 480px) {
-  table.polar { font-size: .85rem; }
-  .polar th, .polar td { padding: .3rem .25rem; }
-  .polar small { font-size: .72rem; }
 }
 
 .powers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
@@ -322,48 +431,36 @@ table.polar { width: 100%; border-collapse: collapse; font: 500 .95rem var(--mon
 .powers span b { font: italic 400 1.1rem var(--serif); color: var(--board-ink); }
 .powers span.now { border-color: var(--zw); color: var(--zw); box-shadow: inset 0 0 0 1px var(--zw); }
 
-.note { margin: 0; font-size: .95rem; color: var(--board-muted); }
-.note b { color: var(--board-ink); }
+/* ---------- Notes, and the info window ---------- */
+.prose-scene { position: absolute; inset: 0; overflow-y: auto; padding: 1.2rem 1.1rem 3rem; }
+.prose { max-width: 68ch; margin: 0 auto; }
+.prose h2 { font: 400 1.75rem/1.2 var(--serif); margin: 2.2rem 0 .6rem; }
+.prose section:first-child h2 { margin-top: 0; }
+.prose .howto { color: var(--muted); font-size: .97rem; }
+.prose li { margin-bottom: .6rem; }
+.prose code { font: 500 .92em var(--mono); white-space: nowrap; }
+.prose .sources { color: var(--muted); font-size: .93rem; }
+.prose .sources h2 { color: var(--ink); }
+.prose .sources li { margin-bottom: .45rem; }
 
-/* ---------- Prose ---------- */
-.notes { max-width: 66ch; margin-top: 2.25rem; }
-.notes li { margin-bottom: .6rem; }
-.notes code { font: 500 .92em var(--mono); white-space: nowrap; }
-.sources { max-width: 66ch; margin-top: 2.25rem; color: var(--muted); font-size: .92rem; }
-.sources h2 { color: var(--ink); }
-.sources li { margin-bottom: .45rem; }
-
-/* ---------- Bigger boards ---------- */
-/* the board and, on a wide screen, a button under it that spreads the station across the window */
-.board-box { display: grid; gap: .4rem; min-width: 0; }
-.grow { display: none; }
-@media (min-width: 801px) {
-  .grow {
-    display: grid;
-    place-items: center;
-    justify-self: end;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    color: var(--board-muted);
-    background: transparent;
-    border: 1px solid var(--board-edge);
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  .grow:hover { color: var(--board-ink); border-color: var(--board-muted); }
-  .grow[aria-pressed="true"] { color: var(--board-ink); background: var(--board-edge); }
-  .grow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .grow .in, .grow[aria-pressed="true"] .out { display: none; }
-  .grow[aria-pressed="true"] .in { display: inline; }
-  /* the board stays in view while the controls and readouts beside it scroll past */
-  .split > .board-box { position: sticky; top: 1rem; }
-  /* enlarged, the station spreads past the page's column to nearly the whole window */
-  .panel:has(> .split.big) { --bw: min(1640px, 100vw - 2rem); width: var(--bw); margin-left: calc((100% - var(--bw)) / 2); }
-  /* the board is as tall as the window allows, and the controls and readouts keep their place beside it */
-  .split.big { grid-template-columns: minmax(0, calc((100dvh - 5.5rem) * var(--ar))) minmax(18rem, 26rem); justify-content: center; }
-  .split.big .board-box > svg { max-width: none; }
+dialog.info-box {
+  width: min(42rem, 100vw - 1.5rem);
+  max-height: min(86dvh, 54rem);
+  padding: 0;
+  color: var(--ink);
+  background: var(--plate);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .5);
 }
+dialog.info-box::backdrop { background: var(--shade); }
+.info-inner { padding: 1.1rem 1.3rem 1.3rem; }
+.info-inner header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+.info-inner h2 { font: 400 1.6rem/1.2 var(--serif); margin: .3rem 0 0; }
+.info-inner .station { display: block; font: 700 .75rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.info-inner p { margin: 0 0 .8rem; }
+.info-inner a { color: inherit; }
+.close { flex: none; font-size: .9rem; min-height: 40px; color: var(--ink); border-color: var(--line); }
 
 @media (prefers-reduced-motion: reduce) {
   .handle .halo { transition: none; }
@@ -393,174 +490,154 @@ table.polar { width: 100%; border-collapse: collapse; font: 500 .95rem var(--mon
         async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <a class="back" href="/">The Cabinet of Curios</a>
-  <h1>Complex Numbers</h1>
-  <p class="lede">You know numbers as points on a line. Complex numbers are points on a plane, and multiplying by one turns and stretches the whole plane around zero. Start on the number line, meet <span class="v">i</span>, the square root of −1, and then watch arithmetic turn into rotation.</p>
-  <p class="howto">Points you can drag can also be clicked or reached with <kbd>Tab</kbd>, then nudged with the arrow keys. Hold <kbd>Shift</kbd> for bigger steps. On a wide screen, the button under each board spreads the station across the window and enlarges the board.</p>
+<div class="app">
+  <header class="bar">
+    <a class="back" href="/"><span class="long">The Cabinet of Curios</span><span class="short" aria-hidden="true">Cabinet</span></a>
+    <h1>Complex Numbers</h1>
+    <nav class="tabs" role="tablist" aria-label="Stations" id="tabs">
+      <button type="button" role="tab" id="tab-1" aria-controls="scene-1"><span class="n">1</span><span class="t">Number line</span></button>
+      <button type="button" role="tab" id="tab-2" aria-controls="scene-2"><span class="n">2</span><span class="t">Meet <span class="v">i</span></span></button>
+      <button type="button" role="tab" id="tab-3" aria-controls="scene-3"><span class="n">3</span><span class="t">Check</span></button>
+      <button type="button" role="tab" id="tab-4" aria-controls="scene-4"><span class="n">4</span><span class="t">Quarter turn</span></button>
+      <button type="button" role="tab" id="tab-5" aria-controls="scene-5"><span class="n">5</span><span class="t">Turn and stretch</span></button>
+      <button type="button" role="tab" id="tab-6" aria-controls="scene-6"><span class="n">6</span><span class="t">Axes</span></button>
+      <button type="button" role="tab" id="tab-7" aria-controls="scene-7"><span class="n">7</span><span class="t">Small turns</span></button>
+      <button type="button" role="tab" id="tab-8" aria-controls="scene-8"><span class="n" aria-hidden="true">≡</span><span class="t">Notes</span></button>
+    </nav>
+  </header>
 
-  <!-- 1. The number line -->
-  <section class="panel" aria-labelledby="l-h">
-    <div class="panel-head">
-      <p class="station">Station 1</p>
-      <h2 id="l-h">The number line</h2>
-      <p>Every ordinary number has a spot on one line. Multiplying by a positive number stretches or shrinks a number along the line. Multiplying by a negative number also <b>flips</b> it to the other side of 0, which is the same as swinging it a half turn around 0. Drag <span class="v">m</span> and watch 1 hop to 1 × <span class="v">m</span> and then hop again to <span class="v">m</span> × <span class="v">m</span>. Every square you make leaves a mark, and you can zoom out for bigger ones.</p>
-    </div>
-    <div class="split tall">
-      <svg class="line" id="line1" role="img" aria-label="A number line with the points 1, m, and m times m, joined by two hops"></svg>
-      <div class="side">
-        <dl class="pair">
-          <div><dt class="cw">m</dt><dd id="l-m"></dd></div>
-          <div><dt class="cp">m²</dt><dd id="l-m2"></dd></div>
-        </dl>
+  <main class="stage">
+    <!-- 1. The number line -->
+    <section class="scene" id="scene-1" role="tabpanel" aria-labelledby="l-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 1</span>
+        <h2 id="l-h">The number line</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="A"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>A</kbd></span></button>
+        <p class="hint">Drag <span class="v">m</span> and try to land <span class="v">m</span>² on −1.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="l-read"></div>
+        <div class="area"><svg class="board line" id="line1" role="group" aria-label="A number line with the points 1, m, and m times m, joined by two hops"></svg></div>
+      </div>
+      <div class="tray">
         <div class="chips" id="l-presets" role="group" aria-label="Set m to"></div>
-        <div class="zoom-row">
-          <span class="note">Show up to</span>
+        <div class="row">
+          <span class="lbl">Show up to</span>
           <div class="seg" role="group" aria-label="Zoom" id="l-zoom"></div>
         </div>
-        <p class="note" id="l-note"></p>
-        <div class="zoom-row">
-          <p class="note" id="l-count"></p>
-          <button type="button" class="btn" id="l-clear">Clear marks</button>
-        </div>
-        <p class="note">Now try to drag <span class="v">m</span> so that <span class="v">m</span>² lands on the ring at −1. You can't. A stretch twice is still a stretch, and a flip twice faces forward again, so <b>no number on the line times itself makes −1</b>. A hop that stopped halfway through its half turn would point straight up, off the line. Station 2 makes room for it.</p>
+        <div class="btns"><button type="button" class="btn" id="l-clear" aria-keyshortcuts="C">Clear marks<kbd>C</kbd></button></div>
+        <p class="say" id="l-count"></p>
+        <p class="say" id="l-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 2. Meet i -->
-  <section class="panel" aria-labelledby="i-h">
-    <div class="panel-head">
-      <p class="station">Station 2</p>
-      <h2 id="i-h">Meet <span class="v">i</span></h2>
-      <p>Stand a second number line upright through 0 and the line becomes a plane. Now <span class="v">m</span> can leave the line. How should multiplying work out here? Here's a guess: keep doing what it did on the line, where multiplying by <span class="v">m</span> <b>turns by <span class="v">m</span>'s angle</b> and stretches by <span class="v">m</span>'s distance from 0. On the line those angles were only ever 0° for a positive number and 180° for a negative one, which is why all they could do was stretch and flip. Off the line, any angle is possible. Drag <span class="v">m</span> and try again to make <span class="v">m</span>² land on −1.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="plane0" role="img" aria-label="The complex plane, with the number line across it, the point m, and two hops from 1 to m to m squared"></svg>
-      <div class="side">
-        <div class="table-wrap"><table class="polar">
-          <thead><tr><th></th><th>number</th><th>length</th><th>angle</th></tr></thead>
-          <tbody>
-            <tr><th class="cw">m</th><td id="i-m"></td><td id="i-mr"></td><td id="i-ma"></td></tr>
-            <tr><th class="cp">m²</th><td id="i-m2"></td><td id="i-m2r"></td><td id="i-m2a"></td></tr>
-            <tr><th style="color: var(--board-muted)">−1</th><td>−1</td><td>1</td><td>180°</td></tr>
-          </tbody>
-        </table></div>
-        <div class="zoom-row">
-          <span class="note">Show up to</span>
+    <!-- 2. Meet i -->
+    <section class="scene" id="scene-2" role="tabpanel" aria-labelledby="i-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 2</span>
+        <h2 id="i-h">Meet <span class="v">i</span></h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="A"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>A</kbd></span></button>
+        <p class="hint">Drag <span class="v">m</span> off the line until <span class="v">m</span>² lands on −1.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="i-read"></div>
+        <div class="area"><svg class="board plane" id="plane0" role="group" aria-label="The complex plane, with the number line across it, the point m, and two hops from 1 to m to m squared"></svg></div>
+      </div>
+      <div class="tray">
+        <div class="row">
+          <span class="lbl">Show up to</span>
           <div class="seg" role="group" aria-label="Zoom" id="i-zoom"></div>
         </div>
-        <p class="note" id="i-note" aria-live="polite"></p>
-        <div class="work">
-          <h3>Two quarter turns</h3>
-          <div>1 × i = i<span class="why">a quarter turn, up</span></div>
-          <div>i × i = −1<span class="why">another quarter turn, over</span></div>
-        </div>
-        <p class="note">To reach −1 the two hops have to add up to a half turn without stretching. Two equal turns that make a half turn are quarter turns, and a quarter turn from 1 points <b>one step straight up</b>. That spot is <span class="v">i</span>. It isn't on the number line, which is why no ordinary number could do it, but it's a number all the same: <span class="v">i</span> × <span class="v">i</span> = −1.</p>
-        <p class="note">Every point on the plane is some <span class="v">a</span> + <span class="v">bi</span>: go <span class="v">a</span> along the number line, then <span class="v">b</span> up, as the dashed lines under <span class="v">m</span> show. The number line is still here, running across the middle. Its numbers are the ones with no step up.</p>
-        <p class="note"><b>But that turning rule was only a guess.</b> All we actually know about <span class="v">i</span> is that <span class="v">i</span> × <span class="v">i</span> = −1. Station 3 checks the guess using nothing else.</p>
+        <div class="work" id="i-work"></div>
+        <p class="say" id="i-note" aria-live="polite"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 3. Check the guess -->
-  <section class="panel" aria-labelledby="t-h">
-    <div class="panel-head">
-      <p class="station">Station 3</p>
-      <h2 id="t-h">Check the guess</h2>
-      <p>Station 2 found <span class="v">i</span> by guessing that multiplying turns things. All we really know about <span class="v">i</span> is that <span class="v">i</span> × <span class="v">i</span> = −1. Is multiplying by <span class="v">i</span> a quarter turn for every point, or only for 1 and <span class="v">i</span>? Pick numbers below to multiply by <span class="v">i</span>, or drag <span class="v">z</span> anywhere you like. The working uses ordinary algebra plus that one fact, and each answer gets plotted next to the number it came from.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="planeT" role="img" aria-label="Numbers you've multiplied by i, each plotted with its answer"></svg>
-      <div class="side">
+    <!-- 3. Check the guess -->
+    <section class="scene" id="scene-3" role="tabpanel" aria-labelledby="t-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 3</span>
+        <h2 id="t-h">Check the guess</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="A"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>A</kbd></span></button>
+        <p class="hint">Multiply numbers by <span class="v">i</span>, or drag <span class="v">z</span>.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="t-read"></div>
+        <div class="area"><svg class="board plane" id="planeT" role="group" aria-label="Numbers you've multiplied by i, each plotted with its answer"></svg></div>
+      </div>
+      <div class="tray">
         <div class="chips" id="t-try" role="group" aria-label="Multiply this number by i"></div>
         <div class="btns">
-          <button type="button" class="btn" id="t-random">Random</button>
-          <button type="button" class="btn" id="t-clear">Clear</button>
+          <button type="button" class="btn" id="t-random" aria-keyshortcuts="R">Random<kbd>R</kbd></button>
+          <button type="button" class="btn" id="t-clear" aria-keyshortcuts="C">Clear<kbd>C</kbd></button>
         </div>
         <div class="work" id="t-work" aria-live="polite"></div>
-        <div class="table-wrap"><table class="polar">
-          <thead><tr><th></th><th>number</th><th>length</th><th>angle</th></tr></thead>
-          <tbody>
-            <tr><th class="cz">z</th><td id="t-z"></td><td id="t-zr"></td><td id="t-za"></td></tr>
-            <tr><th class="cp">iz</th><td id="t-iz"></td><td id="t-izr"></td><td id="t-iza"></td></tr>
-          </tbody>
-        </table></div>
-        <p class="note" id="t-note"></p>
+        <p class="say" id="t-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 4. A quarter turn -->
-  <section class="panel" aria-labelledby="q-h">
-    <div class="panel-head">
-      <p class="station">Station 4</p>
-      <h2 id="q-h">A quarter turn</h2>
-      <p>Station 3's answers all landed a quarter turn ahead. Here's why that happens for every point. Multiplying it out, <span class="v">i</span>(<span class="v">a</span> + <span class="v">bi</span>) = <span class="v">ai</span> + <span class="v">bi</span>² = −<span class="v">b</span> + <span class="v">ai</span>, so the two parts swap places and one flips sign. Drag <span class="v">z</span> and compare the dashed triangle under <span class="v">z</span> with the one under <span class="v">iz</span>: it's the same triangle, stood on its side. Press <b>× <span class="v">i</span></b> to make the turn.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="plane1" role="img" aria-label="The complex plane with the point z and the point i times z, a quarter turn counterclockwise from it"></svg>
-      <div class="side">
-        <dl class="pair">
-          <div><dt class="cz">z</dt><dd id="q-z"></dd></div>
-          <div><dt class="cp">iz</dt><dd id="q-iz"></dd></div>
-        </dl>
-        <div class="work" id="q-work" aria-live="polite"></div>
-        <p class="note">So multiplying by <span class="v">i</span> sends the point (<span class="v">x</span>, <span class="v">y</span>) to (−<span class="v">y</span>, <span class="v">x</span>). The two legs of the dashed triangle swap places and the one that lands across the axis flips sign. That's a quarter turn.</p>
+    <!-- 4. A quarter turn -->
+    <section class="scene" id="scene-4" role="tabpanel" aria-labelledby="q-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 4</span>
+        <h2 id="q-h">A quarter turn</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="A"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>A</kbd></span></button>
+        <p class="hint">Drag <span class="v">z</span>, then press × <span class="v">i</span>.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="q-read"></div>
+        <div class="area"><svg class="board plane" id="plane1" role="group" aria-label="The complex plane with the point z and the point i times z, a quarter turn counterclockwise from it"></svg></div>
+      </div>
+      <div class="tray">
         <div class="btns">
-          <button type="button" class="btn" id="q-i" aria-keyshortcuts="i">× <span class="v">i</span></button>
+          <button type="button" class="btn" id="q-i" aria-keyshortcuts="I">× <span class="v">i</span><kbd>I</kbd></button>
           <button type="button" class="btn" id="q-neg">× −1</button>
           <button type="button" class="btn" id="q-ni">× −<span class="v">i</span></button>
         </div>
         <div class="powers" id="q-pow"></div>
-        <p class="note" id="q-note"></p>
+        <div class="work" id="q-work" aria-live="polite"></div>
+        <p class="say" id="q-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 5. Turn and stretch -->
-  <section class="panel" aria-labelledby="m-h">
-    <div class="panel-head">
-      <p class="station">Station 5</p>
-      <h2 id="m-h">Turn and stretch</h2>
-      <p>Now multiply by any number <span class="v">w</span>, not just <span class="v">i</span>. Drag <span class="v">z</span> and <span class="v">w</span>. The product <span class="v">zw</span> is <span class="v">z</span> turned by <span class="v">w</span>'s angle and stretched by <span class="v">w</span>'s length, exactly the rule Station 2 guessed. <b>Lengths multiply and angles add.</b> The two shaded triangles always have the same shape, which is why it works for every <span class="v">w</span>. The faint grid shows the whole plane going along.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="plane2" role="img" aria-label="The complex plane with points z, w, and their product zw"></svg>
-      <div class="side">
-        <div class="table-wrap"><table class="polar">
-          <thead><tr><th></th><th>number</th><th>length</th><th>angle</th></tr></thead>
-          <tbody>
-            <tr><th class="cz">z</th><td id="m-z"></td><td id="m-zr"></td><td id="m-za"></td></tr>
-            <tr><th class="cw">w</th><td id="m-w"></td><td id="m-wr"></td><td id="m-wa"></td></tr>
-            <tr><th class="cp">zw</th><td id="m-p"></td><td id="m-pr"></td><td id="m-pa"></td></tr>
-          </tbody>
-        </table></div>
+    <!-- 5. Turn and stretch -->
+    <section class="scene" id="scene-5" role="tabpanel" aria-labelledby="m-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 5</span>
+        <h2 id="m-h">Turn and stretch</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="A"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>A</kbd></span></button>
+        <p class="hint">Drag <span class="v">z</span> and <span class="v">w</span>.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="m-read"></div>
+        <div class="area"><svg class="board plane" id="plane2" role="group" aria-label="The complex plane with points z, w, and their product zw"></svg></div>
+      </div>
+      <div class="tray">
         <div class="work" id="m-work"></div>
-        <div class="stack">
-          <div class="chips" id="m-presets" role="group" aria-label="Set w to"></div>
-          <label class="check"><input type="checkbox" id="m-circle"> Keep <span class="v">w</span> on the circle, so it only turns</label>
-          <label class="check"><input type="checkbox" id="m-grid" checked> Show the turned grid</label>
-          <div class="slider">
-            <label for="m-reps">Repeat</label>
-            <input type="range" id="m-reps" min="1" max="24" step="1" value="1">
-            <output id="m-repsOut" for="m-reps"></output>
-          </div>
+        <div class="chips" id="m-presets" role="group" aria-label="Set w to"></div>
+        <label class="check"><input type="checkbox" id="m-circle"> Keep <span class="v">w</span> on the circle, so it only turns</label>
+        <label class="check"><input type="checkbox" id="m-grid" checked> Show the turned grid</label>
+        <div class="slider">
+          <label for="m-reps">Repeat</label>
+          <input type="range" id="m-reps" min="1" max="24" step="1" value="1">
+          <output id="m-repsOut" for="m-reps"></output>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 6. Turning the axes -->
-  <section class="panel" aria-labelledby="a-h">
-    <div class="panel-head">
-      <p class="station">Station 6</p>
-      <h2 id="a-h">Rotating coordinates</h2>
-      <p>There are two ways to rotate. You can leave the axes alone and <b>turn the point</b>, or leave the point alone and <b>turn the axes</b> and then ask where the point is now. Both are one complex multiplication, and both are the rotation matrix in disguise. Drag <span class="v">P</span> anywhere.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="plane3" role="img" aria-label="A point P with the x and y axes and a set of axes turned by the angle theta"></svg>
-      <div class="side">
+    <!-- 6. Rotating coordinates -->
+    <section class="scene" id="scene-6" role="tabpanel" aria-labelledby="a-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 6</span>
+        <h2 id="a-h">Rotating coordinates</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="A"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>A</kbd></span></button>
+        <p class="hint">Drag <span class="v">P</span>, and turn the axes or the point.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="a-read"></div>
+        <div class="area"><svg class="board plane" id="plane3" role="group" aria-label="A point P with the x and y axes and a set of axes turned by the angle theta"></svg></div>
+      </div>
+      <div class="tray">
         <div class="seg" role="group" aria-label="What turns" id="a-mode">
           <button type="button" data-mode="axes" aria-pressed="true">Turn the axes</button>
           <button type="button" data-mode="point" aria-pressed="false">Turn the point</button>
@@ -568,85 +645,153 @@ table.polar { width: 100%; border-collapse: collapse; font: 500 .95rem var(--mon
         <div class="slider">
           <label for="a-th">Angle <span class="v">θ</span></label>
           <input type="range" id="a-th" min="-180" max="180" step="1" value="30">
-          <output id="a-thOut" for="a-th"></output>
+          <output id="a-thOut" for="a-th" style="--ow: 5ch"></output>
         </div>
         <div class="work" id="a-work"></div>
-        <p class="note" id="a-note"></p>
+        <p class="say" id="a-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 7. Many small turns -->
-  <section class="panel" aria-labelledby="e-h">
-    <div class="panel-head">
-      <p class="station">Station 7</p>
-      <h2 id="e-h">Many small turns</h2>
-      <p>Multiplying by 1 + <span class="v">iε</span> pushes a point sideways by <span class="v">ε</span> of its length, because <span class="v">iz</span> is at right angles to <span class="v">z</span>. For a small <span class="v">ε</span> that's nearly a pure turn. Split the angle <span class="v">θ</span> into <span class="v">n</span> of those nudges, starting from 1. <b>The more nudges, the closer you land to the circle</b>, at cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>. That point is <span class="v">e</span><sup><span class="v">iθ</span></sup>, and <a href="/exploring-e/">Exploring <span class="v">e</span></a> shows where the <span class="v">e</span> comes from.</p>
-    </div>
-    <div class="split">
-      <svg class="plane" id="plane4" role="img" aria-label="Successive powers of one plus i theta over n, spiraling from 1 toward the point at angle theta on the unit circle"></svg>
-      <div class="side">
-        <div class="stack">
-          <div class="slider">
-            <label for="e-th">Angle <span class="v">θ</span></label>
-            <input type="range" id="e-th" min="0" max="360" step="1" value="180">
-            <output id="e-thOut" for="e-th"></output>
-          </div>
-          <div class="slider">
-            <label for="e-n">Steps <span class="v">n</span></label>
-            <input type="range" id="e-n" min="1" max="60" step="1" value="6">
-            <output id="e-nOut" for="e-n"></output>
-          </div>
+    <!-- 7. Many small turns -->
+    <section class="scene" id="scene-7" role="tabpanel" aria-labelledby="e-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 7</span>
+        <h2 id="e-h">Many small turns</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="A"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>A</kbd></span></button>
+        <p class="hint">Add steps and watch the end close in on the circle.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="e-read"></div>
+        <div class="area"><svg class="board plane" id="plane4" role="group" aria-label="Successive powers of one plus i theta over n, spiraling from 1 toward the point at angle theta on the unit circle"></svg></div>
+      </div>
+      <div class="tray">
+        <div class="slider">
+          <label for="e-th">Angle <span class="v">θ</span></label>
+          <input type="range" id="e-th" min="0" max="360" step="1" value="180">
+          <output id="e-thOut" for="e-th" style="--ow: 15ch"></output>
         </div>
-        <dl class="pair wide" id="e-out"></dl>
-        <p class="note" id="e-note"></p>
+        <div class="slider">
+          <label for="e-n">Steps <span class="v">n</span></label>
+          <input type="range" id="e-n" min="1" max="60" step="1" value="6">
+          <output id="e-nOut" for="e-n"></output>
+        </div>
+        <div class="work" id="e-work"></div>
+        <p class="say" id="e-note"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="notes" aria-labelledby="notice-h">
-    <h2 id="notice-h">Things to notice</h2>
-    <ul>
-      <li><b><span class="v">i</span> is a quarter turn.</b> There's nothing imaginary about it. Multiplying by <span class="v">i</span> turns every point a quarter turn counterclockwise around zero, so <span class="v">i</span> × <span class="v">i</span> = −1 just says that two quarter turns leave you facing backwards. The square root of −1 is half of turning around.</li>
-      <li><b>−1 has two square roots.</b> Turning a quarter turn clockwise twice also gets you to −1, so (−<span class="v">i</span>)² = −1 as well. That matches the number line, where 4 has two square roots, 2 and −2. The two roots of any number sit on opposite sides of 0.</li>
-      <li><b>"Real" and "imaginary" are just names.</b> Both kinds of number are equally real. The vertical line isn't made up any more than negative numbers are. People once distrusted negatives too, and for the same reason: you can't count a pile of −3 apples, but you can walk 3 steps backwards.</li>
-      <li><b>Lengths multiply and angles add.</b> That's all complex multiplication is. A number with length 1 only turns, a positive real number only stretches, and everything else does a bit of both.</li>
-      <li><b>Two triangles with the same shape.</b> In Station 5 the triangle from 0 to 1 to <span class="v">w</span> has the same shape as the triangle from 0 to <span class="v">z</span> to <span class="v">zw</span>. Multiplying by <span class="v">w</span> moves 1 to <span class="v">w</span>, so it has to move <span class="v">z</span> to the matching corner.</li>
-      <li><b>Turns stack by multiplying.</b> Set <span class="v">w</span> to the 30° turn and repeat 12 times. The points land on a clock face and the 12th lands back on <span class="v">z</span>, because (cos 30° + <span class="v">i</span> sin 30°)¹² = 1. Those 12 clock positions are the twelve 12th roots of 1.</li>
-      <li><b>Turning the axes turns the point backwards.</b> Rotate your axes by <span class="v">θ</span> and every point seems to swing by −<span class="v">θ</span>. That's why rotating coordinates multiplies by cos <span class="v">θ</span> − <span class="v">i</span> sin <span class="v">θ</span>, and why the matrix that rotates the axes has its two sines swapped compared to the matrix that rotates the point.</li>
-      <li><b>The matrix is the multiplication written out.</b> Multiply (<span class="v">x</span> + <span class="v">yi</span>)(<span class="v">c</span> + <span class="v">si</span>) and the real part is <span class="v">cx</span> − <span class="v">sy</span> and the imaginary part is <span class="v">sx</span> + <span class="v">cy</span>. Those are the two rows of the rotation matrix. The four numbers in the matrix are just the two numbers <span class="v">c</span> and <span class="v">s</span>, each written twice.</li>
-      <li><b>Programs rotate this way.</b> A 2D heading can be stored as the pair (cos <span class="v">θ</span>, sin <span class="v">θ</span>), which is a complex number of length 1. Turning is one multiplication, combining two turns is another, and there's no angle to wrap past 360°. The Box2D physics engine stores each body's rotation as a cosine and sine pair, and its source notes that this is like using a complex number. To turn a body by a small angle <span class="v">ε</span> it multiplies by 1 + <span class="v">iε</span>, the nudge from Station 7, then rescales the result back to length 1 to take out the small stretch.</li>
-      <li><b>Why radians.</b> In Station 7 each nudge pushes the point sideways by <span class="v">θ</span>/<span class="v">n</span> of its length, which turns it by almost exactly <span class="v">θ</span>/<span class="v">n</span> radians. A radian is the angle whose arc is as long as the radius, so sideways distance and angle match up. That's why Euler's formula, <span class="v">e</span><sup><span class="v">iθ</span></sup> = cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>, only works with <span class="v">θ</span> in radians. Station 7 is that formula: <span class="v">e</span><sup><span class="v">x</span></sup> is what (1 + <span class="v">x</span>/<span class="v">n</span>)<sup><span class="v">n</span></sup> settles on as <span class="v">n</span> grows.</li>
-    </ul>
-  </section>
-
-  <section class="notes" aria-labelledby="history-h">
-    <h2 id="history-h">A little history</h2>
-    <ul>
-      <li><b>Useful before they made sense.</b> In 1572 Rafael Bombelli's <i>L'Algebra</i> gave rules for calculating with square roots of negative numbers. The formula for solving cubic equations sometimes passed through them on its way to a perfectly ordinary answer, so he worked with them without saying what they were.</li>
-      <li><b>"Imaginary" was a put-down.</b> René Descartes called such roots imaginary in <i>La Géométrie</i> in 1637. He meant that you could imagine them, but no actual quantity matched them. The name stuck.</li>
-      <li><b>A surveyor drew the picture.</b> Caspar Wessel, a surveyor working on the map of Denmark, presented numbers as arrows on a plane to the Royal Danish Academy in 1797, with multiplication as adding angles and multiplying lengths. His paper was published in Danish in 1799 and went almost unread for a century, until it was rediscovered in 1895 and translated into French in 1897. Jean-Robert Argand found the same picture on his own and published it anonymously in 1806, which is why it's often called the Argand diagram. Carl Friedrich Gauss had been using it privately, and in 1831 he backed it in print and gave the numbers their name: complex.</li>
-      <li><b>Euler's formula</b> appeared in Leonhard Euler's <i>Introductio in analysin infinitorum</i> in 1748, decades before anyone drew the plane. He reached it with algebra, not pictures: take a tiny angle, use it an infinitely large number of times, and see what the powers settle on. Station 7 is a picture of the same idea.</li>
-      <li><b>There's no three-part version.</b> William Rowan Hamilton spent years looking for numbers with three parts that would do for 3D rotation what complex numbers do in 2D. He later wrote to his son that every morning at breakfast the boys asked, "Well, Papa, can you multiply triplets?" and he'd shake his head. On 16 October 1843, walking beside the Royal Canal in Dublin, he saw that it took four parts, not three, and scratched <span class="v">i</span>² = <span class="v">j</span>² = <span class="v">k</span>² = <span class="v">ijk</span> = −1 into Broom Bridge. His quaternions now turn spacecraft, phones, and game cameras. Ken Shoemake brought them to computer animation in 1985.</li>
-    </ul>
-  </section>
-
-  <section class="sources" aria-labelledby="sources-h">
-    <h2 id="sources-h">Sources</h2>
-    <ul>
-      <li>Rafael Bombelli, <i>L'Algebra</i> (Bologna, 1572).</li>
-      <li>René Descartes, <i>La Géométrie</i> (1637), an appendix to the <i>Discourse on Method</i>.</li>
-      <li>Caspar Wessel, "Om Directionens analytiske Betegning," <i>Nye Samling af det Kongelige Danske Videnskabernes Selskabs Skrifter</i> (1799); French translation by H. G. Zeuthen, <i>Essai sur la représentation analytique de la direction</i> (Copenhagen, 1897); English translation by Flemming Damhus, <i>On the Analytical Representation of Direction</i>, ed. Bodil Branner and Jesper Lützen (Royal Danish Academy, 1999).</li>
-      <li>Jean-Robert Argand, <i>Essai sur une manière de représenter les quantités imaginaires dans les constructions géométriques</i> (Paris, 1806), published anonymously.</li>
-      <li>Leonhard Euler, <i>Introductio in analysin infinitorum</i>, volume 1, chapter 8 (Lausanne, 1748).</li>
-      <li>Carl Friedrich Gauss, "Theoria residuorum biquadraticorum, commentatio secunda" (presented 1831, printed 1832), and his notice of it in the <i>Göttingische gelehrte Anzeigen</i> (23 April 1831).</li>
-      <li>William Rowan Hamilton, letter to his son Archibald (1865), recalling the walk to Broom Bridge.</li>
-      <li>Ken Shoemake, "Animating Rotation with Quaternion Curves," <i>SIGGRAPH '85</i>.</li>
-      <li>Box2D, <a href="https://box2d.org/documentation/math__functions_8h_source.html"><code>math_functions.h</code></a>, for <code>b2Rot</code> and <code>b2IntegrateRotation</code>.</li>
-      <li>Paul J. Nahin, <i>An Imaginary Tale: The Story of √−1</i> (Princeton University Press, 1998).</li>
-    </ul>
-  </section>
+    <!-- Notes: the introduction, things to notice, history, and sources -->
+    <section class="prose-scene" id="scene-8" role="tabpanel" aria-labelledby="tab-8" hidden>
+      <div class="prose">
+        <section aria-labelledby="about-h">
+          <h2 id="about-h">About this exhibit</h2>
+          <!-- md: text.md#intro -->
+          <p class="lede">You know numbers as points on a line. Complex numbers are points on a plane, and multiplying by one turns and stretches the whole plane around zero. Start on the number line, meet <span class="v">i</span>, the square root of −1, and then watch arithmetic turn into rotation.</p>
+          <p class="howto">Pick a station from the row along the top, or press <kbd>N</kbd> and <kbd>B</kbd> to step through them. The <b>i</b> button beside each station's name, or <kbd>A</kbd>, explains it. Drag a point, or press anywhere on a board to bring the nearest point there. You can also reach a point with <kbd>Tab</kbd> and nudge it with the arrow keys. Hold <kbd>Shift</kbd> for bigger steps.</p>
+          <!-- /md -->
+        </section>
+        <section aria-labelledby="notice-h">
+          <h2 id="notice-h">Things to notice</h2>
+          <!-- md: text.md#notes -->
+          <ul>
+            <li><b><span class="v">i</span> is a quarter turn.</b> There's nothing imaginary about it. Multiplying by <span class="v">i</span> turns every point a quarter turn counterclockwise around zero, so <span class="v">i</span> × <span class="v">i</span> = −1 just says that two quarter turns leave you facing backwards. The square root of −1 is half of turning around.</li>
+            <li><b>−1 has two square roots.</b> Turning a quarter turn clockwise twice also gets you to −1, so (−<span class="v">i</span>)² = −1 as well. That matches the number line, where 4 has two square roots, 2 and −2. The two roots of any number sit on opposite sides of 0.</li>
+            <li><b>"Real" and "imaginary" are just names.</b> Both kinds of number are equally real. The vertical line isn't made up any more than negative numbers are. People once distrusted negatives too, and for the same reason: you can't count a pile of −3 apples, but you can walk 3 steps backwards.</li>
+            <li><b>Lengths multiply and angles add.</b> That's all complex multiplication is. A number with length 1 only turns, a positive real number only stretches, and everything else does a bit of both.</li>
+            <li><b>Two triangles with the same shape.</b> In Station 5 the triangle from 0 to 1 to <span class="v">w</span> has the same shape as the triangle from 0 to <span class="v">z</span> to <span class="v">zw</span>. Multiplying by <span class="v">w</span> moves 1 to <span class="v">w</span>, so it has to move <span class="v">z</span> to the matching corner.</li>
+            <li><b>Turns stack by multiplying.</b> Set <span class="v">w</span> to the 30° turn and repeat 12 times. The points land on a clock face and the 12th lands back on <span class="v">z</span>, because (cos 30° + <span class="v">i</span> sin 30°)¹² = 1. Those 12 clock positions are the twelve 12th roots of 1.</li>
+            <li><b>Turning the axes turns the point backwards.</b> Rotate your axes by <span class="v">θ</span> and every point seems to swing by −<span class="v">θ</span>. That's why rotating coordinates multiplies by cos <span class="v">θ</span> − <span class="v">i</span> sin <span class="v">θ</span>, and why the matrix that rotates the axes has its two sines swapped compared to the matrix that rotates the point.</li>
+            <li><b>The matrix is the multiplication written out.</b> Multiply (<span class="v">x</span> + <span class="v">yi</span>)(<span class="v">c</span> + <span class="v">si</span>) and the real part is <span class="v">cx</span> − <span class="v">sy</span> and the imaginary part is <span class="v">sx</span> + <span class="v">cy</span>. Those are the two rows of the rotation matrix. The four numbers in the matrix are just the two numbers <span class="v">c</span> and <span class="v">s</span>, each written twice.</li>
+            <li><b>Programs rotate this way.</b> A 2D heading can be stored as the pair (cos <span class="v">θ</span>, sin <span class="v">θ</span>), which is a complex number of length 1. Turning is one multiplication, combining two turns is another, and there's no angle to wrap past 360°. The Box2D physics engine stores each body's rotation as a cosine and sine pair, and its source notes that this is like using a complex number. To turn a body by a small angle <span class="v">ε</span> it multiplies by 1 + <span class="v">iε</span>, the nudge from Station 7, then rescales the result back to length 1 to take out the small stretch.</li>
+            <li><b>Why radians.</b> In Station 7 each nudge pushes the point sideways by <span class="v">θ</span>/<span class="v">n</span> of its length, which turns it by almost exactly <span class="v">θ</span>/<span class="v">n</span> radians. A radian is the angle whose arc is as long as the radius, so sideways distance and angle match up. That's why Euler's formula, <span class="v">e</span><sup><span class="v">iθ</span></sup> = cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>, only works with <span class="v">θ</span> in radians. Station 7 is that formula: <span class="v">e</span><sup><span class="v">x</span></sup> is what (1 + <span class="v">x</span>/<span class="v">n</span>)<sup><span class="v">n</span></sup> settles on as <span class="v">n</span> grows.</li>
+          </ul>
+          <!-- /md -->
+        </section>
+        <section aria-labelledby="history-h">
+          <h2 id="history-h">A little history</h2>
+          <!-- md: text.md#history -->
+          <ul>
+            <li><b>Useful before they made sense.</b> In 1572 Rafael Bombelli's <i>L'Algebra</i> gave rules for calculating with square roots of negative numbers. The formula for solving cubic equations sometimes passed through them on its way to a perfectly ordinary answer, so he worked with them without saying what they were.</li>
+            <li><b>"Imaginary" was a put-down.</b> René Descartes called such roots imaginary in <i>La Géométrie</i> in 1637. He meant that you could imagine them, but no actual quantity matched them. The name stuck.</li>
+            <li><b>A surveyor drew the picture.</b> Caspar Wessel, a surveyor working on the map of Denmark, presented numbers as arrows on a plane to the Royal Danish Academy in 1797, with multiplication as adding angles and multiplying lengths. His paper was published in Danish in 1799 and went almost unread for a century, until it was rediscovered in 1895 and translated into French in 1897. Jean-Robert Argand found the same picture on his own and published it anonymously in 1806, which is why it's often called the Argand diagram. Carl Friedrich Gauss had been using it privately, and in 1831 he backed it in print and gave the numbers their name: complex.</li>
+            <li><b>Euler's formula</b> appeared in Leonhard Euler's <i>Introductio in analysin infinitorum</i> in 1748, decades before anyone drew the plane. He reached it with algebra, not pictures: take a tiny angle, use it an infinitely large number of times, and see what the powers settle on. Station 7 is a picture of the same idea.</li>
+            <li><b>There's no three-part version.</b> William Rowan Hamilton spent years looking for numbers with three parts that would do for 3D rotation what complex numbers do in 2D. He later wrote to his son that every morning at breakfast the boys asked, "Well, Papa, can you multiply triplets?" and he'd shake his head. On 16 October 1843, walking beside the Royal Canal in Dublin, he saw that it took four parts, not three, and scratched <span class="v">i</span>² = <span class="v">j</span>² = <span class="v">k</span>² = <span class="v">ijk</span> = −1 into Broom Bridge. His quaternions now turn spacecraft, phones, and game cameras. Ken Shoemake brought them to computer animation in 1985.</li>
+          </ul>
+          <!-- /md -->
+        </section>
+        <section class="sources" aria-labelledby="sources-h">
+          <h2 id="sources-h">Sources</h2>
+          <!-- md: text.md#sources -->
+          <ul>
+            <li>Rafael Bombelli, <i>L'Algebra</i> (Bologna, 1572).</li>
+            <li>René Descartes, <i>La Géométrie</i> (1637), an appendix to the <i>Discourse on Method</i>.</li>
+            <li>Caspar Wessel, "Om Directionens analytiske Betegning," <i>Nye Samling af det Kongelige Danske Videnskabernes Selskabs Skrifter</i> (1799); French translation by H. G. Zeuthen, <i>Essai sur la représentation analytique de la direction</i> (Copenhagen, 1897); English translation by Flemming Damhus, <i>On the Analytical Representation of Direction</i>, ed. Bodil Branner and Jesper Lützen (Royal Danish Academy, 1999).</li>
+            <li>Jean-Robert Argand, <i>Essai sur une manière de représenter les quantités imaginaires dans les constructions géométriques</i> (Paris, 1806), published anonymously.</li>
+            <li>Leonhard Euler, <i>Introductio in analysin infinitorum</i>, volume 1, chapter 8 (Lausanne, 1748).</li>
+            <li>Carl Friedrich Gauss, "Theoria residuorum biquadraticorum, commentatio secunda" (presented 1831, printed 1832), and his notice of it in the <i>Göttingische gelehrte Anzeigen</i> (23 April 1831).</li>
+            <li>William Rowan Hamilton, letter to his son Archibald (1865), recalling the walk to Broom Bridge.</li>
+            <li>Ken Shoemake, "Animating Rotation with Quaternion Curves," <i>SIGGRAPH '85</i>.</li>
+            <li>Box2D, <a href="https://box2d.org/documentation/math__functions_8h_source.html"><code>math_functions.h</code></a>, for <code>b2Rot</code> and <code>b2IntegrateRotation</code>.</li>
+            <li>Paul J. Nahin, <i>An Imaginary Tale: The Story of √−1</i> (Princeton University Press, 1998).</li>
+          </ul>
+          <!-- /md -->
+        </section>
+      </div>
+    </section>
+  </main>
 </div>
+
+<dialog class="info-box" id="info" aria-labelledby="info-1-h">
+  <div class="info-inner">
+    <article data-for="1">
+      <header><div><span class="station">Station 1</span><h2 id="info-1-h">The number line</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-1 -->
+      <p>Every ordinary number has a spot on one line. Multiplying by a positive number stretches or shrinks a number along the line. Multiplying by a negative number also <b>flips</b> it to the other side of 0, which is the same as swinging it a half turn around 0. Drag <span class="v">m</span> and watch 1 hop to 1 × <span class="v">m</span> and then hop again to <span class="v">m</span> × <span class="v">m</span>. Every square you make leaves a mark, and you can zoom out for bigger ones.</p>
+      <p>Now try to drag <span class="v">m</span> so that <span class="v">m</span>² lands on the ring at −1. You can't. A stretch twice is still a stretch, and a flip twice faces forward again, so <b>no number on the line times itself makes −1</b>. A hop that stopped halfway through its half turn would point straight up, off the line. Station 2 makes room for it.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="2" hidden>
+      <header><div><span class="station">Station 2</span><h2 id="info-2-h">Meet <span class="v">i</span></h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-2 -->
+      <p>Stand a second number line upright through 0 and the line becomes a plane. Now <span class="v">m</span> can leave the line. How should multiplying work out here? Here's a guess: keep doing what it did on the line, where multiplying by <span class="v">m</span> <b>turns by <span class="v">m</span>'s angle</b> and stretches by <span class="v">m</span>'s distance from 0. On the line those angles were only ever 0° for a positive number and 180° for a negative one, which is why all they could do was stretch and flip. Off the line, any angle is possible. Drag <span class="v">m</span> and try again to make <span class="v">m</span>² land on −1.</p>
+      <p>To reach −1 the two hops have to add up to a half turn without stretching. Two equal turns that make a half turn are quarter turns, and a quarter turn from 1 points <b>one step straight up</b>. That spot is <span class="v">i</span>. It isn't on the number line, which is why no ordinary number could do it, but it's a number all the same: <span class="v">i</span> × <span class="v">i</span> = −1.</p>
+      <p>Every point on the plane is some <span class="v">a</span> + <span class="v">bi</span>: go <span class="v">a</span> along the number line, then <span class="v">b</span> up, as the dashed lines under <span class="v">m</span> show. The number line is still here, running across the middle. Its numbers are the ones with no step up.</p>
+      <p><b>But that turning rule was only a guess.</b> All we actually know about <span class="v">i</span> is that <span class="v">i</span> × <span class="v">i</span> = −1. Station 3 checks the guess using nothing else.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="3" hidden>
+      <header><div><span class="station">Station 3</span><h2 id="info-3-h">Check the guess</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-3 -->
+      <p>Station 2 found <span class="v">i</span> by guessing that multiplying turns things. All we really know about <span class="v">i</span> is that <span class="v">i</span> × <span class="v">i</span> = −1. Is multiplying by <span class="v">i</span> a quarter turn for every point, or only for 1 and <span class="v">i</span>? Pick numbers below to multiply by <span class="v">i</span>, or drag <span class="v">z</span> anywhere you like. The working uses ordinary algebra plus that one fact, and each answer gets plotted next to the number it came from.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="4" hidden>
+      <header><div><span class="station">Station 4</span><h2 id="info-4-h">A quarter turn</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-4 -->
+      <p>Station 3's answers all landed a quarter turn ahead. Here's why that happens for every point. Multiplying it out, <span class="v">i</span>(<span class="v">a</span> + <span class="v">bi</span>) = <span class="v">ai</span> + <span class="v">bi</span>² = −<span class="v">b</span> + <span class="v">ai</span>, so the two parts swap places and one flips sign. Drag <span class="v">z</span> and compare the dashed triangle under <span class="v">z</span> with the one under <span class="v">iz</span>: it's the same triangle, stood on its side. Press <b>× <span class="v">i</span></b> to make the turn.</p>
+      <p>So multiplying by <span class="v">i</span> sends the point (<span class="v">x</span>, <span class="v">y</span>) to (−<span class="v">y</span>, <span class="v">x</span>). The two legs of the dashed triangle swap places and the one that lands across the axis flips sign. That's a quarter turn.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="5" hidden>
+      <header><div><span class="station">Station 5</span><h2 id="info-5-h">Turn and stretch</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-5 -->
+      <p>Now multiply by any number <span class="v">w</span>, not just <span class="v">i</span>. Drag <span class="v">z</span> and <span class="v">w</span>. The product <span class="v">zw</span> is <span class="v">z</span> turned by <span class="v">w</span>'s angle and stretched by <span class="v">w</span>'s length, exactly the rule Station 2 guessed. <b>Lengths multiply and angles add.</b> The two shaded triangles always have the same shape, which is why it works for every <span class="v">w</span>. The faint grid shows the whole plane going along.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="6" hidden>
+      <header><div><span class="station">Station 6</span><h2 id="info-6-h">Rotating coordinates</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-6 -->
+      <p>There are two ways to rotate. You can leave the axes alone and <b>turn the point</b>, or leave the point alone and <b>turn the axes</b> and then ask where the point is now. Both are one complex multiplication, and both are the rotation matrix in disguise. Drag <span class="v">P</span> anywhere.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="7" hidden>
+      <header><div><span class="station">Station 7</span><h2 id="info-7-h">Many small turns</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-7 -->
+      <p>Multiplying by 1 + <span class="v">iε</span> pushes a point sideways by <span class="v">ε</span> of its length, because <span class="v">iz</span> is at right angles to <span class="v">z</span>. For a small <span class="v">ε</span> that's nearly a pure turn. Split the angle <span class="v">θ</span> into <span class="v">n</span> of those nudges, starting from 1. <b>The more nudges, the closer you land to the circle</b>, at cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>. That point is <span class="v">e</span><sup><span class="v">iθ</span></sup>, and <a href="/exploring-e/">Exploring <span class="v">e</span></a> shows where the <span class="v">e</span> comes from.</p>
+      <!-- /md -->
+    </article>
+  </div>
+</dialog>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -697,6 +842,39 @@ const xy = (z) => `(${num(z.re)}, ${num(z.im)})`;
 const deg0 = (t) => ((Math.round(t / DEG) % 360) + 360) % 360;
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 const sup = (n) => [...String(n)].map((d) => SUP[d]).join("");
+// a number's length and angle, for the line under its reading
+// d, when given, is the angle in whole degrees as the working adds it up, so the two agree
+const lenAt = (z, d = deg0(arg(z))) => (abs(z) < 0.005 ? "length 0" : `${num(abs(z))} at ${((d % 360) + 360) % 360}°`);
+
+// a reading on a screen: its name, its value, and maybe a line of detail. w is the widest the value gets, in
+// characters, so the reading keeps its width as the value changes and nothing beside it shifts
+const rd = (k, v, { cls = "", w = 6, s = null } = {}) =>
+  `<div class="rd ${cls}" style="--w: ${w}ch"><span class="k">${k}</span><span class="n">${v}</span>${s == null ? "" : `<span class="s">${s}</span>`}</div>`;
+// the width cx() can reach for numbers whose parts stay under lim
+const cxWidth = (lim) => 2 * String(Math.floor(lim)).length + 11;
+
+// ---------- Steady captions ----------
+
+// a caption changes length as a point moves, which would shove everything under it about. so each one keeps the
+// height of its longest version, measured on a hidden copy at the same width, and again when that width changes
+const held = new Map();
+function hold(el, versions, key = "") {
+  const width = el.clientWidth, sig = `${width} ${key}`;
+  if (!width || held.get(el) === sig) return;
+  held.set(el, sig);
+  const probe = el.cloneNode(false);
+  ["id", "aria-live"].forEach((a) => probe.removeAttribute(a));
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText = `position: absolute; visibility: hidden; left: 0; top: 0; width: ${width}px; min-height: 0`;
+  el.parentElement.appendChild(probe);
+  let most = 0;
+  for (const html of versions()) {
+    probe.innerHTML = html;
+    most = Math.max(most, probe.getBoundingClientRect().height);
+  }
+  probe.remove();
+  el.style.minHeight = `${Math.ceil(most)}px`;
+}
 
 // ---------- The plane ----------
 
@@ -709,54 +887,96 @@ function svgEl(tag, attrs = {}, text) {
 }
 const f1 = (v) => Math.round(v * 10) / 10;
 
-const S = 400; // viewBox size
-
-class Plane {
-  constructor(svg, range, { labels = ["Re", "Im"], plainY = false, skipOnes = false } = {}) {
+// a board drawn in screen pixels at whatever size its screen is. r is how far it shows at least,
+// out from 0 along its shorter side; the longer side shows more
+class Board {
+  constructor(svg) {
     this.svg = svg;
-    this.skipOnes = skipOnes;
-    this.labels = labels;
-    this.plainY = plainY;
-    svg.setAttribute("viewBox", `0 0 ${S} ${S}`);
+    this.W = this.H = 0;
     this.base = svgEl("g");
     this.scene = svgEl("g");
     this.top = svgEl("g");
     svg.append(this.base, this.scene, this.top);
-    this.setRange(range);
+    this.handles = [];
+    // a press anywhere on the board brings the nearest point to it
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest(".handle")) return;
+      const p = this.local(e);
+      let best = null, bd = Infinity;
+      for (const h of this.handles) {
+        if (!h.shown) continue;
+        const d = Math.hypot(h.x - p.x, h.y - p.y);
+        if (d < bd) { bd = d; best = h; }
+      }
+      if (best) best.grab(e);
+    });
+  }
+  // returns false while the board is hidden and has no size
+  measure() {
+    const W = this.svg.clientWidth, H = this.svg.clientHeight;
+    if (!W || !H) return false;
+    if (W === this.W && H === this.H) return true;
+    this.W = W;
+    this.H = H;
+    this.ox = W / 2;
+    this.oy = H / 2;
+    this.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    this.svg.style.setProperty("--u", clamp(Math.min(W / 600, H / 520), 0.8, 1.15).toFixed(3));
+    this.fit();
+    return true;
+  }
+  local(e) {
+    const b = this.svg.getBoundingClientRect();
+    return { x: e.clientX - b.left, y: e.clientY - b.top };
+  }
+  x(re) { return this.ox + re * this.k; }
+  y(im) { return this.oy - im * this.k; }
+  at(z) { return [this.x(z.re), this.y(z.im)]; }
+  toZ(e) {
+    const p = this.local(e);
+    return C((p.x - this.ox) / this.k, (this.oy - p.y) / this.k);
+  }
+}
+
+class Plane extends Board {
+  constructor(svg, range, { labels = ["Re", "Im"], plainY = false, skipOnes = false } = {}) {
+    super(svg);
+    this.skipOnes = skipOnes;
+    this.labels = labels;
+    this.plainY = plainY;
+    this.r = range;
   }
   setRange(r) {
     if (r === this.r) return;
     this.r = r;
-    this.k = S / 2 / r;
-    this.drawBase();
+    if (this.W) this.fit();
   }
-  x(re) { return S / 2 + re * this.k; }
-  y(im) { return S / 2 - im * this.k; }
-  at(z) { return [this.x(z.re), this.y(z.im)]; }
-  toZ(e) {
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(this.svg.getScreenCTM().inverse());
-    return C((p.x - S / 2) / this.k, (S / 2 - p.y) / this.k);
+  fit() {
+    this.k = Math.min(this.W, this.H) / 2 / this.r;
+    this.rx = this.ox / this.k;
+    this.ry = this.oy / this.k;
+    this.drawBase();
   }
 
   drawBase() {
-    const r = this.r, kids = [];
+    const { r, W, H, ox, oy } = this, kids = [];
     const step = [1, 2, 5, 10, 25, 50].find((st) => r / st <= 8) || 100;
-    for (let v = step; v < r; v += step) for (const s of [v, -v]) {
-      kids.push(svgEl("line", { class: "grid", x1: this.x(s), y1: 0, x2: this.x(s), y2: S }));
-      kids.push(svgEl("line", { class: "grid", x1: 0, y1: this.y(s), x2: S, y2: this.y(s) }));
+    for (let v = step; v < Math.max(this.rx, this.ry); v += step) for (const s of [v, -v]) {
+      if (v < this.rx) kids.push(svgEl("line", { class: "grid", x1: f1(this.x(s)), y1: 0, x2: f1(this.x(s)), y2: H }));
+      if (v < this.ry) kids.push(svgEl("line", { class: "grid", x1: 0, y1: f1(this.y(s)), x2: W, y2: f1(this.y(s)) }));
     }
-    kids.push(svgEl("line", { class: "axis", x1: 0, y1: S / 2, x2: S, y2: S / 2 }));
-    kids.push(svgEl("line", { class: "axis", x1: S / 2, y1: 0, x2: S / 2, y2: S }));
+    kids.push(svgEl("line", { class: "axis", x1: 0, y1: oy, x2: W, y2: oy }));
+    kids.push(svgEl("line", { class: "axis", x1: ox, y1: 0, x2: ox, y2: H }));
     // label every other line when labels would crowd
     const every = r / step > 5 ? 2 * step : step;
-    for (let v = step; v < r - 0.25; v += step) for (const s of [v, -v]) {
+    for (let v = step; v < Math.max(this.rx, this.ry) - 0.25; v += step) for (const s of [v, -v]) {
       if ((this.skipOnes && v === 1) || v % every) continue;
-      kids.push(svgEl("text", { class: "tick-lab", x: this.x(s), y: S / 2 + 15, "text-anchor": "middle" }, num(s)));
+      if ((this.rx - v) * this.k > 18) kids.push(svgEl("text", { class: "tick-lab", x: f1(this.x(s)), y: oy + 15, "text-anchor": "middle" }, num(s)));
       const yl = this.plainY ? num(s) : s === 1 ? "i" : s === -1 ? MINUS + "i" : num(s) + "i";
-      kids.push(svgEl("text", { class: "tick-lab", x: S / 2 - 6, y: this.y(s) + 4, "text-anchor": "end" }, yl));
+      if ((this.ry - v) * this.k > 12) kids.push(svgEl("text", { class: "tick-lab", x: ox - 6, y: f1(this.y(s) + 4), "text-anchor": "end" }, yl));
     }
-    kids.push(svgEl("text", { class: "ax-lab", x: S - 8, y: S / 2 - 9, "text-anchor": "end" }, this.labels[0]));
-    kids.push(svgEl("text", { class: "ax-lab", x: S / 2 + 9, y: 19 }, this.labels[1]));
+    kids.push(svgEl("text", { class: "ax-lab", x: W - 10, y: oy - 9, "text-anchor": "end" }, this.labels[0]));
+    kids.push(svgEl("text", { class: "ax-lab", x: ox + 9, y: 20 }, this.labels[1]));
     this.base.replaceChildren(...kids);
   }
 
@@ -774,7 +994,7 @@ class Plane {
     return svgEl("circle", { class: cls, cx: f1(x), cy: f1(y), r });
   }
   circle(radius, cls) {
-    return svgEl("circle", { class: cls, cx: S / 2, cy: S / 2, r: f1(radius * this.k) });
+    return svgEl("circle", { class: cls, cx: this.ox, cy: this.oy, r: f1(radius * this.k) });
   }
   lab(z, text, cls, dx = 0, dy = 0) {
     const [x, y] = this.at(z);
@@ -790,7 +1010,7 @@ class Plane {
   arc(rp, a0, a1, cls, arrow = true) {
     const d = a1 - a0;
     if (Math.abs(d) < 0.01 || rp < 1) return [];
-    const P = (a) => [f1(S / 2 + rp * Math.cos(a)), f1(S / 2 - rp * Math.sin(a))];
+    const P = (a) => [f1(this.ox + rp * Math.cos(a)), f1(this.oy - rp * Math.sin(a))];
     const [x0, y0] = P(a0), [x1, y1] = P(a1);
     const sweep = d > 0 ? 0 : 1;
     let path;
@@ -815,10 +1035,21 @@ class Plane {
   // the little square that marks a right angle at zero, between angle a and a + 90°
   rightAngle(a, cls, s = 13) {
     const u = [Math.cos(a), -Math.sin(a)], v = [-Math.sin(a), -Math.cos(a)];
-    const o = [S / 2, S / 2];
+    const o = [this.ox, this.oy];
     const pt = (p, q) => `${f1(o[0] + (u[0] * p + v[0] * q) * s)},${f1(o[1] + (u[1] * p + v[1] * q) * s)}`;
     return svgEl("polyline", { class: `thin ${cls}`, fill: "none", points: `${pt(1, 0)} ${pt(1, 1)} ${pt(0, 1)}` });
   }
+}
+
+// each board redraws itself whenever its screen changes size, or first shows
+const PAINT = new Map();
+const sizer = new ResizeObserver((entries) => {
+  const todo = new Set(entries.map((e) => PAINT.get(e.target)).filter(Boolean));
+  todo.forEach((paint) => paint());
+});
+function watch(board, paint) {
+  PAINT.set(board.svg, paint);
+  sizer.observe(board.svg);
 }
 
 // ---------- Draggable points ----------
@@ -828,11 +1059,18 @@ const halfSnap = (v) => {
   return Math.abs(v - h) < 0.08 ? h : Math.round(v * 20) / 20;
 };
 const r2 = (v) => Math.round(v * 100) / 100;
+// how far a point can go and stay on the board, a little in from its edges
+const reach = (plane) => [plane.rx - 14 / plane.k, plane.ry - 14 / plane.k];
 // keep a point on the board, snapping drags to friendly values
 function tidy(plane, z, how) {
-  const lim = plane.r - 0.15;
-  const re = clamp(z.re, -lim, lim), im = clamp(z.im, -lim, lim);
+  const [lx, ly] = reach(plane);
+  const re = clamp(z.re, -lx, lx), im = clamp(z.im, -ly, ly);
   return how === "drag" ? C(halfSnap(re), halfSnap(im)) : C(r2(re), r2(im));
+}
+// a point left off the board when the window shrank comes back to its edge
+function keep(plane, z) {
+  const [lx, ly] = reach(plane);
+  return Math.abs(z.re) <= lx && Math.abs(z.im) <= ly ? z : C(r2(clamp(z.re, -lx, lx)), r2(clamp(z.im, -ly, ly)));
 }
 // whole degrees, pulled onto multiples of 15° when close
 function snapDeg(d) {
@@ -859,16 +1097,34 @@ function handle(plane, { cls, label, name, set, get, key, labelAt, start, end: d
   plane.top.appendChild(g);
 
   let dragging = false;
-  g.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    dragging = true;
-    g.setPointerCapture(e.pointerId);
-    g.classList.add("drag");
-    g.focus({ preventScroll: true });
-    if (start) start();
-    set(plane.toZ(e), "drag");
-  });
+  const h = {
+    el: g, x: 0, y: 0, shown: true,
+    grab(e) {
+      e.preventDefault();
+      dragging = true;
+      g.setPointerCapture(e.pointerId);
+      g.classList.add("drag");
+      g.focus({ preventScroll: true });
+      if (start) start();
+      set(plane.toZ(e), "drag");
+    },
+    place(z, valueText) {
+      const [x, y] = plane.at(z);
+      h.x = x;
+      h.y = y;
+      g.setAttribute("transform", `translate(${f1(x)} ${f1(y)})`);
+      const r = abs(z), u = r < 1e-6 ? C(0.7, 0.7) : scale(z, 1 / r);
+      let [lx, ly] = labelAt || [u.re * 20, -u.im * 20];
+      // flip the label back over the point when it would fall off the board
+      if (x + lx < 10 || x + lx > plane.W - 10) lx = -lx;
+      if (y + ly < 12 || y + ly > plane.H - 12) ly = -ly;
+      text.setAttribute("x", f1(lx));
+      text.setAttribute("y", f1(ly));
+      g.setAttribute("aria-valuetext", valueText);
+    },
+    show(on) { h.shown = on; g.style.display = on ? "" : "none"; },
+  };
+  g.addEventListener("pointerdown", (e) => { if (e.button === 0) h.grab(e); });
   g.addEventListener("pointermove", (e) => { if (dragging) set(plane.toZ(e), "drag"); });
   const end = () => {
     if (!dragging) return;
@@ -877,8 +1133,6 @@ function handle(plane, { cls, label, name, set, get, key, labelAt, start, end: d
     if (done) done();
   };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => g.addEventListener(t, end));
-  // keep a finger on a point from scrolling the page
-  g.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
   g.addEventListener("keydown", (e) => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
     if (!d) return;
@@ -887,58 +1141,47 @@ function handle(plane, { cls, label, name, set, get, key, labelAt, start, end: d
     const s = e.shiftKey ? 0.5 : 0.1, z = get();
     set(C(z.re + d[0] * s, z.im + d[1] * s), "key");
   });
+  plane.handles.push(h);
+  return h;
+}
 
-  return {
-    el: g,
-    place(z, valueText) {
-      const [x, y] = plane.at(z);
-      g.setAttribute("transform", `translate(${f1(x)} ${f1(y)})`);
-      const r = abs(z), u = r < 1e-6 ? C(0.7, 0.7) : scale(z, 1 / r);
-      let [lx, ly] = labelAt || [u.re * 20, -u.im * 20];
-      // flip the label back over the point when it would fall off the board
-      const W = plane.W || S, H = plane.H || S;
-      if (x + lx < 10 || x + lx > W - 10) lx = -lx;
-      if (y + ly < 12 || y + ly > H - 12) ly = -ly;
-      text.setAttribute("x", f1(lx));
-      text.setAttribute("y", f1(ly));
-      g.setAttribute("aria-valuetext", valueText);
-    },
-    show(on) { g.style.display = on ? "" : "none"; },
-  };
+// ---------- Controls ----------
+
+function chips(el, list, label, onPick) {
+  el.replaceChildren(...list.map(([text, v]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = text;
+    b.setAttribute("aria-label", label(text));
+    b.addEventListener("click", () => onPick(v));
+    return b;
+  }));
 }
 
 // ---------- Station 1: the number line ----------
 
 // a number line with room above and below it, so flips can be drawn as half turns
-class NumberLine {
-  constructor(svg) {
-    this.svg = svg;
-    this.W = 520;
-    this.H = 380;
-    svg.setAttribute("viewBox", `0 0 ${this.W} ${this.H}`);
-    this.base = svgEl("g");
-    this.scene = svgEl("g");
-    this.top = svgEl("g");
-    svg.append(this.base, this.scene, this.top);
+class NumberLine extends Board {
+  setZoom(z) {
+    this.zoom = z;
+    this.r = z.r;
+    if (this.W) this.fit();
   }
-  setZoom({ r, tick, label }) {
-    this.r = r;
-    this.k = this.W / 2 / r;
-    const y = this.H / 2, kids = [svgEl("line", { class: "numline", x1: 12, y1: y, x2: this.W - 12, y2: y })];
-    const n = Math.floor((r - 0.15) / tick);
+  fit() {
+    // a half turn of m² needs room above and below the line, so a wide, short screen shows more line
+    this.k = Math.min(this.W / 2, this.H * 0.68) / this.r;
+    this.rx = this.ox / this.k;
+    this.ry = this.oy / this.k;
+    const { tick, label } = this.zoom, y = this.oy;
+    const kids = [svgEl("line", { class: "numline", x1: 12, y1: y, x2: this.W - 12, y2: y })];
+    const n = Math.floor((this.rx - 12 / this.k) / tick);
     for (let j = -n; j <= n; j++) {
-      const v = j * tick, x = this.x(v), big = Math.abs(v % label) < 1e-9;
+      const v = j * tick, x = f1(this.x(v)), big = Math.abs(v % label) < 1e-9;
       kids.push(svgEl("line", { class: "tick", x1: x, y1: y - (big ? 8 : 4), x2: x, y2: y + (big ? 8 : 4) }));
       // leave room for the widest labels at the ends
-      if (big && Math.abs(v) * this.k < this.W / 2 - 26) kids.push(svgEl("text", { class: "tick-lab", x, y: y + 28 }, num(v)));
+      if (big && Math.abs(v) * this.k < this.ox - 26) kids.push(svgEl("text", { class: "tick-lab", x, y: y + 28 }, num(v)));
     }
     this.base.replaceChildren(...kids);
-  }
-  x(v) { return this.W / 2 + v * this.k; }
-  at(z) { return [this.W / 2 + z.re * this.k, this.H / 2 - z.im * this.k]; }
-  toZ(e) {
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(this.svg.getScreenCTM().inverse());
-    return C((p.x - this.W / 2) / this.k, (this.H / 2 - p.y) / this.k);
   }
 }
 
@@ -1026,67 +1269,79 @@ function arrowPath(pts, cls) {
   return out;
 }
 
-function draw0() {
-  const m = L.m, m2 = m * m;
-  const items = [];
-  // a mark for every square made so far
-  for (const sq of L.squares) {
-    if (sq > nl.r) continue;
-    items.push(svgEl("circle", { class: "mark", cx: f1(nl.x(sq)), cy: nl.H / 2, r: 3.5 }));
-  }
-  // the target nothing can reach
-  const [tx, ty] = nl.at(C(-1));
-  items.push(svgEl("circle", { class: "ring", cx: tx, cy: ty, r: 11, style: "color: var(--board-muted)" }));
-  if (nl.k > 30) items.push(svgEl("text", { class: "lab small", x: tx, y: ty + 52, style: "color: var(--board-muted)" }, "−1?"));
-  // a hop of zero length draws nothing
-  if (Math.abs(m - 1) > 0.001) items.push(...arrowPath(hop(1, m, 1), "cw"));
-  if (Math.abs(m) > 0.001 && Math.abs(m2 - m) > 0.001) items.push(...arrowPath(hop(m, m, -1), "cp"));
-  const [ox, oy] = nl.at(ONE), [px, py] = nl.at(C(m2));
-  items.push(svgEl("circle", { class: "dot cz", cx: ox, cy: oy, r: 6 }));
-  items.push(svgEl("text", { class: "lab cz", x: ox, y: oy - 28 }, "1"));
-  items.push(svgEl("circle", { class: "dot cp", cx: f1(px), cy: py, r: 6 }));
-  // past the edge, point the way to m²
-  const off = px > nl.W - 6;
-  if (off) items.push(svgEl("polygon", { class: "head cp", points: `${nl.W - 4},${py} ${nl.W - 16},${py - 7} ${nl.W - 16},${py + 7}` }));
-  // off the edge, label it below the line, clear of m
-  items.push(svgEl("text", { class: "lab var cp", x: f1(clamp(px, 22, nl.W - 22)), y: py + (off ? 30 : Math.abs(m2 - 1) < 0.2 ? 50 : -22) }, "m²"));
-  nl.scene.replaceChildren(...items);
-  hm.place(C(m), num(m));
-
-  $("l-m").textContent = `1 × ${pn(m)} = ${num(m)}`;
-  $("l-m2").textContent = `${pn(m)} × ${pn(m)} = ${num(m2)}`;
-  $("l-note").innerHTML = m === 0
+function noteL(m, { off = false, edge = false, more = true } = {}) {
+  const m2 = num(m * m);
+  let s = m === 0
     ? `Multiplying by 0 squashes everything onto 0, and 0 × 0 is 0.`
     : m === 1
       ? `Multiplying by 1 leaves everything where it is.`
       : m > 0
-        ? `A positive number only ${m > 1 ? "stretches" : "shrinks"}, so both hops stay on the same side of 0 and <span class="v">m</span> × <span class="v">m</span> = ${num(m2)} is positive.`
-        : `A negative number flips to the other side of 0, a half turn. The second flip turns it back, so <span class="v">m</span> × <span class="v">m</span> = ${num(m2)} is positive again.`;
-  const more = L.zoom < ZOOMS.length - 1;
-  if (off) $("l-note").innerHTML += ` <span class="v">m</span>² is past the edge of the line${more ? ". Show more of the line to see it." : "."}`;
-  else if (Math.abs(m) >= +ZOOMS[L.zoom].show && more) $("l-note").innerHTML += ` Show more of the line to try bigger numbers.`;
-  const n = L.squares.size, hidden = [...L.squares].filter((sq) => sq > nl.r).length;
-  $("l-count").innerHTML = `<b>${n} square${n === 1 ? "" : "s"}</b> made, and every one landed on 0 or to its right.`
+        ? `A positive number only ${m > 1 ? "stretches" : "shrinks"}, so both hops stay on the same side of 0 and <span class="v">m</span> × <span class="v">m</span> = ${m2} is positive.`
+        : `A negative number flips to the other side of 0, a half turn. The second flip turns it back, so <span class="v">m</span> × <span class="v">m</span> = ${m2} is positive again.`;
+  if (off) s += ` <span class="v">m</span>² is past the edge of the line${more ? ". Show more of the line to see it." : "."}`;
+  else if (edge && more) s += ` Show more of the line to try bigger numbers.`;
+  return s;
+}
+function countL(n, hidden) {
+  return `<b>${n} square${n === 1 ? "" : "s"}</b> made, and every one landed on 0 or to its right.`
     + (hidden ? ` ${hidden} ${hidden === 1 ? "is" : "are"} past the edge at this zoom.` : "");
+}
+
+function paint0() {
+  if (!nl.measure()) return;
+  hold($("l-note"), () => [0, 1, 0.55, 2.55, -0.55, -144.5].flatMap((m) =>
+    [noteL(m), noteL(m, { off: true }), noteL(m, { edge: true })]));
+  hold($("l-count"), () => [countL(1999, 1999)]);
+  draw0();
+}
+
+function draw0() {
+  if (!nl.W) return;
+  const m = L.m, m2 = m * m;
+  const items = [];
+  // a mark for every square made so far
+  for (const sq of L.squares) {
+    if (sq > nl.rx) continue;
+    items.push(svgEl("circle", { class: "mark", cx: f1(nl.x(sq)), cy: nl.oy, r: 3.5 }));
+  }
+  // the target nothing can reach
+  const [tx, ty] = nl.at(C(-1));
+  items.push(svgEl("circle", { class: "ring", cx: f1(tx), cy: ty, r: 11, style: "color: var(--board-muted)" }));
+  if (nl.k > 30) items.push(svgEl("text", { class: "lab small", x: f1(tx), y: ty + 52, style: "color: var(--board-muted)" }, "−1?"));
+  // a hop of zero length draws nothing
+  if (Math.abs(m - 1) > 0.001) items.push(...arrowPath(hop(1, m, 1), "cw"));
+  if (Math.abs(m) > 0.001 && Math.abs(m2 - m) > 0.001) items.push(...arrowPath(hop(m, m, -1), "cp"));
+  const [ox, oy] = nl.at(ONE), [px, py] = nl.at(C(m2));
+  items.push(svgEl("circle", { class: "dot cz", cx: f1(ox), cy: oy, r: 6 }));
+  items.push(svgEl("text", { class: "lab cz", x: f1(ox), y: oy - 28 }, "1"));
+  items.push(svgEl("circle", { class: "dot cp", cx: f1(px), cy: py, r: 6 }));
+  // past the edge, point the way to m²
+  const W = nl.W, off = px > W - 6;
+  if (off) items.push(svgEl("polygon", { class: "head cp", points: `${W - 4},${py} ${W - 16},${py - 7} ${W - 16},${py + 7}` }));
+  // off the edge, label it below the line, clear of m
+  items.push(svgEl("text", { class: "lab var cp", x: f1(clamp(px, 22, W - 22)), y: py + (off ? 30 : Math.abs(m2 - 1) < 0.2 ? 50 : -22) }, "m²"));
+  nl.scene.replaceChildren(...items);
+  hm.place(C(m), num(m));
+
+  $("l-read").innerHTML = rd(`<span class="v">m</span>`, num(m), { cls: "cw", w: 6 })
+    + rd(`<span class="v">m</span> × <span class="v">m</span>`, num(m2), { cls: "cp", w: 8 });
+  $("l-note").innerHTML = noteL(m, { off, edge: Math.abs(m) >= +ZOOMS[L.zoom].show, more: L.zoom < ZOOMS.length - 1 });
+  const n = L.squares.size, hidden = [...L.squares].filter((sq) => sq > nl.rx).length;
+  $("l-count").innerHTML = countL(n, hidden);
   [...$("l-presets").children].forEach((b, j) => b.setAttribute("aria-pressed", L_PRESETS[j][1] === m));
 }
 
 const L_PRESETS = [["½", 0.5], ["−½", -0.5], ["−1", -1], ["1.5", 1.5], ["−3", -3], ["7", 7], ["−12", -12]];
-$("l-presets").replaceChildren(...L_PRESETS.map(([label, v]) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.textContent = label;
-  b.setAttribute("aria-label", `Set m to ${label}`);
-  b.addEventListener("click", () => {
-    // zoom out just far enough to reach it
-    const zi = Math.max(L.zoom, ZOOMS.findIndex((z) => z.max >= Math.abs(v)));
-    L.m = v;
-    if (zi !== L.zoom) setZoom(zi); else setM(v);
-  });
-  return b;
-}));
+chips($("l-presets"), L_PRESETS, (t) => `Set m to ${t}`, (v) => {
+  // zoom out just far enough to reach it
+  const zi = Math.max(L.zoom, ZOOMS.findIndex((z) => z.max >= Math.abs(v)));
+  L.m = v;
+  if (zi !== L.zoom) setZoom(zi); else setM(v);
+});
 zoomButtons($("l-zoom"), "line", setZoom);
-$("l-clear").addEventListener("click", () => { L.squares.clear(); setM(L.m); });
+const clearMarks = () => { L.squares.clear(); setM(L.m); };
+$("l-clear").addEventListener("click", clearMarks);
+watch(nl, paint0);
 
 // ---------- Station 2: meet i ----------
 
@@ -1128,18 +1383,48 @@ function planeHop(p, m) {
 }
 // signed angle in whole degrees, on (−180, 180]
 const sdeg = (t) => wrap180(Math.round(t / DEG));
+const foundI = (m) => { const m2 = mul(m, m); return Math.hypot(m2.re + 1, m2.im) < 0.02; };
+
+function noteI(m, { off = false, edge = false, more = true } = {}) {
+  const r = abs(m), am = sdeg(arg(m)), a2 = sdeg(2 * am * DEG), found = foundI(m);
+  let note;
+  if (found && m.im > 0) {
+    note = `<b>Found it: <span class="v">m</span> = <span class="v">i</span>.</b> One step straight up from 0, at 90° with length 1. Each hop is a quarter turn, and two quarter turns land on −1. So <span class="v">i</span> × <span class="v">i</span> = −1.`;
+  } else if (found) {
+    note = `<b>That works too: <span class="v">m</span> = −<span class="v">i</span>.</b> One step straight down turns a quarter turn the other way each hop, and still lands on −1. Like 4, which has 2 and −2, −1 has two square roots: <span class="v">i</span> and −<span class="v">i</span>.`;
+  } else if (r < 0.005) {
+    note = `At 0 there's no angle to turn by, and 0 × 0 = 0.`;
+  } else if (Math.abs(m.im) < 0.005) {
+    note = `On the number line it's Station 1 again: the angle is ${am === 0 ? "0°, so the hops only stretch" : "180°, so each hop flips"}, and <span class="v">m</span>² lands right of 0. Drag <span class="v">m</span> up off the line.`;
+  } else {
+    const turn = Math.abs(a2) === 180 ? "already add up to a half turn" : `turn ${a2}° in all, and −1 is at 180°`;
+    const len = Math.abs(r - 1) < 0.005 ? "keep the length at 1" : `${r > 1 ? "stretch" : "shrink"} the length to ${num(r * r)}, and −1 is 1 away from 0`;
+    note = `Two hops of <span class="v">m</span> ${turn}. They ${len}. You need a half turn with no stretch.`;
+  }
+  if (off) note += ` <span class="v">m</span>² is past the edge of the plane${more ? ". Show more of the plane to see it." : "."}`;
+  else if (edge && more) note += ` Show more of the plane to try bigger numbers.`;
+  return note;
+}
+
+function paintI() {
+  if (!pi.measure()) return;
+  hold($("i-note"), () => [I, C(0, -1), ZERO, C(2), C(-2), C(0.6, -0.8), C(-0.71, 0.71), C(-149.95, 0.15)].flatMap((m) =>
+    [noteI(m), noteI(m, { off: true }), noteI(m, { edge: true })]));
+  drawI();
+}
 
 function drawI() {
+  if (!pi.W) return;
   const m = IM.m, m2 = mul(m, m), r = abs(m);
-  const found = Math.hypot(m2.re + 1, m2.im) < 0.02;
-  const items = [pi.line(C(-pi.r), C(pi.r), "numline"), pi.circle(1, "unit")];
+  const found = foundI(m);
+  const items = [pi.line(C(-pi.rx), C(pi.rx), "numline"), pi.circle(1, "unit")];
 
   // m's address: a along, then b up
   items.push(pi.line(ZERO, C(m.re, 0), "faint cz"), pi.line(C(m.re, 0), m, "faint cz"));
 
   // the target, and the four steps of length 1
   const [tx, ty] = pi.at(C(-1));
-  items.push(svgEl("circle", { class: found ? "ring cp" : "ring", cx: tx, cy: ty, r: 11, style: found ? null : "color: var(--board-muted)", "stroke-dasharray": found ? null : "3 3" }));
+  items.push(svgEl("circle", { class: found ? "ring cp" : "ring", cx: f1(tx), cy: f1(ty), r: 11, style: found ? null : "color: var(--board-muted)", "stroke-dasharray": found ? null : "3 3" }));
   // close to 0 these labels would pile up, so they drop out when zoomed far out
   const roomy = pi.k > 30;
   if (!found && roomy) items.push(pi.lab(C(-1), "−1?", "small", 0, 26));
@@ -1157,9 +1442,9 @@ function drawI() {
   if (roomy) items.push(pi.lab(ONE, "1", "var cz", 8, 14));
   items.push(pi.dot(m2, 6, "dot cp"));
   // past the edge, point the way to m² from where its ray leaves the board
-  const far = Math.max(Math.abs(m2.re), Math.abs(m2.im)) * pi.k, off = far > S / 2 - 6;
+  const far = Math.max(Math.abs(m2.re) * pi.k / (pi.ox - 6), Math.abs(m2.im) * pi.k / (pi.oy - 6)), off = far > 1;
   if (off) {
-    const tip = scale(m2, (S / 2 - 4) / far), u = scale(m2, 1 / abs(m2));
+    const tip = scale(m2, (1 - 2 / Math.min(pi.ox, pi.oy)) / far), u = scale(m2, 1 / abs(m2));
     const [x1, y1] = pi.at(tip), tx = u.re, ty = -u.im, bx = x1 - tx * 12, by = y1 - ty * 12;
     items.push(svgEl("polygon", {
       class: "head cp",
@@ -1173,34 +1458,24 @@ function drawI() {
   pi.scene.replaceChildren(...items);
   hmi.place(m, cx(m));
 
-  const am = sdeg(arg(m)), a2 = sdeg(2 * am * DEG);
-  $("i-m").textContent = cx(m);
-  $("i-mr").textContent = num(r);
-  $("i-ma").textContent = r < 0.005 ? "–" : `${am}°`;
-  $("i-m2").textContent = cx(m2);
-  $("i-m2r").innerHTML = `${num(r * r)}<small>≈ ${num(r)} × ${num(r)}</small>`;
-  $("i-m2a").innerHTML = r < 0.005 ? "–" : `${a2}°<small>= ${am}° + ${am}°${Math.abs(2 * am) > 180 ? (am > 0 ? " − 360°" : " + 360°") : ""}</small>`;
+  const lim = +ZOOMS[IM.zoom].show;
+  $("i-read").innerHTML = rd(`<span class="v">m</span>`, cx(m), { cls: "cw", w: cxWidth(lim), s: lenAt(m) })
+    + rd(`<span class="v">m</span>²`, cx(m2), { cls: "cp", w: cxWidth(2 * lim * lim), s: lenAt(m2, 2 * sdeg(arg(m))) });
 
-  const onLine = Math.abs(m.im) < 0.005;
-  let note;
-  if (found && m.im > 0) {
-    note = `<b>Found it: <span class="v">m</span> = <span class="v">i</span>.</b> One step straight up from 0, at 90° with length 1. Each hop is a quarter turn, and two quarter turns land on −1. So <span class="v">i</span> × <span class="v">i</span> = −1.`;
-  } else if (found) {
-    note = `<b>That works too: <span class="v">m</span> = −<span class="v">i</span>.</b> One step straight down turns a quarter turn the other way each hop, and still lands on −1. Like 4, which has 2 and −2, −1 has two square roots: <span class="v">i</span> and −<span class="v">i</span>.`;
-  } else if (r < 0.005) {
-    note = `At 0 there's no angle to turn by, and 0 × 0 = 0.`;
-  } else if (onLine) {
-    note = `On the number line it's Station 1 again: the angle is ${am === 0 ? "0°, so the hops only stretch" : "180°, so each hop flips"}, and <span class="v">m</span>² lands right of 0. Drag <span class="v">m</span> up off the line.`;
-  } else {
-    const turn = Math.abs(a2) === 180 ? "already add up to a half turn" : `turn ${a2}° in all, and −1 is at 180°`;
-    const len = Math.abs(r - 1) < 0.005 ? "keep the length at 1" : `${r > 1 ? "stretch" : "shrink"} the length to ${num(r * r)}, and −1 is 1 away from 0`;
-    note = `Two hops of <span class="v">m</span> ${turn}. They ${len}. You need a half turn with no stretch.`;
-  }
-  const more = IM.zoom < ZOOMS.length - 1;
-  if (off) note += ` <span class="v">m</span>² is past the edge of the plane${more ? ". Show more of the plane to see it." : "."}`;
-  else if (Math.max(Math.abs(m.re), Math.abs(m.im)) >= +ZOOMS[IM.zoom].show && more) note += ` Show more of the plane to try bigger numbers.`;
-  $("i-note").innerHTML = note;
+  // lengths multiply and angles add, and −1 wants length 1 at 180°
+  const am = sdeg(arg(m)), sum = 2 * am, a2 = sdeg(sum * DEG);
+  const ok = (good) => (good ? `<span class="why ok">✓</span>` : "");
+  $("i-work").innerHTML = r < 0.005
+    ? `<h3>Lengths multiply</h3><div>0 × 0 = 0<span class="why">−1 needs 1</span></div><h3>Angles add</h3><div>no angle at 0<span class="why">−1 is at 180°</span></div>`
+    : [
+      `<h3>Lengths multiply</h3>`,
+      `<div>${num(r)} × ${num(r)} = ${num(r * r)}${Math.abs(r * r - 1) < 0.02 ? ok(true) : `<span class="why">−1 needs 1</span>`}</div>`,
+      `<h3>Angles add</h3>`,
+      `<div>${am}° + ${am}° = ${sum}°${Math.abs(a2) === 180 ? ok(true) : `<span class="why">${sum !== a2 ? `the same as ${a2}°, ` : ""}−1 is at 180°</span>`}</div>`,
+    ].join("");
+  $("i-note").innerHTML = noteI(m, { off, edge: Math.max(Math.abs(m.re), Math.abs(m.im)) >= lim, more: IM.zoom < ZOOMS.length - 1 });
 }
+watch(pi, paintI);
 
 // ---------- Station 3: check the guess ----------
 
@@ -1228,7 +1503,31 @@ function tryT(z) {
   drawT();
 }
 
+// the working, skipping lines that don't change anything
+function workT(z) {
+  const a = z.re, b = z.im;
+  const steps = [
+    [`i × (${cx(z)})`, ""],
+    [`= ${terms([[a, "i"], [b, "i²"]])}`, "multiply out"],
+    [`= ${terms([[a, "i"], [-b, ""]])}`, "because i² = −1"],
+    [`= ${cx(mul(I, z))}`, "tidy up"],
+  ];
+  const lines = steps.filter(([t], j) => j === 0 || t.slice(2) !== steps[j - 1][0].replace(/^= /, ""));
+  return lines.map(([t, why]) => `<div>${t}${why ? `<span class="why">${why}</span>` : ""}</div>`).join("");
+}
+const noteT = (n) => `<b>${n} number${n === 1 ? "" : "s"} tried.</b> Every answer is the same distance from 0 as the number it came from, and 90° further round. `
+  + (n < 3 ? "Try a few more." : "Nobody told the algebra to turn anything. It turns all on its own, so the guess holds for <span class=\"v\">i</span>. Station 4 shows why.");
+
+function paintT() {
+  if (!pt.measure()) return;
+  T.tries[T.tries.length - 1] = keep(pt, T.tries[T.tries.length - 1]);
+  hold($("t-note"), () => [noteT(1), noteT(16)]);
+  hold($("t-work"), () => [workT(C(2.55, -1.55))]);
+  drawT();
+}
+
 function drawT() {
+  if (!pt.W) return;
   const items = [];
   const n = T.tries.length, z = T.tries[n - 1], iz = mul(I, z), k = pt.k;
   // earlier tries, faint
@@ -1249,26 +1548,11 @@ function drawT() {
   pt.scene.replaceChildren(...items);
   hzT.place(z, cx(z));
 
-  // the working, skipping lines that don't change anything
-  const a = z.re, b = z.im;
-  const steps = [
-    [`i × (${cx(z)})`, ""],
-    [`= ${terms([[a, "i"], [b, "i²"]])}`, "multiply out"],
-    [`= ${terms([[a, "i"], [-b, ""]])}`, "because i² = −1"],
-    [`= ${cx(iz)}`, "tidy up"],
-  ];
-  const lines = steps.filter(([t], j) => j === 0 || t.slice(2) !== steps[j - 1][0].replace(/^= /, ""));
-  $("t-work").innerHTML = lines.map(([t, why]) => `<div>${t}${why ? `<span class="why">${why}</span>` : ""}</div>`).join("");
-
-  const az = r < 1e-9 ? null : deg0(arg(z));
-  $("t-z").textContent = cx(z);
-  $("t-iz").textContent = cx(iz);
-  $("t-zr").textContent = num(r);
-  $("t-izr").innerHTML = `${num(abs(iz))}<small>the same</small>`;
-  $("t-za").textContent = az === null ? "none" : `${az}°`;
-  $("t-iza").innerHTML = az === null ? "none" : `${(az + 90) % 360}°<small>= ${az}° + 90°</small>`;
-  $("t-note").innerHTML = `<b>${n} number${n === 1 ? "" : "s"} tried.</b> Every answer is the same distance from 0 as the number it came from, and 90° further round. `
-    + (n < 3 ? "Try a few more." : "Nobody told the algebra to turn anything. It turns all on its own, so the guess holds for <span class=\"v\">i</span>. Station 4 shows why.");
+  $("t-work").innerHTML = workT(z);
+  const w = cxWidth(Math.max(pt.rx, pt.ry));
+  $("t-read").innerHTML = rd(`<span class="v">z</span>`, cx(z), { cls: "cz", w, s: lenAt(z) })
+    + rd(`<span class="v">iz</span>`, cx(iz), { cls: "cp", w, s: lenAt(iz) });
+  $("t-note").innerHTML = noteT(n);
   [...$("t-try").children].forEach((btn, j) => btn.setAttribute("aria-pressed", same(T_PICKS[j][1], z)));
 }
 
@@ -1280,14 +1564,17 @@ $("t-try").replaceChildren(...T_PICKS.map(([label, z]) => {
   b.addEventListener("click", () => tryT(z));
   return b;
 }));
-$("t-random").addEventListener("click", () => {
+function randomT() {
   // a number in half steps that keeps its answer on the board
   let z;
   do z = C((Math.floor(Math.random() * 11) - 5) / 2, (Math.floor(Math.random() * 11) - 5) / 2);
   while (abs(z) < 0.4 || abs(z) > 2.9 || T.tries.some((t) => same(t, z)));
   tryT(z);
-});
-$("t-clear").addEventListener("click", () => { T.tries = T.tries.slice(-1); drawT(); });
+}
+const clearT = () => { T.tries = T.tries.slice(-1); drawT(); };
+$("t-random").addEventListener("click", randomT);
+$("t-clear").addEventListener("click", clearT);
+watch(pt, paintT);
 
 // ---------- Station 4: a quarter turn ----------
 
@@ -1303,6 +1590,7 @@ const hz1 = handle(p1, {
 });
 
 function draw1(z = Q.z) {
+  if (!p1.W) return;
   const iz = mul(I, z), a = z.re, b = z.im, r = abs(z), k = p1.k;
   const items = [p1.circle(r, "orbit")];
   // the four quarter turns of z make a square
@@ -1332,23 +1620,34 @@ function draw1(z = Q.z) {
   hz1.place(z, cx(z));
 }
 
+const noteQ = (n) => n === 0
+  ? `Press <b>× <span class="v">i</span></b> or <kbd>I</kbd> to turn <span class="v">z</span> a quarter turn.`
+  : `Since you placed it, <span class="v">z</span> has been multiplied by <span class="v">i</span>${sup(n)} = ${POW_NAME[n % 4]}.`
+    + (n >= 4 ? ` Every four quarter turns bring it home, because <span class="v">i</span>⁴ = 1.` : "");
+
 function paint1() {
+  if (!p1.W) return;
   const z = Q.z, iz = mul(I, z), a = z.re, b = z.im;
-  $("q-z").textContent = `${cx(z)}   ${xy(z)}`;
-  $("q-iz").textContent = `${cx(iz)}   ${xy(iz)}`;
-  const zs = cx(z);
+  const w = cxWidth(Math.max(p1.rx, p1.ry));
+  $("q-read").innerHTML = rd(`<span class="v">z</span>`, cx(z), { cls: "cz", w, s: xy(z) })
+    + rd(`<span class="v">iz</span>`, cx(iz), { cls: "cp", w, s: xy(iz) });
   $("q-work").innerHTML = [
-    `<div>i × (${zs})</div>`,
+    `<div>i × (${cx(z)})</div>`,
     `<div>= ${terms([[a, "i"], [b, "i²"]])}</div>`,
     `<div>= ${terms([[a, "i"], [-b, ""]])}<span class="why">because i² = −1</span></div>`,
     `<div>= ${cx(iz)}</div>`,
   ].join("");
   const n = Q.turns;
   [...$("q-pow").children].forEach((el, i) => el.classList.toggle("now", ((n % 4) + 4) % 4 === i));
-  $("q-note").innerHTML = n === 0
-    ? `Press <kbd>i</kbd> to turn from the keyboard.`
-    : `Since you placed it, <span class="v">z</span> has been multiplied by <span class="v">i</span>${sup(n)} = ${POW_NAME[n % 4]}.`
-      + (n >= 4 ? ` Every four quarter turns bring it home, because <span class="v">i</span>⁴ = 1.` : "");
+  $("q-note").innerHTML = noteQ(n);
+}
+
+function paintQ() {
+  if (!p1.measure()) return;
+  if (!Q.anim) Q.z = keep(p1, Q.z);
+  hold($("q-note"), () => [noteQ(0), noteQ(15)]);
+  draw1();
+  paint1();
 }
 
 $("q-pow").innerHTML = POW_I.map((_, i) => `<span><b>i${sup(i)}</b>${POW_NAME[i]}</span>`).join("");
@@ -1384,11 +1683,7 @@ function turn(q) {
 $("q-i").addEventListener("click", () => turn(1));
 $("q-neg").addEventListener("click", () => turn(2));
 $("q-ni").addEventListener("click", () => turn(-1));
-document.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-  if (e.target.matches("input:not([type=range]):not([type=checkbox]), textarea, select")) return;
-  if (e.key === "i") { e.preventDefault(); turn(1); }
-});
+watch(p1, paintQ);
 
 // ---------- Station 5: turn and stretch ----------
 
@@ -1424,16 +1719,25 @@ const hw2 = handle(p2, {
   },
 });
 
+function paintM() {
+  if (!p2.measure()) return;
+  M.z = keep(p2, M.z);
+  if (!M.circle) M.w = keep(p2, M.w);
+  draw2();
+}
+
 function draw2() {
-  const { z, w } = M, zw = mul(z, w), k = p2.k;
+  if (!p2.W) return;
+  const { z, w } = M, zw = mul(z, w);
   const items = [];
 
   if (M.grid) {
     // the image of every grid line: the whole plane, multiplied by w
-    for (let n = -8; n <= 8; n++) {
+    const n0 = Math.ceil(Math.hypot(p2.rx, p2.ry) / Math.max(abs(w), 0.05)) + 1, far = Math.min(n0, 40);
+    for (let n = -far; n <= far; n++) {
       const cls = n ? "tgrid cw" : "taxis cw";
-      items.push(p2.line(mul(w, C(n, -14)), mul(w, C(n, 14)), cls));
-      items.push(p2.line(mul(w, C(-14, n)), mul(w, C(14, n)), cls));
+      items.push(p2.line(mul(w, C(n, -far)), mul(w, C(n, far)), cls));
+      items.push(p2.line(mul(w, C(-far, n)), mul(w, C(far, n)), cls));
     }
   }
   items.push(p2.circle(1, "unit"));
@@ -1470,19 +1774,17 @@ function paint2() {
   const { z, w } = M, zw = mul(z, w);
   const rz = abs(z), rw = abs(w);
   const az = deg0(arg(z)), aw = deg0(arg(w)), sum = az + aw;
-  $("m-z").textContent = cx(z);
-  $("m-w").textContent = cx(w);
-  $("m-p").textContent = cx(zw);
-  $("m-zr").textContent = num(rz);
-  $("m-wr").textContent = num(rw);
-  $("m-za").textContent = rz < 0.005 ? "–" : `${az}°`;
-  $("m-wa").textContent = rw < 0.005 ? "–" : `${aw}°`;
-  $("m-pr").innerHTML = `${num(abs(zw))}<small>≈ ${num(rz)} × ${num(rw)}</small>`;
-  $("m-pa").innerHTML = rz < 0.005 || rw < 0.005 ? "–"
-    : `${sum % 360}°<small>= ${az}° + ${aw}°${sum >= 360 ? " − 360°" : ""}</small>`;
+  const lim = Math.max(p2.rx, p2.ry);
+  $("m-read").innerHTML = rd(`<span class="v">z</span>`, cx(z), { cls: "cz", w: cxWidth(lim), s: lenAt(z) })
+    + rd(`<span class="v">w</span>`, cx(w), { cls: "cw", w: cxWidth(lim), s: lenAt(w) })
+    + rd(`<span class="v">zw</span>`, cx(zw), { cls: "cp", w: cxWidth(2 * lim * lim), s: lenAt(zw, deg0(arg(z)) + deg0(arg(w))) });
 
-  const a = z.re, b = z.im, c = w.re, d = w.im;
+  const a = z.re, b = z.im, c = w.re, d = w.im, none = rz < 0.005 || rw < 0.005;
   $("m-work").innerHTML = [
+    `<h3>Lengths multiply</h3>`,
+    `<div>${num(rz)} × ${num(rw)} ≈ ${num(abs(zw))}</div>`,
+    `<h3>Angles add</h3>`,
+    none ? `<div>no angle at 0</div>` : `<div>${az}° + ${aw}° = ${sum}°${sum >= 360 ? `<span class="why">the same as ${sum - 360}°</span>` : ""}</div>`,
     `<h3>Multiply it out</h3>`,
     `<div>(a + bi)(c + di)</div>`,
     `<div>= ac + adi + bci + bdi²</div>`,
@@ -1496,18 +1798,11 @@ function paint2() {
   });
 }
 
-$("m-presets").replaceChildren(...PRESETS.map(([label, val]) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.textContent = label;
-  b.setAttribute("aria-label", `Set w to ${label}`);
-  b.addEventListener("click", () => {
-    M.w = val;
-    if (M.circle && Math.abs(abs(val) - 1) > 1e-6) { M.circle = false; $("m-circle").checked = false; }
-    draw2();
-  });
-  return b;
-}));
+chips($("m-presets"), PRESETS, (t) => `Set w to ${t}`, (val) => {
+  M.w = val;
+  if (M.circle && Math.abs(abs(val) - 1) > 1e-6) { M.circle = false; $("m-circle").checked = false; }
+  draw2();
+});
 $("m-circle").addEventListener("change", (e) => {
   M.circle = e.target.checked;
   if (M.circle) M.w = onCircle(M.w);
@@ -1515,6 +1810,7 @@ $("m-circle").addEventListener("change", (e) => {
 });
 $("m-grid").addEventListener("change", (e) => { M.grid = e.target.checked; draw2(); });
 $("m-reps").addEventListener("input", (e) => { M.reps = +e.target.value; draw2(); });
+watch(p2, paintM);
 
 // ---------- Station 6: rotating coordinates ----------
 
@@ -1543,7 +1839,19 @@ const hTurned = handle(p3, {
   key: (dx, dy, big) => setTheta(A.th + (dx || dy) * (big ? 15 : 1)),
 });
 
+const noteA = (mode, th) => mode === "axes"
+  ? `Drag the teal <span class="v">x′</span> handle to turn the axes. P stays put, but measured from the turned axes it has swung by ${num(-th, 0)}°. That's why the turn here is cos <span class="v">θ</span> − <span class="v">i</span> sin <span class="v">θ</span>, the backwards turn.`
+  : `Drag <span class="v">P′</span> to turn the point. Compare the matrix with the one in <b>Turn the axes</b>: the sines have traded places, because each undoes the other.`;
+
+function paintA() {
+  if (!p3.measure()) return;
+  A.p = keep(p3, A.p);
+  hold($("a-note"), () => [noteA("axes", 180), noteA("axes", -180), noteA("point", 0)]);
+  draw3();
+}
+
 function draw3() {
+  if (!p3.W) return;
   const { p } = A, th = A.th * DEG, k = p3.k;
   const u = polar(1, th), v = mul(I, u);
   const items = [];
@@ -1552,12 +1860,14 @@ function draw3() {
   hTurned.show(!axes);
 
   if (axes) {
-    for (let n = -5; n <= 5; n++) {
+    // enough turned grid to reach every corner of the board
+    const far = Math.ceil(Math.hypot(p3.rx, p3.ry)) + 1;
+    for (let n = -far; n <= far; n++) {
       if (!n) continue;
-      items.push(p3.line(mul(C(n, -6), u), mul(C(n, 6), u), "tgrid ct"));
-      items.push(p3.line(mul(C(-6, n), u), mul(C(6, n), u), "tgrid ct"));
+      items.push(p3.line(mul(C(n, -far), u), mul(C(n, far), u), "tgrid ct"));
+      items.push(p3.line(mul(C(-far, n), u), mul(C(far, n), u), "tgrid ct"));
     }
-    items.push(p3.line(scale(u, -6), scale(u, 6), "taxis ct"), p3.line(scale(v, -6), scale(v, 6), "taxis ct"));
+    items.push(p3.line(scale(u, -far), scale(u, far), "taxis ct"), p3.line(scale(v, -far), scale(v, far), "taxis ct"));
     const t = 5 / k;
     for (let n = -3; n <= 3; n++) {
       if (!n) continue;
@@ -1601,11 +1911,14 @@ function paint3() {
   const c = Math.cos(th), s = Math.sin(th);
   const mat = (cells, cols = 2) => `<span class="mat" style="--cols:${cols}">${cells.map((t) => `<span>${t}</span>`).join("")}</span>`;
   $("a-thOut").textContent = `${num(A.th, 0)}°`;
-  if (A.mode === "axes") {
-    const q = mul(p, C(c, -s));
+  const axes = A.mode === "axes", q = mul(p, C(c, axes ? -s : s));
+  $("a-read").innerHTML = rd(`<span class="v">θ</span>`, `${num(A.th, 0)}°`, { cls: "cw", w: 5 })
+    + rd(`<span class="v">P</span> in <span class="v">x</span>, <span class="v">y</span>`, xy(p), { cls: "cz", w: 14 })
+    + (axes
+      ? rd(`<span class="v">P</span> in <span class="v">x′</span>, <span class="v">y′</span>`, xy(q), { cls: "ct", w: 14 })
+      : rd(`<span class="v">P′</span> in <span class="v">x</span>, <span class="v">y</span>`, xy(q), { cls: "cp", w: 14 }));
+  if (axes) {
     $("a-work").innerHTML = [
-      `<div>P = ${xy(p)} in the x, y axes</div>`,
-      `<div class="ct">P = ${xy(q)} in the x′, y′ axes</div>`,
       `<h3>As complex numbers</h3>`,
       `<div>x′ + y′i = P × (cos θ − i sin θ)</div>`,
       `<div>= (${cx(p)})(${cx(C(c, -s))})</div>`,
@@ -1614,12 +1927,8 @@ function paint3() {
       `<div class="eq">${mat(["x′", "y′"], 1)} = ${mat(["cos θ", "sin θ", "−sin θ", "cos θ"])} ${mat(["x", "y"], 1)}</div>`,
       `<div class="eq">${mat([num(q.re), num(q.im)], 1)} = ${mat([num(c), num(s), num(-s), num(c)])} ${mat([num(p.re), num(p.im)], 1)}</div>`,
     ].join("");
-    $("a-note").innerHTML = `Drag the teal <span class="v">x′</span> handle to turn the axes. P stays put, but measured from the turned axes it has swung by ${num(-A.th, 0)}°. That's why the turn here is cos <span class="v">θ</span> − <span class="v">i</span> sin <span class="v">θ</span>, the backwards turn.`;
   } else {
-    const q = mul(p, C(c, s));
     $("a-work").innerHTML = [
-      `<div>P = ${xy(p)}</div>`,
-      `<div class="cp">P′ = ${xy(q)} in the x, y axes</div>`,
       `<h3>As complex numbers</h3>`,
       `<div>P′ = P × (cos θ + i sin θ)</div>`,
       `<div>= (${cx(p)})(${cx(C(c, s))})</div>`,
@@ -1628,8 +1937,8 @@ function paint3() {
       `<div class="eq">${mat(["x′", "y′"], 1)} = ${mat(["cos θ", "−sin θ", "sin θ", "cos θ"])} ${mat(["x", "y"], 1)}</div>`,
       `<div class="eq">${mat([num(q.re), num(q.im)], 1)} = ${mat([num(c), num(-s), num(s), num(c)])} ${mat([num(p.re), num(p.im)], 1)}</div>`,
     ].join("");
-    $("a-note").innerHTML = `Drag <span class="v">P′</span> to turn the point. Compare the matrix with the one in <b>Turn the axes</b>: the sines have traded places, because each undoes the other.`;
   }
+  $("a-note").innerHTML = noteA(A.mode, A.th);
 }
 
 $("a-th").addEventListener("input", (e) => setTheta(+e.target.value));
@@ -1638,13 +1947,25 @@ document.querySelectorAll("#a-mode button").forEach((b) => b.addEventListener("c
   document.querySelectorAll("#a-mode button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   draw3();
 }));
+watch(p3, paintA);
 
 // ---------- Station 7: many small turns ----------
 
 const p4 = new Plane($("plane4"), 1.6);
 const E = { deg: 180, n: 6 };
 
+const noteE = (missBy, n) => missBy < 0.005
+  ? `Within 0.005 of the circle. With infinitely many steps it lands exactly, and that's Euler's formula, <span class="v">e</span><sup><span class="v">iθ</span></sup> = cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>.`
+  : `Off the circle by <b>${num(missBy)}</b>. Each nudge is a turn plus a tiny stretch, and the stretches add up. More, smaller steps shrink them faster than they pile up.${n < 60 ? " Try more steps." : ""}`;
+
+function paintE() {
+  if (!p4.measure()) return;
+  hold($("e-note"), () => [noteE(0, 6), noteE(12.34, 6)]);
+  draw4();
+}
+
 function draw4() {
+  if (!p4.W) return;
   const th = E.deg * DEG, n = E.n;
   const step = C(1, th / n);
   const pts = [ONE];
@@ -1669,7 +1990,7 @@ function draw4() {
     // above or below the point, kept clear of the board's edges
     const [x, y] = p4.at(end);
     const dy = end.im >= 0 ? -18 : 18;
-    items.push(svgEl("text", { class: "lab small cp", x: f1(clamp(x, 50, S - 50)), y: f1(clamp(y + dy, 14, S - 14)) }, `(1 + iθ/n)${sup(n)}`));
+    items.push(svgEl("text", { class: "lab small cp", x: f1(clamp(x, 50, p4.W - 50)), y: f1(clamp(y + dy, 14, p4.H - 14)) }, `(1 + iθ/n)${sup(n)}`));
   }
   p4.scene.replaceChildren(...items);
 
@@ -1679,57 +2000,101 @@ function draw4() {
   const missBy = abs(C(end.re - target.re, end.im - target.im));
   $("e-thOut").textContent = `${E.deg}° = ${num(th)} rad`;
   $("e-nOut").textContent = `${n} step${n === 1 ? "" : "s"}`;
-  $("e-out").innerHTML = [
-    `<div><dt>Step</dt><dd>× (1 + ${num(e)}i)<small>turns ${num(stepTurn, 1)}°, stretches ×${num(stepStretch, 3)}</small></dd></div>`,
-    `<div><dt class="cp">After ${n}</dt><dd>${cx(end)}<small>turned ${num(stepTurn * n, 1)}°, stretched ×${num(stepStretch ** n, 3)}</small></dd></div>`,
-    `<div><dt class="ct">Circle</dt><dd>${cx(target)}<small>cos θ + i sin θ, turned ${E.deg}°, length 1</small></dd></div>`,
+  $("e-read").innerHTML = rd(`after <span class="v">n</span> steps`, cx(end), { cls: "cp", w: 13 })
+    + rd(`on the circle`, cx(target), { cls: "ct", w: 13 })
+    + rd(`apart`, num(missBy), { w: 5 });
+  $("e-work").innerHTML = [
+    `<h3>Each step</h3>`,
+    `<div>× (1 + ${num(e)}i)</div>`,
+    `<div>turns ${num(stepTurn, 1)}°, stretches ×${num(stepStretch, 3)}</div>`,
+    `<h3>After ${n} step${n === 1 ? "" : "s"}</h3>`,
+    `<div>turned ${num(stepTurn * n, 1)}°, stretched ×${num(stepStretch ** n, 3)}</div>`,
+    `<h3>On the circle</h3>`,
+    `<div>turned ${E.deg}°, length 1</div>`,
   ].join("");
-  $("e-note").innerHTML = missBy < 0.005
-    ? `Within 0.005 of the circle. With infinitely many steps it lands exactly, and that's Euler's formula, <span class="v">e</span><sup><span class="v">iθ</span></sup> = cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>.`
-    : `Off the circle by <b>${num(missBy)}</b>. Each nudge is a turn plus a tiny stretch, and the stretches add up. More, smaller steps shrink them faster than they pile up.${n < 60 ? " Try more steps." : ""}`;
+  $("e-note").innerHTML = noteE(missBy, n);
 }
 
 $("e-th").addEventListener("input", (e) => { E.deg = +e.target.value; draw4(); });
 $("e-n").addEventListener("input", (e) => { E.n = +e.target.value; draw4(); });
+watch(p4, paintE);
 
-// ---------- Bigger boards ----------
+// ---------- Stations ----------
 
-// a button under each board that spreads the station across the window, with the board as tall as it fits
-const GROW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>`;
-document.querySelectorAll(".split").forEach((split) => {
-  const board = split.querySelector(":scope > svg");
-  if (!board || !split.querySelector(":scope > .side")) return;
-  const box = document.createElement("div");
-  box.className = "board-box";
-  board.before(box);
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "grow";
-  b.innerHTML = GROW_ICON;
-  b.title = "Enlarge the board";
-  b.setAttribute("aria-label", "Enlarge the board");
-  b.setAttribute("aria-pressed", "false");
-  b.addEventListener("click", () => {
-    // the board's column takes the board's shape, so the board fits the window and the button stays at its corner
-    const { width, height } = board.viewBox.baseVal;
-    split.style.setProperty("--ar", width / height);
-    const on = split.classList.toggle("big");
-    b.setAttribute("aria-pressed", on);
-    if (on) box.scrollIntoView({ block: "nearest", behavior: motionOK() ? "smooth" : "auto" });
+const TABS = [...document.querySelectorAll('#tabs [role="tab"]')];
+const SCENES = TABS.map((t) => $(t.getAttribute("aria-controls")));
+const NOTES = SCENES.length - 1;
+const PAINTS = [paint0, paintI, paintT, paintQ, paintM, paintA, paintE];
+let current = 0;
+function show(i, { focus = false } = {}) {
+  i = (i + SCENES.length) % SCENES.length;
+  if (i !== 3 && Q.anim) { stopTurn(); draw1(); }
+  current = i;
+  SCENES.forEach((s, j) => (s.hidden = j !== i));
+  TABS.forEach((t, j) => {
+    t.setAttribute("aria-selected", j === i);
+    t.tabIndex = j === i ? 0 : -1;
   });
-  box.append(board, b);
+  if (focus) TABS[i].focus();
+  // a board sizes itself to its screen once it shows
+  if (PAINTS[i]) PAINTS[i]();
+  const p = new URLSearchParams();
+  if (i) p.set("station", i === NOTES ? "notes" : i + 1);
+  history.replaceState(null, "", p.size ? `#${p}` : location.pathname + location.search);
+}
+TABS.forEach((t, j) => t.addEventListener("click", () => show(j)));
+$("tabs").addEventListener("keydown", (e) => {
+  const to = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: NOTES }[e.key];
+  if (to == null) return;
+  e.preventDefault();
+  show(to, { focus: true });
+});
+
+// ---------- About ----------
+
+const INFO = $("info");
+function openInfo() {
+  if (current === NOTES) return;
+  const n = String(current + 1);
+  INFO.querySelectorAll("article").forEach((a) => (a.hidden = a.dataset.for !== n));
+  INFO.setAttribute("aria-labelledby", `info-${n}-h`);
+  INFO.showModal();
+  INFO.querySelector(".info-inner").scrollTop = 0;
+}
+document.querySelectorAll(".scene .info").forEach((b) => b.addEventListener("click", openInfo));
+// a click on the shade around the window closes it
+INFO.addEventListener("click", (e) => { if (e.target === INFO) INFO.close(); });
+
+// ---------- Keyboard ----------
+
+// N and B step through the stations and A tells you about this one. C clears marks or tries,
+// R tries a random number, and I multiplies by i. arrows stay with the focused point, slider, or row of stations
+const STATION_KEYS = {
+  0: { c: clearMarks },
+  2: { r: randomT, c: clearT },
+  3: { i: () => turn(1) },
+};
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || INFO.open) return;
+  if (e.target.closest?.("input:not([type=range]):not([type=checkbox]), textarea, select")) return;
+  const k = e.key.toLowerCase(), own = STATION_KEYS[current]?.[k];
+  if (k === "n") show(current + 1);
+  else if (k === "b") show(current - 1);
+  else if (k === "a" && current !== NOTES) openInfo();
+  else if (own) { if (!e.repeat) own(); }
+  else return;
+  e.preventDefault();
 });
 
 // ---------- Start ----------
 
 setZoom(0);
 setZoomI(0);
-drawT();
-draw1();
-paint1();
-draw2();
-draw3();
-draw4();
+// each station draws itself when it first shows
+{
+  const st = new URLSearchParams(location.hash.slice(1)).get("station");
+  show(st === "notes" ? NOTES : +st >= 1 && +st <= NOTES ? +st - 1 : 0);
+}
 </script>
 </body>
 </html>
