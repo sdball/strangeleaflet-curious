@@ -388,6 +388,7 @@ h1 { font: 400 1.4rem/1.1 var(--serif); letter-spacing: -0.01em; margin: 0; whit
 .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--zw); }
 
 .say { margin: 0; font-size: .98rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 .say b { font-weight: 700; }
 .say kbd { font-size: .78em; }
 
@@ -571,8 +572,9 @@ dialog.info-box::backdrop { background: var(--shade); }
           <button type="button" class="btn" id="t-random" aria-keyshortcuts="R">Random<kbd>R</kbd></button>
           <button type="button" class="btn" id="t-clear" aria-keyshortcuts="C">Clear<kbd>C</kbd></button>
         </div>
-        <div class="work" id="t-work" aria-live="polite"></div>
-        <p class="say" id="t-note"></p>
+        <div class="work" id="t-work"></div>
+        <p class="say">Every answer is the same distance from 0 as the number it came from, and 90° further round. Nobody told the algebra to turn anything. It turns all on its own, so the guess holds for <span class="v">i</span>. Station 4 shows why.</p>
+        <p class="sr" id="t-said" aria-live="polite"></p>
       </div>
     </section>
 
@@ -1484,18 +1486,24 @@ watch(pi, paintI);
 // ---------- Station 3: check the guess ----------
 
 const pt = new Plane($("planeT"), 3.2);
-const T = { tries: [C(2)] };
+// el is how far into the multiplication's animation the board is, in ms: null while z is being dragged,
+// Infinity once it has played
+const T = { tries: [C(2)], el: Infinity, raf: 0 };
 const T_PICKS = [
   ["1", ONE], ["i", I], ["2", C(2)], ["1 + i", C(1, 1)], ["2 + i", C(2, 1)],
   ["−1 + 2i", C(-1, 2)], ["−2 − i", C(-2, -1)], ["0.5 − 1.5i", C(0.5, -1.5)],
 ];
 const same = (a, b) => Math.abs(a.re - b.re) < 1e-9 && Math.abs(a.im - b.im) < 1e-9;
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+// the multiplication plays in steps: the arrow sweeps a quarter turn from z, iz appears where it points,
+// the line from iz runs back to 0, then the right angle shows
+const T_ARC = 700, T_IZ = 760, T_POP = 220, T_LINE = 1000, T_LINE_LEN = 420, T_ANG = 1480, T_END = 1700;
 
 const hzT = handle(pt, {
   cls: "cz", label: "z", name: "Point z",
   get: () => T.tries[T.tries.length - 1],
-  // grabbing z leaves where it was behind as an earlier try
-  start: () => T.tries.push(T.tries[T.tries.length - 1]),
+  // grabbing z leaves where it was behind as an earlier try, and puts away the answer until it's let go
+  start: () => { stopT(); T.el = null; T.tries.push(T.tries[T.tries.length - 1]); },
   set: (z, how) => { T.tries[T.tries.length - 1] = tidy(pt, z, how); drawT(); },
   end: () => tryT(T.tries.pop()),
 });
@@ -1504,11 +1512,36 @@ function tryT(z) {
   T.tries = T.tries.filter((t) => !same(t, z));
   T.tries.push(z);
   if (T.tries.length > 16) T.tries.shift();
+  playT();
+}
+function stopT() {
+  if (T.raf) cancelAnimationFrame(T.raf);
+  T.raf = 0;
+}
+function playT() {
+  stopT();
+  const settle = () => {
+    T.el = Infinity;
+    T.raf = 0;
+    drawT();
+    const z = T.tries[T.tries.length - 1];
+    $("t-said").textContent = `i times ${cx(z)} is ${cx(mul(I, z))}`;
+  };
+  if (!motionOK()) { settle(); return; }
+  const t0 = performance.now();
+  const frame = (now) => {
+    T.el = now - t0;
+    if (T.el >= T_END) { settle(); return; }
+    drawT();
+    T.raf = requestAnimationFrame(frame);
+  };
+  T.el = 0;
   drawT();
+  T.raf = requestAnimationFrame(frame);
 }
 
-// the working, skipping lines that don't change anything
-function workT(z) {
+// the working, skipping lines that don't change anything. shown is how many lines are out so far
+function workT(z, shown = Infinity) {
   const a = z.re, b = z.im;
   const steps = [
     [`i × (${cx(z)})`, ""],
@@ -1517,15 +1550,13 @@ function workT(z) {
     [`= ${cx(mul(I, z))}`, "tidy up"],
   ];
   const lines = steps.filter(([t], j) => j === 0 || t.slice(2) !== steps[j - 1][0].replace(/^= /, ""));
-  return lines.map(([t, why]) => `<div>${t}${why ? `<span class="why">${why}</span>` : ""}</div>`).join("");
+  return lines.slice(0, shown).map(([t, why]) => `<div>${t}${why ? `<span class="why">${why}</span>` : ""}</div>`).join("");
 }
-const noteT = (n) => `<b>${n} number${n === 1 ? "" : "s"} tried.</b> Every answer is the same distance from 0 as the number it came from, and 90° further round. `
-  + (n < 3 ? "Try a few more." : "Nobody told the algebra to turn anything. It turns all on its own, so the guess holds for <span class=\"v\">i</span>. Station 4 shows why.");
+const workLines = (z) => workT(z).split("<div>").length - 1;
 
 function paintT() {
   if (!pt.measure()) return;
   T.tries[T.tries.length - 1] = keep(pt, T.tries[T.tries.length - 1]);
-  hold($("t-note"), () => [noteT(1), noteT(16)]);
   hold($("t-work"), () => [workT(C(2.55, -1.55))]);
   drawT();
 }
@@ -1534,29 +1565,44 @@ function drawT() {
   if (!pt.W) return;
   const items = [];
   const n = T.tries.length, z = T.tries[n - 1], iz = mul(I, z), k = pt.k;
+  const el = T.el, part = (from, len) => (el == null ? 0 : clamp((el - from) / len, 0, 1));
   // earlier tries, faint
   T.tries.slice(0, -1).forEach((t) => {
     const it = mul(I, t), r = abs(t);
     items.push(...pt.arc(r * k, arg(t) + 0.08, arg(t) + Math.PI / 2 - 0.08, "faint cw", false));
     items.push(pt.dot(t, 3.5, "dot cz"), pt.dot(it, 3.5, "dot cp"));
   });
-  // the latest try
-  const r = abs(z);
-  items.push(pt.circle(r, "orbit"));
-  items.push(pt.line(ZERO, z, "ray cz"), pt.line(ZERO, iz, "ray cp"));
-  if (r > 0.3) {
-    items.push(pt.rightAngle(arg(z), "cw"));
-    items.push(...pt.arc(r * k, arg(z) + 0.1, arg(z) + Math.PI / 2 - 0.1, "cw"));
+  // the latest try: while it's dragged, only the line out to z
+  const r = abs(z), a = arg(z), shown = el != null && el >= T_IZ;
+  if (el != null) items.push(pt.circle(r, "orbit"));
+  items.push(pt.line(ZERO, z, "ray cz"));
+  if (el != null && r > 0.3) {
+    const sweep = ease(part(0, T_ARC));
+    if (sweep > 0) items.push(...pt.arc(r * k, a + 0.1, a + 0.1 + (Math.PI / 2 - 0.2) * sweep, "cw"));
   }
-  items.push(pt.dot(iz, 6, "dot cp"), pt.labOut(iz, "iz", "var cp", 20));
+  if (shown) {
+    const run = ease(part(T_LINE, T_LINE_LEN));
+    if (run > 0) items.push(pt.line(iz, scale(iz, 1 - run), "ray cp"));
+    if (r > 0.3 && el >= T_ANG) {
+      const corner = pt.rightAngle(a, "cw");
+      corner.style.opacity = part(T_ANG, T_END - T_ANG).toFixed(2);
+      items.push(corner);
+    }
+    // iz pops in, a little big, then settles
+    const pop = part(T_IZ, T_POP);
+    items.push(pt.dot(iz, f1(6 + 5 * Math.sin(Math.PI * pop)), "dot cp"), pt.labOut(iz, "iz", "var cp", 20));
+  }
   pt.scene.replaceChildren(...items);
   hzT.place(z, cx(z));
 
-  $("t-work").innerHTML = workT(z);
+  // the working comes out line by line as the arrow sweeps, and the answer with iz
+  const all = workLines(z);
+  $("t-work").innerHTML = workT(z, el == null ? 1 : shown ? all : 1 + Math.floor(part(0, T_IZ) * (all - 1)));
   const w = cxWidth(Math.max(pt.rx, pt.ry));
   $("t-read").innerHTML = rd(`<span class="v">z</span>`, cx(z), { cls: "cz", w, s: lenAt(z) })
-    + rd(`<span class="v">iz</span>`, cx(iz), { cls: "cp", w, s: lenAt(iz) });
-  $("t-note").innerHTML = noteT(n);
+    + (shown
+      ? rd(`<span class="v">iz</span>`, cx(iz), { cls: "cp", w, s: lenAt(iz) })
+      : rd(`<span class="v">iz</span>`, "?", { cls: "cp", w, s: "&nbsp;" }));
   [...$("t-try").children].forEach((btn, j) => btn.setAttribute("aria-pressed", same(T_PICKS[j][1], z)));
 }
 
@@ -2033,6 +2079,7 @@ let current = 0;
 function show(i, { focus = false } = {}) {
   i = (i + SCENES.length) % SCENES.length;
   if (i !== 3 && Q.anim) { stopTurn(); draw1(); }
+  if (i !== 2 && T.raf) { stopT(); T.el = Infinity; drawT(); }
   current = i;
   SCENES.forEach((s, j) => (s.hidden = j !== i));
   TABS.forEach((t, j) => {
