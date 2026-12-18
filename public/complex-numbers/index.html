@@ -418,6 +418,8 @@ h1 { font: 400 1.4rem/1.1 var(--serif); letter-spacing: -0.01em; margin: 0; whit
   text-align: right;
   line-height: 1.45;
 }
+/* every cell as wide as "−sin θ" or "−0.87", so the numbers line up under the symbols and stay put as they change */
+.mat > span { min-width: 6ch; }
 
 .powers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
 .powers span {
