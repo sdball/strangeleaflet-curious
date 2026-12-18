@@ -18,13 +18,12 @@
   --ink: #1D2A21;
   --muted: #536257;
   --edge: #C4D2BA;
-  --rule: rgba(60, 120, 70, .10);
-  --rule-strong: rgba(60, 120, 70, .17);
   --grid: #E1EADA;
   --grid-strong: #C9DABF;
   --axis: #7A8E7D;
   --focus: #B4540A;
-  --pencil: #8A4B12;  /* station labels, angles: a brown pencil */
+  --pencil: #8A4B12;  /* station labels, angles, chosen buttons: a brown pencil */
+  --shade: rgba(20, 35, 25, .5);
 
   /* The six functions, the same colour in every station */
   --sin: #C2362B;
@@ -43,17 +42,12 @@
   --mono: "Red Hat Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #111914; --paper: #17211B; --sheet: #1B261F; --ink: #E4EDE3; --muted: #9DAFA0; --edge: #2E4034;
-    --rule: rgba(120, 200, 140, .045); --rule-strong: rgba(120, 200, 140, .075);
-    --grid: #223128; --grid-strong: #2D4135; --axis: #6C8571; --focus: #FFA45C; --pencil: #E3A563;
+    --grid: #223128; --grid-strong: #2D4135; --axis: #6C8571; --focus: #FFA45C; --pencil: #E3A563; --shade: rgba(0, 0, 0, .6);
     --sin: #FF7A6B; --cos: #6EA8FF; --tan: #6BD27A; --sec: #F2B347; --csc: #D69BFF; --cot: #4FD3D6;
     --walk: #F3C64B; --wood: #C49466; --wall: #2C2722; --brick: #463C33;
     color-scheme: dark;
@@ -61,44 +55,28 @@
 }
 :root[data-theme="dark"] {
   --bg: #111914; --paper: #17211B; --sheet: #1B261F; --ink: #E4EDE3; --muted: #9DAFA0; --edge: #2E4034;
-  --rule: rgba(120, 200, 140, .045); --rule-strong: rgba(120, 200, 140, .075);
-  --grid: #223128; --grid-strong: #2D4135; --axis: #6C8571; --focus: #FFA45C; --pencil: #E3A563;
+  --grid: #223128; --grid-strong: #2D4135; --axis: #6C8571; --focus: #FFA45C; --pencil: #E3A563; --shade: rgba(0, 0, 0, .6);
   --sin: #FF7A6B; --cos: #6EA8FF; --tan: #6BD27A; --sec: #F2B347; --csc: #D69BFF; --cot: #4FD3D6;
   --walk: #F3C64B; --wood: #C49466; --wall: #2C2722; --brick: #463C33;
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: inherit; }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
 body {
   margin: 0;
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--rule-strong) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule-strong) 1px, transparent 1px),
-    linear-gradient(var(--rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
-  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background: var(--bg);
   color: var(--ink);
-  font: 400 1.0625rem/1.6 var(--text);
+  font: 400 1.0625rem/1.55 var(--text);
+  overflow: hidden;
   -webkit-text-size-adjust: 100%;
 }
-/* up to 1240px on a wide screen, so the boards can grow; the prose keeps its own reading width */
-.wrap { max-width: 1240px; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-kbd { font: 500 .85em var(--mono); border: 1px solid var(--edge); border-radius: 4px; padding: 0 .3em; background: var(--paper); }
+kbd { font: 500 .8em var(--mono); border: 1px solid var(--edge); border-radius: 4px; padding: 0 .3em; background: var(--sheet); color: var(--ink); }
 .v { font-style: italic; }
 sub, sup { line-height: 0; }
-
-.back { display: inline-block; color: var(--muted); font-size: .95rem; margin-bottom: 1rem; }
-h1 {
-  font: 400 clamp(2.3rem, 7.5vw, 3.8rem)/1.05 var(--serif);
-  margin: 0 0 .6rem;
-}
-.lede { margin: 0 0 .6rem; max-width: 64ch; }
-.howto { margin: 0 0 1.6rem; color: var(--muted); font-size: .95rem; max-width: 64ch; }
-h2 { font: 400 1.75rem/1.2 var(--serif); margin: 0 0 .75rem; }
 
 .csin { color: var(--sin); }
 .ccos { color: var(--cos); }
@@ -110,51 +88,213 @@ h2 { font: 400 1.75rem/1.2 var(--serif); margin: 0 0 .75rem; }
 .cink { color: var(--ink); }
 .cpen { color: var(--pencil); }
 
-/* ---------- Panels ---------- */
-.panel {
+/* ---------- The frame: a bar of stations over one full-screen station ---------- */
+.app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .9rem;
+  padding: .45rem .8rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--edge);
+}
+.back { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-size: .92rem; text-decoration: none; }
+.back:hover { color: var(--ink); text-decoration: underline; }
+.back .short { display: none; }
+h1 { font: 400 1.35rem/1.1 var(--serif); margin: 0; white-space: nowrap; }
+.tabs { display: flex; gap: .25rem; flex: 1; justify-content: center; min-width: 0; }
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 42px;
+  min-width: 42px;
+  padding: 0 .7rem 0 .4rem;
+  font: 600 .95rem var(--text);
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabs button:hover { color: var(--ink); border-color: var(--edge); }
+.tabs .n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: 500 .85rem var(--mono);
+}
+.tabs button[aria-selected="true"] { color: var(--paper); background: var(--pencil); border-color: var(--pencil); }
+@media (max-width: 1080px) {
+  /* the stations get a row of their own, and only the chosen one shows its name */
+  .tabs { order: 3; flex-basis: 100%; justify-content: space-between; gap: .15rem; }
+  .tabs button { padding: 0; justify-content: center; }
+  .tabs button .t { display: none; }
+  .tabs button[aria-selected="true"] { padding: 0 .75rem 0 .35rem; }
+  .tabs button[aria-selected="true"] .t { display: inline; }
+}
+@media (max-width: 480px) {
+  .bar { padding: .3rem .55rem .4rem; gap: .1rem .6rem; }
+  .back .long { display: none; }
+  .back .short { display: inline; }
+  h1 { font-size: 1.2rem; }
+  /* numbers only: the station's name is right under the bar */
+  .tabs button[aria-selected="true"] { padding: 0; }
+  .tabs button[aria-selected="true"] .t { display: none; }
+}
+
+/* ---------- A station ---------- */
+.stage { position: relative; min-height: 0; }
+.scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "head head" "screen tray";
+  gap: .6rem .8rem;
+  padding: .7rem .9rem .9rem;
+}
+.scene-head { grid-area: head; display: flex; align-items: center; gap: .3rem .7rem; flex-wrap: wrap; min-width: 0; }
+.scene-head h2 { font: 400 1.6rem/1.15 var(--serif); margin: 0; }
+.scene-head .station { font: 500 .78rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); }
+.hint { margin: 0; color: var(--muted); font-size: .95rem; }
+.info {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 .7rem 0 .35rem;
+  font: 600 .92rem var(--text);
+  color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--edge);
-  border-top: 4px solid var(--pencil);
-  border-radius: 4px 4px 10px 10px;
-  padding: 1.1rem 1.2rem 1.25rem;
-  margin-bottom: 1.6rem;
-  box-shadow: 0 1px 0 rgba(0,0,0,.03), 0 16px 30px -26px rgba(20,50,30,.6);
+  border-radius: 999px;
+  cursor: pointer;
 }
-.station { font: 500 .78rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); margin: 0 0 .1rem; }
-.panel-head h2 { margin: 0; }
-.panel-head p { margin: .35rem 0 0; max-width: 68ch; }
-
-.split {
+.info:hover { border-color: var(--pencil); }
+.info .i {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--pencil);
+  color: var(--paper);
+  font: italic 600 1rem/1 var(--text);
+}
+/* the screen: the readings across the top, the board under them */
+.screen {
+  grid-area: screen;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem 1.5rem;
+  padding: .5rem .9rem .45rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--edge);
+}
+.rd { display: grid; line-height: 1.2; padding: .1rem .35rem; margin: 0 -.35rem; border-radius: 6px; transition: opacity .2s; }
+.rd .k { font: 500 .82rem var(--mono); color: var(--muted); }
+.rd[class*=" c"] .k { color: currentColor; }
+.rd .n { font: 500 1.55rem var(--mono); color: var(--ink); white-space: nowrap; }
+.rd .n.num { min-width: 6.2ch; }
+/* when a line or triangle is picked, its readings light up and the rest step back */
+.rd.hot { background: color-mix(in srgb, var(--walk) 24%, transparent); }
+.rd.faded { opacity: .45; }
+.area { position: relative; flex: 1; min-height: 0; }
+.tray {
+  grid-area: tray;
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
-  /* the board's column grows with the window, from 420px up to 600px */
-  grid-template-columns: minmax(0, clamp(420px, 52%, 600px)) minmax(0, 1fr);
-  gap: 1rem 1.5rem;
-  margin-top: 1rem;
-  align-items: start;
+  gap: .8rem;
+  align-content: start;
+  padding: .9rem;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overscroll-behavior: contain;
+  grid-template-columns: minmax(0, 1fr);
 }
-.split.wide { grid-template-columns: minmax(0, clamp(560px, 62%, 720px)) minmax(0, 1fr); }
-@media (max-width: 820px) { .split, .split.wide { grid-template-columns: minmax(0, 1fr); } }
-.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; align-content: start; min-width: 0; }
-.full { margin-top: 1rem; }
+@media (max-width: 760px) and (min-height: 521px), (max-aspect-ratio: 4/5) {
+  /* a phone, or any tall window: the controls sit right under the screen */
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "head" "screen" "tray";
+    gap: .45rem;
+    padding: .45rem .5rem .5rem;
+  }
+  .tray { max-height: 36dvh; padding: .7rem .75rem; gap: .6rem; }
+  .scene-head h2 { font-size: 1.3rem; }
+  .scene-head .station { display: none; }
+  .hint { flex-basis: 100%; font-size: .9rem; line-height: 1.35; }
+  .info { padding: 0; width: 40px; justify-content: center; }
+  .info .l { display: none; }
+  .readings { gap: .05rem .8rem; padding: .35rem .65rem .3rem; }
+  .rd .k { font-size: .72rem; }
+  .rd .n { font-size: 1rem; }
+  .rd .n.num { min-width: 6ch; }
+  /* the wave is a wide strip: give it just the height it needs, and the rest to the controls */
+  #scene-6 { grid-template-rows: auto auto minmax(0, 1fr); }
+  #scene-6 .area { flex: none; aspect-ratio: var(--ar6, 3); }
+  #scene-6 .tray { max-height: none; align-self: start; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  /* a phone on its side: one short bar, and every bit of height for the board */
+  .bar { flex-wrap: nowrap; padding: .2rem .6rem; gap: .6rem; }
+  .tabs { order: 0; flex-basis: auto; justify-content: center; }
+  .back .long { display: none; }
+  .back .short { display: inline; }
+  h1 { font-size: 1.1rem; }
+  .scene { grid-template-columns: minmax(0, 1fr) 17rem; gap: .35rem .5rem; padding: .3rem .5rem .4rem; }
+  .scene-head .station, .hint { display: none; }
+  .scene-head h2 { font-size: 1.15rem; }
+  .info { padding: 0; width: 40px; justify-content: center; }
+  .info .l { display: none; }
+  .tray { padding: .6rem; gap: .5rem; }
+  .readings { gap: 0 1rem; padding: .25rem .6rem; }
+  .rd .k { font-size: .72rem; }
+  .rd .n { font-size: 1.05rem; }
+}
 
 /* ---------- Boards ---------- */
 .board {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
-  margin: 0 auto;
-  background: var(--sheet);
-  border: 1px solid var(--edge);
-  border-radius: 8px;
+  height: 100%;
   -webkit-user-select: none;
   user-select: none;
-  touch-action: pan-y;
+  /* nothing scrolls under a board, so a finger can drag anywhere on it */
+  touch-action: none;
+  /* --u scales the labels: smaller on a phone, a little bigger on a big screen */
+  --u: 1;
 }
-#board1 { aspect-ratio: 420 / 400; }
-#board2 { aspect-ratio: 580 / 380; }
-#board3 { aspect-ratio: 360 / 420; }
-#board4, #board5 { aspect-ratio: 1 / 1; }
-#board6 { aspect-ratio: 820 / 270; }
 
 .board .grid { stroke: var(--grid); stroke-width: 1; }
 .board .grid.strong { stroke: var(--grid-strong); }
@@ -169,11 +309,11 @@ h2 { font: 400 1.75rem/1.2 var(--serif); margin: 0 0 .75rem; }
 .board .corner { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-opacity: .7; }
 .board .head { fill: currentColor; }
 .board .qfill { fill: var(--walk); fill-opacity: .12; }
-.board .quad { fill: var(--muted); font: italic 400 22px var(--serif); text-anchor: middle; dominant-baseline: central; }
-.board .tick-lab { fill: var(--muted); font: 400 15px var(--mono); dominant-baseline: central; }
+.board .quad { fill: var(--muted); font: italic 400 calc(22px * var(--u)) var(--serif); text-anchor: middle; dominant-baseline: central; }
+.board .tick-lab { fill: var(--muted); font: 400 calc(15px * var(--u)) var(--mono); dominant-baseline: central; }
 .board .lab {
   fill: currentColor;
-  font: 500 17px var(--mono);
+  font: 500 calc(17px * var(--u)) var(--mono);
   dominant-baseline: central;
   paint-order: stroke;
   stroke: var(--sheet);
@@ -181,10 +321,8 @@ h2 { font: 400 1.75rem/1.2 var(--serif); margin: 0 0 .75rem; }
   stroke-linejoin: round;
   pointer-events: none;
 }
-.board .lab.var { font: italic 400 20px var(--text); }
+.board .lab.var { font: italic 400 calc(20px * var(--u)) var(--text); }
 .board .th { font-family: var(--text); font-style: italic; font-size: 1.1em; }
-.board.small .lab { font-size: 20px; }
-.board.small .tick-lab { font-size: 19px; }
 
 /* the ladder */
 .board .wall { fill: var(--wall); }
@@ -215,6 +353,17 @@ h2 { font: 400 1.75rem/1.2 var(--serif); margin: 0 0 .75rem; }
 .handle:hover .halo { opacity: .45; }
 .handle:focus-visible .halo, .handle.drag .halo { opacity: 1; }
 
+/* ---------- Station 5's six circles ---------- */
+/* in place of the big board: three across and two down, or two across on a tall screen. each column is one triangle */
+.minis { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: .5rem; }
+.minis.tall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); grid-auto-flow: column; }
+.mini { margin: 0; background: var(--sheet); min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; transition: opacity .2s; }
+.mini .box { position: relative; flex: 1; min-height: 0; }
+.mini figcaption { padding: .15rem .3rem .25rem; text-align: center; font: 500 .85rem/1.3 var(--mono); border-top: 1px solid var(--edge); background: var(--paper); }
+.mini figcaption small { display: block; font: 400 .8rem/1.25 var(--text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini.hot { border-color: var(--walk); box-shadow: 0 0 0 2px color-mix(in srgb, var(--walk) 55%, transparent); }
+.mini.faded { opacity: .45; }
+
 /* ---------- Controls ---------- */
 .btn {
   font: 600 1rem var(--text);
@@ -228,20 +377,21 @@ h2 { font: 400 1.75rem/1.2 var(--serif); margin: 0 0 .75rem; }
   cursor: pointer;
 }
 .btn:hover { border-color: var(--pencil); }
+.btn kbd { margin-left: .4em; }
 
-.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; }
 .chips button {
   font: 500 .9rem var(--mono);
   color: var(--muted);
   background: var(--paper);
   border: 1px solid var(--edge);
   border-radius: 999px;
-  padding: 0 .85rem;
+  padding: 0 .75rem;
   min-height: 40px;
-  min-width: 44px;
+  min-width: 40px;
   cursor: pointer;
 }
-.chips button:hover { border-color: var(--pencil); }
+.chips button:hover { border-color: var(--pencil); color: var(--ink); }
 .chips button[aria-pressed="true"] { color: var(--paper); background: var(--pencil); border-color: var(--pencil); }
 .chips .th { font-family: var(--text); font-style: italic; }
 /* a button per function, in its line's colour, so the row doubles as the legend */
@@ -256,128 +406,75 @@ h2 { font: 400 1.75rem/1.2 var(--serif); margin: 0 0 .75rem; }
   color: var(--muted);
   background: var(--paper);
   border: 0;
-  padding: .4rem .9rem;
+  padding: .35rem .8rem;
   min-height: 44px;
   cursor: pointer;
 }
 .seg button + button { border-left: 1px solid var(--edge); }
 .seg button[aria-pressed="true"] { background: var(--pencil); color: var(--paper); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
 .row > .lbl { font-size: .95rem; color: var(--muted); }
 
 .slider { display: flex; align-items: center; gap: .6rem; }
 .slider label { font-size: .95rem; color: var(--muted); white-space: nowrap; }
 .slider input { flex: 1; min-width: 0; margin: 0; accent-color: var(--pencil); height: 40px; }
 .slider output { font: 500 .95rem var(--mono); white-space: nowrap; min-width: 3rem; text-align: right; }
-.check { display: inline-flex; align-items: center; gap: .55rem; font-size: .95rem; min-height: 44px; cursor: pointer; margin-right: 1rem; }
-.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--pencil); }
 
-/* ---------- Readouts ---------- */
-.pair { margin: 0; display: grid; gap: .45rem; }
-.pair > div { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); align-items: baseline; gap: .7rem; }
-.pair dt { font: 500 .85rem var(--mono); text-align: right; }
-/* low specificity, so a dt's function colour class wins */
-:where(.pair) dt { color: var(--muted); }
-.pair dd { margin: 0; font: 500 .95rem var(--mono); overflow-wrap: anywhere; }
-.pair dd small { display: block; font: 400 .9rem var(--text); color: var(--muted); }
-
+.say { margin: 0; font-size: 1rem; }
 .work {
-  font: 500 .95rem/1.7 var(--mono);
+  font: 500 .9rem/1.65 var(--mono);
   background: var(--sheet);
   border: 1px solid var(--edge);
   border-radius: 8px;
-  padding: .5rem .75rem;
+  padding: .45rem .7rem;
   margin: 0;
   overflow-x: auto;
 }
-.work div { white-space: nowrap; }
+.work > div { white-space: pre; }
 .work .id { padding: 0 .4rem; margin: 0 -.4rem; border-radius: 6px; }
-/* when a line or triangle is picked, its readouts light up and the rest step back */
-.pair > div.hot, .work .id.hot { background: color-mix(in srgb, var(--walk) 24%, transparent); }
-.pair > div.hot { padding: .15rem .4rem; margin: 0 -.4rem; border-radius: 6px; }
-.pair > div.faded, .work .id.faded { opacity: .45; }
+.work .id.hot { background: color-mix(in srgb, var(--walk) 24%, transparent); }
+.work .id.faded { opacity: .45; }
 
 .table-wrap { overflow-x: auto; border: 1px solid var(--edge); border-radius: 8px; background: var(--sheet); }
-table.signs { border-collapse: collapse; font: 400 .92rem var(--mono); width: 100%; }
-.signs th, .signs td { padding: .3rem .6rem; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--edge); }
+table.signs { border-collapse: collapse; font: 400 .9rem var(--mono); width: 100%; }
+.signs th, .signs td { padding: .25rem .55rem; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--edge); }
 .signs tr:last-child th, .signs tr:last-child td { border-bottom: 0; }
 .signs th { font: 600 .9rem var(--text); text-align: left; }
 .signs thead th { font: 500 .8rem var(--mono); color: var(--muted); text-align: center; }
 .signs thead th:first-child { text-align: left; }
 .signs tr.hot { background: color-mix(in srgb, var(--walk) 22%, transparent); }
-.signs small { display: block; font: 400 .78rem var(--mono); color: var(--muted); }
+.signs small { display: block; font: 400 .76rem var(--mono); color: var(--muted); }
 
-.note { margin: 0; font-size: .97rem; }
-.small-note { margin: 0; font-size: .9rem; color: var(--muted); }
+/* ---------- Notes, and the info window ---------- */
+.prose-scene { position: absolute; inset: 0; overflow-y: auto; padding: 1.2rem 1.1rem 3rem; }
+.prose { max-width: 68ch; margin: 0 auto; }
+.prose h2 { font: 400 1.75rem/1.2 var(--serif); margin: 2.2rem 0 .6rem; }
+.prose section:first-child h2 { margin-top: 0; }
+.prose .howto { color: var(--muted); font-size: .97rem; }
+.prose li { margin-bottom: .7rem; }
+.prose .sources { color: var(--muted); font-size: .93rem; }
+.prose .sources h2 { color: var(--ink); }
 
-/* ---------- Prose ---------- */
-.notes { max-width: 68ch; margin-top: 2.4rem; }
-.notes li { margin-bottom: .7rem; }
-.sources { max-width: 68ch; margin-top: 2.4rem; color: var(--muted); font-size: .93rem; }
-.sources h2 { color: var(--ink); }
-.sources li { margin-bottom: .5rem; }
-
-/* ---------- Station 5's six circles ---------- */
-/* under the board, two rows of three: each column is one of the three triangles */
-.split.has-minis { grid-template-areas: "board side" "minis side"; grid-template-rows: auto 1fr; }
-.split.has-minis > .board-box, .split.has-minis > #board5 { grid-area: board; }
-/* the six circles share the board's column, so the board stays put rather than sticking and sliding over them */
-.split.has-minis > .board-box { position: static; }
-.split.has-minis > .side { grid-area: side; }
-.split.has-minis > .minis { grid-area: minis; }
-/* on a phone the controls come first, right under the board, and the six circles after them */
-@media (max-width: 820px) { .split.has-minis { grid-template-areas: "board" "side" "minis"; grid-template-rows: none; } }
-.minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
-.mini { margin: 0; min-width: 0; transition: opacity .2s; }
-.mini .board { aspect-ratio: 1 / 1; }
-.mini figcaption { margin-top: .25rem; text-align: center; font: 500 .9rem/1.35 var(--mono); }
-/* one line each for the name and the value, so a longer number never adds a line */
-.mini figcaption > span { display: block; white-space: nowrap; }
-.mini figcaption small { display: block; font: 400 .85rem/1.3 var(--text); color: var(--muted); }
-@media (max-width: 480px) { .mini figcaption { font-size: .8rem; } .mini figcaption small { font-size: .78rem; } }
-/* when a line or triangle is picked, its circles light up and the rest step back */
-.mini.hot .board { border-color: var(--walk); box-shadow: 0 0 0 2px color-mix(in srgb, var(--walk) 55%, transparent); }
-.mini.faded { opacity: .45; }
-
-/* ---------- Bigger boards ---------- */
-/* the board and, on a wide screen, a button under it that hides the controls and gives the board the whole panel */
-.board-box { display: grid; gap: .4rem; min-width: 0; }
-.board-box:has(> #board3) { width: 100%; max-width: 460px; justify-self: center; }
-.grow { display: none; }
-@media (min-width: 821px) {
-  .grow {
-    display: grid;
-    place-items: center;
-    justify-self: end;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    color: var(--muted);
-    background: var(--paper);
-    border: 1px solid var(--edge);
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  .grow:hover { color: var(--ink); border-color: var(--pencil); }
-  .grow[aria-pressed="true"] { color: var(--paper); background: var(--pencil); border-color: var(--pencil); }
-  .grow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .grow .in, .grow[aria-pressed="true"] .out { display: none; }
-  .grow[aria-pressed="true"] .in { display: inline; }
-  /* the board stays in view while the controls and readouts beside it scroll past */
-  .split > .board-box { position: sticky; top: 1rem; }
-  /* enlarged, the station spreads past the page's column to nearly the whole window */
-  .panel:has(> .split.big) { --bw: min(1640px, 100vw - 2rem); width: var(--bw); margin-left: calc((100% - var(--bw)) / 2); }
-  /* the board is as tall as the window allows, and the controls and readouts keep their place beside it */
-  .split.big { grid-template-columns: minmax(0, calc((100dvh - 5.5rem) * var(--ar))) minmax(18rem, 26rem); justify-content: center; }
-  .split.big .board-box, .split.big .board-box:has(> #board3) { width: 100%; max-width: none; }
+dialog.info-box {
+  width: min(42rem, 100vw - 1.5rem);
+  max-height: min(86dvh, 54rem);
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .5);
 }
+dialog.info-box::backdrop { background: var(--shade); }
+.info-inner { padding: 1.1rem 1.3rem 1.3rem; }
+.info-inner header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+.info-inner h2 { font: 400 1.6rem/1.2 var(--serif); margin: .3rem 0 0; }
+.info-inner .station { display: block; font: 500 .78rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); }
+.info-inner p { margin: 0 0 .8rem; }
+.close { flex: none; font-size: .9rem; min-height: 40px; }
 
-@media (max-width: 480px) {
-  .panel { padding: 1rem .85rem 1.1rem; }
-  .pair > div { grid-template-columns: 4.6rem minmax(0, 1fr); gap: .5rem; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .handle .halo, .board .fn, .mini { transition: none; }
+  .handle .halo, .board .fn, .mini, .rd { transition: none; }
 }
 </style>
 <script>
@@ -404,173 +501,252 @@ table.signs { border-collapse: collapse; font: 400 .92rem var(--mono); width: 10
         async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <a class="back" href="/">The Cabinet of Curios</a>
-  <h1>Circles and Triangles</h1>
-  <p class="lede">Draw a circle with a radius of 1 and fit a right triangle inside it, with its long side along the radius. Turn the radius and the other two sides change length. Those lengths are the sine and the cosine, and the same circle gives four more: tangent, secant, cosecant, and cotangent. Turn all the way round and the triangle unrolls into a wave.</p>
-  <p class="howto">Drag the point <span class="v">P</span> round each circle, or Tab to it and use the arrow keys: each press turns 1°, and <kbd>Shift</kbd> turns 15°. Every button and slider works from the keyboard too. On a wide screen, the button under each board spreads the station across the window and enlarges the board.</p>
+<div class="app">
+  <header class="bar">
+    <a class="back" href="/"><span class="long">The Cabinet of Curios</span><span class="short" aria-hidden="true">Cabinet</span></a>
+    <h1>Circles and Triangles</h1>
+    <nav class="tabs" role="tablist" aria-label="Stations" id="tabs">
+      <button type="button" role="tab" id="tab-1" aria-controls="scene-1"><span class="n">1</span><span class="t">Triangle</span></button>
+      <button type="button" role="tab" id="tab-2" aria-controls="scene-2"><span class="n">2</span><span class="t">Any size</span></button>
+      <button type="button" role="tab" id="tab-3" aria-controls="scene-3"><span class="n">3</span><span class="t">Tangent</span></button>
+      <button type="button" role="tab" id="tab-4" aria-controls="scene-4"><span class="n">4</span><span class="t">All round</span></button>
+      <button type="button" role="tab" id="tab-5" aria-controls="scene-5"><span class="n">5</span><span class="t">Other three</span></button>
+      <button type="button" role="tab" id="tab-6" aria-controls="scene-6"><span class="n">6</span><span class="t">Unroll</span></button>
+      <button type="button" role="tab" id="tab-7" aria-controls="scene-7"><span class="n" aria-hidden="true">≡</span><span class="t">Notes</span></button>
+    </nav>
+  </header>
 
-  <!-- 1. A triangle in a circle -->
-  <section class="panel" aria-labelledby="s1-h">
-    <div class="panel-head">
-      <p class="station">Station 1</p>
-      <h2 id="s1-h">A triangle in a circle</h2>
-      <p>Draw a circle of radius 1 around a point <span class="v">O</span>. Put a point <span class="v">P</span> on it, turned an angle <span class="v">θ</span> (the Greek letter theta) up from the x-axis. Drop a line straight down from <span class="v">P</span> to the x-axis and you have a right triangle: one corner is square, and the long side, the radius, is 1. <b>The sine of <span class="v">θ</span>, written sin <span class="v">θ</span>, is the triangle's height. The cosine, cos <span class="v">θ</span>, is its width.</b> Together they say where <span class="v">P</span> is: cos <span class="v">θ</span> across and sin <span class="v">θ</span> up.</p>
-    </div>
-    <div class="split">
-      <svg class="board" id="board1" role="group" aria-label="A quarter circle of radius 1 with a right triangle inside: the radius to P, the height sin theta, and the width cos theta"></svg>
-      <div class="side">
-        <div class="chips" id="s1-presets" role="group" aria-label="Set the angle to"></div>
-        <dl class="pair" id="s1-out"></dl>
-        <p class="note" id="s1-note" aria-live="polite"></p>
+  <main class="stage">
+    <!-- 1. A triangle in a circle -->
+    <section class="scene" id="scene-1" role="tabpanel" aria-labelledby="s1-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 1</span>
+        <h2 id="s1-h">A triangle in a circle</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Drag <span class="v">P</span> round the circle.</p>
       </div>
-    </div>
-  </section>
+      <div class="screen">
+        <div class="readings" id="s1-read"></div>
+        <div class="area"><svg class="board" id="board1" role="group" aria-label="A quarter circle of radius 1 with a right triangle inside: the radius to P, the height sin theta, and the width cos theta"></svg></div>
+      </div>
+      <div class="tray">
+        <p class="say" id="s1-note" aria-live="polite"></p>
+        <div class="chips" id="s1-presets" role="group" aria-label="Set the angle to"></div>
+      </div>
+    </section>
 
-  <!-- 2. Any size -->
-  <section class="panel" aria-labelledby="s2-h">
-    <div class="panel-head">
-      <p class="station">Station 2</p>
-      <h2 id="s2-h">Any size</h2>
-      <p>Most right triangles don't have a long side of 1. A ladder leaning on a wall makes one with the ladder as its long side, called the <b>hypotenuse</b>. It's Station 1's triangle scaled up by the ladder's length <span class="v">L</span>, so <b>each side is <span class="v">L</span> times as long</b>. The top reaches <span class="v">L</span> × sin <span class="v">θ</span> up the wall, and the foot stands <span class="v">L</span> × cos <span class="v">θ</span> out from it.</p>
-      <p>Divide back and you get the way sine and cosine are usually taught. The <i>opposite</i> side is across from <span class="v">θ</span>, the <i>adjacent</i> side runs alongside it, and sin <span class="v">θ</span> = opposite ÷ hypotenuse, cos <span class="v">θ</span> = adjacent ÷ hypotenuse. Drag the foot of the ladder, or change its length. Station 3 takes the third ratio, opposite ÷ adjacent.</p>
-    </div>
-    <div class="split wide">
-      <svg class="board" id="board2" role="group" aria-label="A ladder leaning on a wall, with its height up the wall, and the distance from its foot to the wall"></svg>
-      <div class="side">
+    <!-- 2. Any size -->
+    <section class="scene" id="scene-2" role="tabpanel" aria-labelledby="s2-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 2</span>
+        <h2 id="s2-h">Any size</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Drag the foot of the ladder, or change its length.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="s2-read"></div>
+        <div class="area"><svg class="board" id="board2" role="group" aria-label="A ladder leaning on a wall, with its height up the wall, and the distance from its foot to the wall"></svg></div>
+      </div>
+      <div class="tray">
+        <p class="say" id="s2-note" aria-live="polite"></p>
         <div class="slider">
           <label for="s2-len">Ladder length</label>
           <input type="range" id="s2-len" min="1" max="6" step="0.5" value="4">
           <output id="s2-lenOut" for="s2-len"></output>
         </div>
         <div class="chips" id="s2-presets" role="group" aria-label="Lean the ladder at"></div>
-        <dl class="pair" id="s2-out"></dl>
-        <p class="note" id="s2-note" aria-live="polite"></p>
+        <div class="work" id="s2-work"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 3. The tangent line -->
-  <section class="panel" aria-labelledby="s3-h">
-    <div class="panel-head">
-      <p class="station">Station 3</p>
-      <h2 id="s3-h">The tangent line</h2>
-      <p>Draw a line straight up through the point where the circle crosses the x-axis. It touches the circle there without crossing it, so it's called a <b>tangent line</b>, from the Latin for touching. Carry the radius on past <span class="v">P</span> until it meets that line. The height where they meet is the <b>tangent of <span class="v">θ</span></b>, tan <span class="v">θ</span>. The big triangle under it is the small one scaled up until its width is 1, so <b>tan <span class="v">θ</span> = sin <span class="v">θ</span> ÷ cos <span class="v">θ</span></b>, which is opposite ÷ adjacent. It's also the slope of the radius: how far it climbs for every 1 across.</p>
-    </div>
-    <div class="split">
-      <svg class="board" id="board3" role="group" aria-label="A quarter circle with a vertical tangent line at 1. The radius, carried on past P, meets the tangent line at height tan theta"></svg>
-      <div class="side">
+    <!-- 3. The tangent line -->
+    <section class="scene" id="scene-3" role="tabpanel" aria-labelledby="s3-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 3</span>
+        <h2 id="s3-h">The tangent line</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Drag <span class="v">P</span> and follow the radius out.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="s3-read"></div>
+        <div class="area"><svg class="board" id="board3" role="group" aria-label="A quarter circle with a vertical tangent line at 1. The radius, carried on past P, meets the tangent line at height tan theta"></svg></div>
+      </div>
+      <div class="tray">
+        <p class="say" id="s3-note" aria-live="polite"></p>
         <div class="chips" id="s3-presets" role="group" aria-label="Set the angle to"></div>
-        <dl class="pair" id="s3-out"></dl>
-        <p class="note" id="s3-note" aria-live="polite"></p>
+        <div class="work" id="s3-work"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 4. All the way round -->
-  <section class="panel" aria-labelledby="s4-h">
-    <div class="panel-head">
-      <p class="station">Station 4</p>
-      <h2 id="s4-h">All the way round</h2>
-      <p>Station 1 stopped at 90°. Keep turning and <span class="v">P</span>'s width and height can point the other way. Count them like coordinates: a width to the left of the y-axis is negative, and so is a height below the x-axis. Then <b>(cos <span class="v">θ</span>, sin <span class="v">θ</span>) is exactly where <span class="v">P</span> is</b>, at any angle. The triangle inside is always a first-quarter triangle, flipped or turned, so the sizes repeat and only the signs change. Its two short sides and the radius make a right triangle, so <b>Pythagoras says sin² <span class="v">θ</span> + cos² <span class="v">θ</span> = 1</b> at every angle, where sin² <span class="v">θ</span> means (sin <span class="v">θ</span>)².</p>
-    </div>
-    <div class="split">
-      <svg class="board" id="board4" role="group" aria-label="A whole circle of radius 1 in four quarters, with P anywhere on it and the triangle from P to the x-axis"></svg>
-      <div class="side">
+    <!-- 4. All the way round -->
+    <section class="scene" id="scene-4" role="tabpanel" aria-labelledby="s4-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 4</span>
+        <h2 id="s4-h">All the way round</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Take <span class="v">P</span> all the way round.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="s4-read"></div>
+        <div class="area"><svg class="board" id="board4" role="group" aria-label="A whole circle of radius 1 in four quarters, with P anywhere on it and the triangle from P to the x-axis"></svg></div>
+      </div>
+      <div class="tray">
+        <p class="say" id="s4-note" aria-live="polite"></p>
         <div class="chips" id="s4-presets" role="group" aria-label="Set the angle to"></div>
-        <dl class="pair" id="s4-out"></dl>
+        <div class="work" id="s4-work"></div>
         <div class="table-wrap"><table class="signs" id="s4-table"></table></div>
-        <p class="note" id="s4-note" aria-live="polite"></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 5. The other three -->
-  <section class="panel" aria-labelledby="s5-h">
-    <div class="panel-head">
-      <p class="station">Station 5</p>
-      <h2 id="s5-h">The other three</h2>
-      <p>Station 3's tangent line stood upright at <span class="v">x</span> = 1. Add a second one lying flat along the top of the circle, at <span class="v">y</span> = 1, and carry the line through <span class="v">O</span> and <span class="v">P</span> on until it meets both: the upright line at a point <span class="v">T</span> and the flat one at a point <span class="v">C</span>. That one picture holds six functions. tan <span class="v">θ</span> is the height of <span class="v">T</span>, as in Station 3, and the <b>cotangent</b>, cot <span class="v">θ</span>, is how far along the flat line <span class="v">C</span> is. The <b>secant</b>, sec <span class="v">θ</span>, is the distance from <span class="v">O</span> out to <span class="v">T</span>, and the <b>cosecant</b>, csc <span class="v">θ</span>, the distance from <span class="v">O</span> out to <span class="v">C</span>. Each new one is a ratio of the first three: <b>sec <span class="v">θ</span> = 1 ÷ cos <span class="v">θ</span>, csc <span class="v">θ</span> = 1 ÷ sin <span class="v">θ</span>, and cot <span class="v">θ</span> = cos <span class="v">θ</span> ÷ sin <span class="v">θ</span></b>.</p>
-      <p>They come as three right triangles, each with a side of 1: sin and cos with the radius, tan and sec with the x-axis from <span class="v">O</span> to 1, and cot and csc with the y-axis from <span class="v">O</span> to 1. Pick a triangle, or a single line, to pick it out, and press <b>P's quarter</b> to zoom in on the quarter of the circle <span class="v">P</span> is in. Then take <span class="v">P</span> all the way round. There's a tangent line on every side of the circle, and the line through <span class="v">O</span> and <span class="v">P</span> always meets the two on <span class="v">P</span>'s side. On the left the run from <span class="v">O</span> to the upright line is −1, and below the x-axis the rise to the flat line is −1, so the signs work the way Station 4's did: sec <span class="v">θ</span> takes the sign of cos <span class="v">θ</span>, csc <span class="v">θ</span> the sign of sin <span class="v">θ</span>, and tan <span class="v">θ</span> and cot <span class="v">θ</span>, a rise over a run, are negative when exactly one of the two is.</p>
-      <p>Under the board, each of the six lines has a circle of its own, with its triangle shaded and its partner drawn faintly. <span class="v">P</span> turns on all seven at once, so you can drag it on any of them.</p>
-    </div>
-    <div class="split has-minis">
-      <svg class="board" id="board5" role="group" aria-label="A whole circle with upright tangent lines at x equals 1 and minus 1 and flat ones at y equals 1 and minus 1. The line through O and P, carried on past P, meets the two on P's side, marking out sine, cosine, tangent, secant, cosecant, and cotangent"></svg>
-      <div class="side">
-        <div class="row">
-          <span class="lbl">Show</span>
-          <div class="seg" role="group" aria-label="Show" id="s5-view"></div>
+    <!-- 5. The other three -->
+    <section class="scene" id="scene-5" role="tabpanel" aria-labelledby="s5-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 5</span>
+        <h2 id="s5-h">The other three</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Pick a triangle, then take <span class="v">P</span> round.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="s5-read"></div>
+        <div class="area">
+          <svg class="board" id="board5" role="group" aria-label="A whole circle with upright tangent lines at x equals 1 and minus 1 and flat ones at y equals 1 and minus 1. The line through O and P, carried on past P, meets the two on P's side, marking out sine, cosine, tangent, secant, cosecant, and cotangent"></svg>
+          <div class="minis" id="s5-minis" role="group" aria-label="Each of the six lines on a circle of its own" hidden></div>
         </div>
+      </div>
+      <div class="tray">
+        <p class="say" id="s5-note" aria-live="polite"></p>
         <div class="chips" id="s5-pairs" role="group" aria-label="Show a triangle"></div>
         <div class="chips fnchips" id="s5-pick" role="group" aria-label="Show one line"></div>
-        <div class="chips" id="s5-presets" role="group" aria-label="Set the angle to"></div>
-        <dl class="pair" id="s5-out"></dl>
         <div class="work" id="s5-work"></div>
-        <p class="note" id="s5-note" aria-live="polite"></p>
-      </div>
-      <div class="minis" id="s5-minis" role="group" aria-label="Each of the six lines on a circle of its own"></div>
-    </div>
-  </section>
-
-  <!-- 6. Unroll the circle -->
-  <section class="panel" aria-labelledby="s6-h">
-    <div class="panel-head">
-      <p class="station">Station 6</p>
-      <h2 id="s6-h">Unroll the circle</h2>
-      <p>Back to sine. Walk <span class="v">P</span> round the circle and carry its height across to a graph. The graph uses the same scale as the circle, so when <span class="v">P</span> has walked some distance round, the graph has moved that same distance to the right: the circle is unrolled flat. The height traces a wave, the <b>sine wave</b>.</p>
-      <p>That walk is a better way to measure an angle than degrees. <b>An angle in radians is how far you walk round a circle of radius 1.</b> A whole turn is the whole way round, 2π ≈ 6.283, so 360° is 2π radians, 180° is π, and 90° is π/2. Press <b>Radians</b> to switch. Then pick any of the six functions to graph it, and the circle shows its line as Station 5 drew it. cos <span class="v">θ</span> is the same wave a quarter turn ahead, and the other four shoot off wherever the number they divide by, cos <span class="v">θ</span> or sin <span class="v">θ</span>, is 0.</p>
-    </div>
-    <div class="full">
-      <svg class="board" id="board6" role="group" aria-label="A circle beside a graph. P's height is carried across to the graph, where it traces the sine wave, the walk round the circle is laid out along the graph's axis, and any of the six functions can be graphed, with its line drawn on the circle"></svg>
-    </div>
-    <div class="split wide">
-      <div class="side">
         <div class="row">
-          <span class="lbl">Measure in</span>
+          <div class="seg" role="group" aria-label="Show" id="s5-layout"></div>
+          <div class="seg" role="group" aria-label="Zoom" id="s5-view"></div>
+        </div>
+        <div class="chips" id="s5-presets" role="group" aria-label="Set the angle to"></div>
+      </div>
+    </section>
+
+    <!-- 6. Unroll the circle -->
+    <section class="scene" id="scene-6" role="tabpanel" aria-labelledby="s6-h" hidden>
+      <div class="scene-head">
+        <span class="station">Station 6</span>
+        <h2 id="s6-h">Unroll the circle</h2>
+        <button type="button" class="info" aria-label="About this station" aria-keyshortcuts="I"><span class="i" aria-hidden="true">i</span><span class="l">About <kbd>I</kbd></span></button>
+        <p class="hint">Drag <span class="v">P</span>, or press Go round.</p>
+      </div>
+      <div class="screen">
+        <div class="readings" id="s6-read"></div>
+        <div class="area"><svg class="board" id="board6" role="group" aria-label="A circle beside a graph. P's height is carried across to the graph, where it traces the sine wave, the walk round the circle is laid out along the graph's axis, and any of the six functions can be graphed, with its line drawn on the circle"></svg></div>
+      </div>
+      <div class="tray">
+        <p class="say" id="s6-note" aria-live="polite"></p>
+        <div class="row">
+          <button type="button" class="btn" id="s6-go" aria-keyshortcuts="G"><span class="w">Go round</span><kbd>G</kbd></button>
           <div class="seg" role="group" aria-label="Measure angles in" id="s6-unit"></div>
-          <button type="button" class="btn" id="s6-go">Go round</button>
         </div>
         <div class="chips fnchips" id="s6-show" role="group" aria-label="Graph"></div>
-        <p class="note" id="s6-note" aria-live="polite"></p>
       </div>
-      <dl class="pair" id="s6-out"></dl>
-    </div>
-  </section>
+    </section>
 
-  <section class="notes" aria-labelledby="notice-h">
-    <h2 id="notice-h">Things to notice</h2>
-    <ul>
-      <li><b>Three angles have exact values worth knowing.</b> sin 30° = ½, sin 45° = √2 ÷ 2 ≈ 0.707, and sin 60° = √3 ÷ 2 ≈ 0.866, and cos runs through the same three numbers backwards. Cut a square along its diagonal for 45°, and cut a triangle with three equal sides in half for 30° and 60°. Try them in Station 1.</li>
-      <li><b>"Co" means the other angle.</b> The two small corners of a right triangle add up to 90°, so the side opposite one corner is adjacent to the other. That makes cos <span class="v">θ</span> = sin(90° − <span class="v">θ</span>), and the same goes for cot and tan, and for csc and sec. 90° − <span class="v">θ</span> is called the complement of <span class="v">θ</span>, and the cosine is the complement's sine.</li>
-      <li><b>For small angles, sin <span class="v">θ</span> is nearly <span class="v">θ</span>.</b> In radians, sin 0.1 = 0.0998 and tan 0.1 = 0.1003. A short walk round the circle is almost a straight climb, so the height you gain is about the distance you walked. <a href="../exploring-e/">Exploring <span class="v">e</span></a> leans on this in its Station 3: a small sideways push turns you by about its own size, in radians.</li>
-      <li><b>The 1 in 4 rule is a cosine.</b> US workplace safety rules ask for a ladder's foot to stand about a quarter of its working length from the wall. That fixes cos <span class="v">θ</span> at 1 ÷ 4, so every ladder set up that way leans at about 75.5°, whatever its length. Going from a ratio back to its angle is the job of the inverse functions, written arccos or cos<sup>−1</sup>.</li>
-      <li><b>A point on the circle is a turn.</b> (cos <span class="v">θ</span>, sin <span class="v">θ</span>) is where the point 1 lands when you turn it by <span class="v">θ</span> about <span class="v">O</span>. In <a href="../complex-numbers/">Complex Numbers</a> that's the number cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>, and its Station 6 turns the axes with a table of cosines and sines. <a href="../exploring-e/">Exploring <span class="v">e</span></a> wraps the number line round this same circle in its Station 6, which is the unrolling of Station 6 here, run backwards.</li>
-      <li><b>sec and csc obey Pythagoras too.</b> In Station 5 the triangle under <span class="v">T</span> has short sides 1 and tan <span class="v">θ</span> and long side sec <span class="v">θ</span>, so 1 + tan² <span class="v">θ</span> = sec² <span class="v">θ</span>. The triangle beside <span class="v">C</span>, with short sides cot <span class="v">θ</span> and 1, gives 1 + cot² <span class="v">θ</span> = csc² <span class="v">θ</span> the same way.</li>
-    </ul>
-  </section>
+    <!-- Notes: the introduction, things to notice, history, and sources -->
+    <section class="prose-scene" id="scene-7" role="tabpanel" aria-labelledby="tab-7" hidden>
+      <div class="prose">
+        <section aria-labelledby="about-h">
+          <h2 id="about-h">About this exhibit</h2>
+          <!-- md: text.md#intro -->
+          <p class="lede">Draw a circle with a radius of 1 and fit a right triangle inside it, with its long side along the radius. Turn the radius and the other two sides change length. Those lengths are the sine and the cosine, and the same circle gives four more: tangent, secant, cosecant, and cotangent. Turn all the way round and the triangle unrolls into a wave.</p>
+          <p class="howto">Pick a station from the row along the top, or press <kbd>N</kbd> and <kbd>B</kbd> to step through them. The <b>i</b> button beside each station's name, or <kbd>I</kbd>, explains it. Drag the point <span class="v">P</span> round each circle, or Tab to it and use the arrow keys: each press turns 1°, and <kbd>Shift</kbd> turns 15°. Every button and slider works from the keyboard too.</p>
+          <!-- /md -->
+        </section>
 
-  <section class="notes" aria-labelledby="history-h">
-    <h2 id="history-h">A little history</h2>
-    <ul>
-      <li><b>Chords came first.</b> Greek astronomers worked with chords: straight lines across a circle from one point on it to another. The first known table of chords was made by Hipparchus in about 140 BC, and Ptolemy's, in the second century, went up in steps of half a degree. A chord across an angle of 2<span class="v">θ</span> is twice sin <span class="v">θ</span>. Reflect Station 1's triangle in the x-axis and the line from <span class="v">P</span> to its mirror image is that chord.</li>
-      <li><b>Half chords.</b> In about 500, Aryabhata gave tables of half chords, which really are sine tables, and called the half chord <i>jya</i>.</li>
-      <li><b>A word that meant nothing.</b> Arabic astronomers took up <i>jya</i> as <i>jiba</i>, a word with no meaning that sounded like it. Later writers turned it into <i>jaib</i>, which does mean something: a fold. Translators into Latin rendered <i>jaib</i> as <i>sinus</i>, the Latin for a fold, and <i>sinus</i> became sine.</li>
-      <li><b>Shadows.</b> The first known tables of shadows were made by Arab astronomers around 860, for two kinds of shadow later called <i>umbra recta</i> and <i>umbra versa</i> in Latin. Shadows are tangents and cotangents. With the sun <span class="v">θ</span> above the horizon, a stick of length 1 standing upright casts a shadow cot <span class="v">θ</span> long, and a stick of length 1 jutting straight out from a wall casts a shadow tan <span class="v">θ</span> down the wall.</li>
-      <li><b>Naming the lines.</b> Thomas Fincke's <i>Geometriae rotundi</i>, published in Basel in 1583, introduced the words tangent and secant. Copernicus had known the secant, and called it the <i>hypotenusa</i>.</li>
-      <li><b>The co- functions.</b> Edmund Gunter suggested <i>co-sinus</i> in 1620 and was the first to use <i>cotangens</i>. The short form cot came from Jonas Moore in 1674.</li>
-    </ul>
-  </section>
+        <section aria-labelledby="notice-h">
+          <h2 id="notice-h">Things to notice</h2>
+          <!-- md: text.md#notes -->
+          <ul>
+            <li><b>Three angles have exact values worth knowing.</b> sin 30° = ½, sin 45° = √2 ÷ 2 ≈ 0.707, and sin 60° = √3 ÷ 2 ≈ 0.866, and cos runs through the same three numbers backwards. Cut a square along its diagonal for 45°, and cut a triangle with three equal sides in half for 30° and 60°. Try them in Station 1.</li>
+            <li><b>"Co" means the other angle.</b> The two small corners of a right triangle add up to 90°, so the side opposite one corner is adjacent to the other. That makes cos <span class="v">θ</span> = sin(90° − <span class="v">θ</span>), and the same goes for cot and tan, and for csc and sec. 90° − <span class="v">θ</span> is called the complement of <span class="v">θ</span>, and the cosine is the complement's sine.</li>
+            <li><b>For small angles, sin <span class="v">θ</span> is nearly <span class="v">θ</span>.</b> In radians, sin 0.1 = 0.0998 and tan 0.1 = 0.1003. A short walk round the circle is almost a straight climb, so the height you gain is about the distance you walked. <a href="../exploring-e/">Exploring <span class="v">e</span></a> leans on this in its Station 3: a small sideways push turns you by about its own size, in radians.</li>
+            <li><b>The 1 in 4 rule is a cosine.</b> US workplace safety rules ask for a ladder's foot to stand about a quarter of its working length from the wall. That fixes cos <span class="v">θ</span> at 1 ÷ 4, so every ladder set up that way leans at about 75.5°, whatever its length. Going from a ratio back to its angle is the job of the inverse functions, written arccos or cos<sup>−1</sup>.</li>
+            <li><b>A point on the circle is a turn.</b> (cos <span class="v">θ</span>, sin <span class="v">θ</span>) is where the point 1 lands when you turn it by <span class="v">θ</span> about <span class="v">O</span>. In <a href="../complex-numbers/">Complex Numbers</a> that's the number cos <span class="v">θ</span> + <span class="v">i</span> sin <span class="v">θ</span>, and its Station 6 turns the axes with a table of cosines and sines. <a href="../exploring-e/">Exploring <span class="v">e</span></a> wraps the number line round this same circle in its Station 6, which is the unrolling of Station 6 here, run backwards.</li>
+            <li><b>sec and csc obey Pythagoras too.</b> In Station 5 the triangle under <span class="v">T</span> has short sides 1 and tan <span class="v">θ</span> and long side sec <span class="v">θ</span>, so 1 + tan² <span class="v">θ</span> = sec² <span class="v">θ</span>. The triangle beside <span class="v">C</span>, with short sides cot <span class="v">θ</span> and 1, gives 1 + cot² <span class="v">θ</span> = csc² <span class="v">θ</span> the same way.</li>
+          </ul>
+          <!-- /md -->
+        </section>
 
-  <section class="sources" aria-labelledby="sources-h">
-    <h2 id="sources-h">Sources</h2>
-    <ul>
-      <li>J. J. O'Connor and E. F. Robertson, <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Trigonometric_functions/">"The trigonometric functions"</a>, MacTutor History of Mathematics (1996).</li>
-      <li>J. J. O'Connor and E. F. Robertson, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Ptolemy/">"Claudius Ptolemy"</a>, MacTutor History of Mathematics.</li>
-      <li>J. J. O'Connor and E. F. Robertson, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fincke/">"Thomas Fincke"</a>, MacTutor History of Mathematics.</li>
-      <li>Occupational Safety and Health Administration, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.1053">29 CFR 1926.1053, "Ladders"</a>, paragraph (b)(5)(i).</li>
-    </ul>
-  </section>
+        <section aria-labelledby="history-h">
+          <h2 id="history-h">A little history</h2>
+          <!-- md: text.md#history -->
+          <ul>
+            <li><b>Chords came first.</b> Greek astronomers worked with chords: straight lines across a circle from one point on it to another. The first known table of chords was made by Hipparchus in about 140 BC, and Ptolemy's, in the second century, went up in steps of half a degree. A chord across an angle of 2<span class="v">θ</span> is twice sin <span class="v">θ</span>. Reflect Station 1's triangle in the x-axis and the line from <span class="v">P</span> to its mirror image is that chord.</li>
+            <li><b>Half chords.</b> In about 500, Aryabhata gave tables of half chords, which really are sine tables, and called the half chord <i>jya</i>.</li>
+            <li><b>A word that meant nothing.</b> Arabic astronomers took up <i>jya</i> as <i>jiba</i>, a word with no meaning that sounded like it. Later writers turned it into <i>jaib</i>, which does mean something: a fold. Translators into Latin rendered <i>jaib</i> as <i>sinus</i>, the Latin for a fold, and <i>sinus</i> became sine.</li>
+            <li><b>Shadows.</b> The first known tables of shadows were made by Arab astronomers around 860, for two kinds of shadow later called <i>umbra recta</i> and <i>umbra versa</i> in Latin. Shadows are tangents and cotangents. With the sun <span class="v">θ</span> above the horizon, a stick of length 1 standing upright casts a shadow cot <span class="v">θ</span> long, and a stick of length 1 jutting straight out from a wall casts a shadow tan <span class="v">θ</span> down the wall.</li>
+            <li><b>Naming the lines.</b> Thomas Fincke's <i>Geometriae rotundi</i>, published in Basel in 1583, introduced the words tangent and secant. Copernicus had known the secant, and called it the <i>hypotenusa</i>.</li>
+            <li><b>The co- functions.</b> Edmund Gunter suggested <i>co-sinus</i> in 1620 and was the first to use <i>cotangens</i>. The short form cot came from Jonas Moore in 1674.</li>
+          </ul>
+          <!-- /md -->
+        </section>
+
+        <section class="sources" aria-labelledby="sources-h">
+          <h2 id="sources-h">Sources</h2>
+          <!-- md: text.md#sources -->
+          <ul>
+            <li>J. J. O'Connor and E. F. Robertson, <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Trigonometric_functions/">"The trigonometric functions"</a>, MacTutor History of Mathematics (1996).</li>
+            <li>J. J. O'Connor and E. F. Robertson, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Ptolemy/">"Claudius Ptolemy"</a>, MacTutor History of Mathematics.</li>
+            <li>J. J. O'Connor and E. F. Robertson, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fincke/">"Thomas Fincke"</a>, MacTutor History of Mathematics.</li>
+            <li>Occupational Safety and Health Administration, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.1053">29 CFR 1926.1053, "Ladders"</a>, paragraph (b)(5)(i).</li>
+          </ul>
+          <!-- /md -->
+        </section>
+      </div>
+    </section>
+  </main>
 </div>
+
+<dialog class="info-box" id="info" aria-labelledby="info-1-h">
+  <div class="info-inner">
+    <article data-for="1">
+      <header><div><span class="station">Station 1</span><h2 id="info-1-h">A triangle in a circle</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-1 -->
+      <p>Draw a circle of radius 1 around a point <span class="v">O</span>. Put a point <span class="v">P</span> on it, turned an angle <span class="v">θ</span> (the Greek letter theta) up from the x-axis. Drop a line straight down from <span class="v">P</span> to the x-axis and you have a right triangle: one corner is square, and the long side, the radius, is 1. <b>The sine of <span class="v">θ</span>, written sin <span class="v">θ</span>, is the triangle's height. The cosine, cos <span class="v">θ</span>, is its width.</b> Together they say where <span class="v">P</span> is: cos <span class="v">θ</span> across and sin <span class="v">θ</span> up.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="2" hidden>
+      <header><div><span class="station">Station 2</span><h2 id="info-2-h">Any size</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-2 -->
+      <p>Most right triangles don't have a long side of 1. A ladder leaning on a wall makes one with the ladder as its long side, called the <b>hypotenuse</b>. It's Station 1's triangle scaled up by the ladder's length <span class="v">L</span>, so <b>each side is <span class="v">L</span> times as long</b>. The top reaches <span class="v">L</span> × sin <span class="v">θ</span> up the wall, and the foot stands <span class="v">L</span> × cos <span class="v">θ</span> out from it.</p>
+      <p>Divide back and you get the way sine and cosine are usually taught. The <i>opposite</i> side is across from <span class="v">θ</span>, the <i>adjacent</i> side runs alongside it, and sin <span class="v">θ</span> = opposite ÷ hypotenuse, cos <span class="v">θ</span> = adjacent ÷ hypotenuse. Drag the foot of the ladder, or change its length. Station 3 takes the third ratio, opposite ÷ adjacent.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="3" hidden>
+      <header><div><span class="station">Station 3</span><h2 id="info-3-h">The tangent line</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-3 -->
+      <p>Draw a line straight up through the point where the circle crosses the x-axis. It touches the circle there without crossing it, so it's called a <b>tangent line</b>, from the Latin for touching. Carry the radius on past <span class="v">P</span> until it meets that line. The height where they meet is the <b>tangent of <span class="v">θ</span></b>, tan <span class="v">θ</span>. The big triangle under it is the small one scaled up until its width is 1, so <b>tan <span class="v">θ</span> = sin <span class="v">θ</span> ÷ cos <span class="v">θ</span></b>, which is opposite ÷ adjacent. It's also the slope of the radius: how far it climbs for every 1 across.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="4" hidden>
+      <header><div><span class="station">Station 4</span><h2 id="info-4-h">All the way round</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-4 -->
+      <p>Station 1 stopped at 90°. Keep turning and <span class="v">P</span>'s width and height can point the other way. Count them like coordinates: a width to the left of the y-axis is negative, and so is a height below the x-axis. Then <b>(cos <span class="v">θ</span>, sin <span class="v">θ</span>) is exactly where <span class="v">P</span> is</b>, at any angle. The triangle inside is always a first-quarter triangle, flipped or turned, so the sizes repeat and only the signs change. Its two short sides and the radius make a right triangle, so <b>Pythagoras says sin² <span class="v">θ</span> + cos² <span class="v">θ</span> = 1</b> at every angle, where sin² <span class="v">θ</span> means (sin <span class="v">θ</span>)².</p>
+      <!-- /md -->
+    </article>
+    <article data-for="5" hidden>
+      <header><div><span class="station">Station 5</span><h2 id="info-5-h">The other three</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-5 -->
+      <p>Station 3's tangent line stood upright at <span class="v">x</span> = 1. Add a second one lying flat along the top of the circle, at <span class="v">y</span> = 1, and carry the line through <span class="v">O</span> and <span class="v">P</span> on until it meets both: the upright line at a point <span class="v">T</span> and the flat one at a point <span class="v">C</span>. That one picture holds six functions. tan <span class="v">θ</span> is the height of <span class="v">T</span>, as in Station 3, and the <b>cotangent</b>, cot <span class="v">θ</span>, is how far along the flat line <span class="v">C</span> is. The <b>secant</b>, sec <span class="v">θ</span>, is the distance from <span class="v">O</span> out to <span class="v">T</span>, and the <b>cosecant</b>, csc <span class="v">θ</span>, the distance from <span class="v">O</span> out to <span class="v">C</span>. Each new one is a ratio of the first three: <b>sec <span class="v">θ</span> = 1 ÷ cos <span class="v">θ</span>, csc <span class="v">θ</span> = 1 ÷ sin <span class="v">θ</span>, and cot <span class="v">θ</span> = cos <span class="v">θ</span> ÷ sin <span class="v">θ</span></b>.</p>
+      <p>They come as three right triangles, each with a side of 1: sin and cos with the radius, tan and sec with the x-axis from <span class="v">O</span> to 1, and cot and csc with the y-axis from <span class="v">O</span> to 1. Pick a triangle, or a single line, to pick it out, and press <b>P's quarter</b> to zoom in on the quarter of the circle <span class="v">P</span> is in. Then take <span class="v">P</span> all the way round. There's a tangent line on every side of the circle, and the line through <span class="v">O</span> and <span class="v">P</span> always meets the two on <span class="v">P</span>'s side. On the left the run from <span class="v">O</span> to the upright line is −1, and below the x-axis the rise to the flat line is −1, so the signs work the way Station 4's did: sec <span class="v">θ</span> takes the sign of cos <span class="v">θ</span>, csc <span class="v">θ</span> the sign of sin <span class="v">θ</span>, and tan <span class="v">θ</span> and cot <span class="v">θ</span>, a rise over a run, are negative when exactly one of the two is.</p>
+      <p>Press <b>Six circles</b> to give each of the six lines a circle of its own, with its triangle shaded and its partner drawn faintly. <span class="v">P</span> turns on all six at once, so you can drag it on any of them.</p>
+      <!-- /md -->
+    </article>
+    <article data-for="6" hidden>
+      <header><div><span class="station">Station 6</span><h2 id="info-6-h">Unroll the circle</h2></div><form method="dialog"><button class="btn close">Close</button></form></header>
+      <!-- md: text.md#station-6 -->
+      <p>Back to sine. Walk <span class="v">P</span> round the circle and carry its height across to a graph. The graph uses the same scale as the circle, so when <span class="v">P</span> has walked some distance round, the graph has moved that same distance to the right: the circle is unrolled flat. The height traces a wave, the <b>sine wave</b>.</p>
+      <p>That walk is a better way to measure an angle than degrees. <b>An angle in radians is how far you walk round a circle of radius 1.</b> A whole turn is the whole way round, 2π ≈ 6.283, so 360° is 2π radians, 180° is π, and 90° is π/2. Press <b>Radians</b> to switch. Then pick any of the six functions to graph it, and the circle shows its line as Station 5 drew it. cos <span class="v">θ</span> is the same wave a quarter turn ahead, and the other four shoot off wherever the number they divide by, cos <span class="v">θ</span> or sin <span class="v">θ</span>, is 0.</p>
+      <!-- /md -->
+    </article>
+  </div>
+</dialog>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -637,24 +813,39 @@ function arrowAt(x, y, ux, uy, cls) {
   return svgEl("polygon", { class: `head ${cls}`, points: `${f1(x)},${f1(y)} ${f1(bx + px)},${f1(by + py)} ${f1(bx - px)},${f1(by - py)}` });
 }
 
-// a board measured from O, with y up and R pixels to 1
+// a board fills its station's screen, drawn in screen pixels. it's measured from O, with y up and R pixels to 1
 class Board {
-  constructor(svg, layout) {
+  constructor(svg) {
     this.svg = svg;
     this.base = svgEl("g");
     this.scene = svgEl("g");
     this.top = svgEl("g");
     svg.append(this.base, this.scene, this.top);
-    this.resize(layout);
+    Object.assign(this, { W: 0, H: 0, u: 1, cx: 0, cy: 0, R: 1 });
   }
-  resize({ W, H, cx, cy, R }) {
-    Object.assign(this, { W, H, cx, cy, R });
+  // its size on screen, or false while it's hidden
+  measure() {
+    const W = this.svg.clientWidth, H = this.svg.clientHeight;
+    if (!W || !H) return false;
+    Object.assign(this, { W, H });
     this.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    this.svg.style.aspectRatio = `${W} / ${H}`;
-    // on the parent too, so the box round the board can size itself to match
-    this.svg.style.setProperty("--ar", W / H);
-    this.svg.parentElement.style.setProperty("--ar", W / H);
+    // labels a little smaller on a phone and a little bigger on a big screen
+    this.u = clamp(Math.min(W / 640, H / 540), 0.8, 1.15);
+    this.svg.style.setProperty("--u", this.u);
+    return true;
   }
+  // where O goes and how big 1 is, to fit a rectangle of the plane in the middle of the board, inside the pads
+  frame(x0, x1, y0, y1, { l = 12, r = 12, t = 12, b = 12 } = {}) {
+    const R = Math.max(1, Math.min((this.W - l - r) / (x1 - x0), (this.H - t - b) / (y1 - y0)));
+    return {
+      R,
+      cx: l + (this.W - l - r - (x1 - x0) * R) / 2 - x0 * R,
+      cy: t + (this.H - t - b - (y1 - y0) * R) / 2 + y1 * R,
+    };
+  }
+  place({ cx, cy, R }) { Object.assign(this, { cx, cy, R }); }
+  // the part of the plane on show
+  vis() { return { x0: -this.cx / this.R, x1: (this.W - this.cx) / this.R, y0: (this.cy - this.H) / this.R, y1: this.cy / this.R }; }
   X(x) { return f1(this.cx + x * this.R); }
   Y(y) { return f1(this.cy - y * this.R); }
   toXY(e) {
@@ -714,6 +905,17 @@ class Board {
 // where a label goes beside the point at angle d, pushed away from O
 const outward = (d, r = 20) => ({ lx: f1(cosD(d) * r), ly: f1(-sinD(d) * r) });
 
+// each board redraws itself whenever its screen changes size, or first shows
+const PAINT = new Map();
+const sizer = new ResizeObserver((entries) => {
+  const todo = new Set(entries.map((e) => PAINT.get(e.target)).filter(Boolean));
+  todo.forEach((paint) => paint());
+});
+function watch(board, paint) {
+  PAINT.set(board.svg, paint);
+  sizer.observe(board.svg);
+}
+
 // ---------- Handles ----------
 
 // a point to drag, or Tab to and nudge with the arrow keys
@@ -742,8 +944,6 @@ function handle(board, { name, label, onPoint, onKey, onDrag }) {
     if (onDrag) onDrag(false);
   };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => g.addEventListener(t, end));
-  // keep a finger on a point from scrolling the page
-  g.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
   g.addEventListener("keydown", (e) => {
     const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
     if (!d) return;
@@ -778,19 +978,42 @@ function angleHandle(board, S, { lo = 0, hi = 360, wrap = false, draw, before, o
     S.deg = d;
     draw();
   };
+  const fromPoint = (x, y) => {
+    let d = Math.atan2(y, x) / RAD;
+    if (d < 0) d += 360;
+    // past the end of the range, stick to whichever end is nearer
+    if (!wrap && d > hi) d = d < (hi + lo + 360) / 2 ? hi : lo;
+    set(Math.round(d * 10) / 10);
+  };
   const h = handle(board, {
     name: "P, the point on the circle", label: "P",
-    onPoint(x, y) {
-      let d = Math.atan2(y, x) / RAD;
-      if (d < 0) d += 360;
-      // past the end of the range, stick to whichever end is nearer
-      if (!wrap && d > hi) d = d < (hi + lo + 360) / 2 ? hi : lo;
-      set(Math.round(d * 10) / 10);
-    },
+    onPoint: fromPoint,
     onKey: (step) => set(Math.round(S.deg) + step),
     onDrag,
   });
-  return { h, set };
+  return { h, set, fromPoint };
+}
+
+// press anywhere on a board and drag, for the big target a finger needs
+function dragArea(board, onPoint, { inside = () => true, onDrag } = {}) {
+  let on = false;
+  board.svg.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest(".handle")) return;
+    const [x, y] = board.toXY(e);
+    if (!inside(x, y)) return;
+    e.preventDefault();
+    on = true;
+    if (onDrag) onDrag(true);
+    board.svg.setPointerCapture(e.pointerId);
+    onPoint(x, y);
+  });
+  board.svg.addEventListener("pointermove", (e) => { if (on) onPoint(...board.toXY(e)); });
+  const end = () => {
+    if (!on) return;
+    on = false;
+    if (onDrag) onDrag(false);
+  };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => board.svg.addEventListener(t, end));
 }
 
 // ---------- Controls ----------
@@ -807,52 +1030,59 @@ function chipRow(el, items, onPick) {
 }
 const pressChips = (el, test) => [...el.children].forEach((b, j) => b.setAttribute("aria-pressed", test(j)));
 const angleChips = (el, angles, set) => chipRow(el, angles.map((a) => [`${a}°`, `${a} degrees`]), (j) => set(angles[j]));
-const row = (dt, dd, small, cls) => `<div><dt${cls ? ` class="${cls}"` : ""}>${dt}</dt><dd>${dd}${small ? `<small>${small}</small>` : ""}</dd></div>`;
+// one reading across the top of a screen: a name over a value
+const rd = (k, v, cls = "", mark = "", num = true) => `<div class="rd ${cls} ${mark}"><span class="k">${k}</span><span class="n${num ? " num" : ""}">${v}</span></div>`;
 const valueText = (d) => `θ ${dg(d)}: sine ${fix(sinD(d))}, cosine ${fix(cosD(d))}`;
 
 // ---------- Station 1: a triangle in a circle ----------
 
 const S1 = { deg: 37 };
-const b1 = new Board($("board1"), { W: 420, H: 400, cx: 58, cy: 350, R: 290 });
-b1.base.append(
-  ...b1.grid(-0.1, 1.15, -0.1, 1.15, 0.1),
-  b1.seg(-0.16, 0, 1.2, 0, "axis"),
-  b1.seg(0, -0.16, 0, 1.16, "axis"),
-  b1.arc(1, 0, 90, "circle"),
-  svgEl("text", { class: "tick-lab", x: b1.X(1), y: b1.Y(0) + 40, "text-anchor": "middle" }, "1"),
-  svgEl("text", { class: "tick-lab", x: b1.X(0) - 12, y: b1.Y(1), "text-anchor": "end" }, "1"),
-  lab(b1.X(0) - 12, b1.Y(0) + 16, "O", "var cink", "end"),
-);
+const b1 = new Board($("board1"));
+function layout1() {
+  const u = b1.u;
+  b1.place(b1.frame(-0.2, 1.22, -0.2, 1.2, { l: 16, r: 16, t: 16, b: 30 * u }));
+  const v = b1.vis();
+  b1.base.replaceChildren(
+    ...b1.grid(v.x0, v.x1, v.y0, v.y1, 0.1),
+    b1.seg(v.x0, 0, v.x1, 0, "axis"),
+    b1.seg(0, v.y0, 0, v.y1, "axis"),
+    b1.arc(1, 0, 90, "circle"),
+    svgEl("text", { class: "tick-lab", x: b1.X(1), y: b1.Y(0) + 40 * u, "text-anchor": "middle" }, "1"),
+    svgEl("text", { class: "tick-lab", x: b1.X(0) - 12, y: b1.Y(1), "text-anchor": "end" }, "1"),
+    lab(b1.X(0) - 12, b1.Y(0) + 16, "O", "var cink", "end"),
+  );
+}
 const h1 = angleHandle(b1, S1, { lo: 0, hi: 90, draw: draw1 });
+dragArea(b1, h1.fromPoint);
 const ANGLES1 = [0, 30, 45, 60, 90];
+const paint1 = () => { if (b1.measure()) { layout1(); draw1(); } };
+watch(b1, paint1);
 
 function draw1() {
-  const d = S1.deg, c = cosD(d), s = sinD(d), items = [];
+  // nothing to draw until the board has been on screen and measured
+  if (!b1.W) return;
+  const d = S1.deg, c = cosD(d), s = sinD(d), u = b1.u, items = [];
   if (d > 0) {
     items.push(b1.arc(0.14, 0, d, "angle"));
     if (d >= 10) items.push(lab(b1.X(0.22 * cosD(d / 2)), b1.Y(0.22 * sinD(d / 2)), "θ", "var cpen"));
   }
   if (s > 0.05 && c > 0.05) items.push(b1.corner(c, 0, [-1, 0], [0, 1]));
   items.push(b1.seg(0, 0, c, 0, "side ccos"), b1.seg(c, 0, c, s, "side csin"), b1.seg(0, 0, c, s, "side rad"));
-  if (c > 0.14) items.push(lab((b1.X(0) + b1.X(c)) / 2, b1.Y(0) + 20, "cos θ", "ccos"));
+  if (c > 0.14) items.push(lab((b1.X(0) + b1.X(c)) / 2, b1.Y(0) + 20 * u, "cos θ", "ccos"));
   if (s > 0.1) items.push(lab(b1.X(c) + 10, b1.Y(s / 2), "sin θ", "csin", "start"));
   // the radius's 1, nudged off the line toward the upper left
   items.push(lab(b1.X(c / 2) - s * 16, b1.Y(s / 2) - c * 16, "1", "cink"));
   b1.scene.replaceChildren(...items);
   h1.h.place(c, s, { ...outward(d), now: d, min: 0, max: 90, valueText: valueText(d) });
 
-  $("s1-out").innerHTML = [
-    row("Angle", `${TH} = ${dg(d)}`),
-    row(`sin ${TH}`, fix(s), `the height of <span class="v">P</span>`, "csin"),
-    row(`cos ${TH}`, fix(c), `the width of <span class="v">P</span>, out from <span class="v">O</span>`, "ccos"),
-  ].join("");
+  $("s1-read").innerHTML = rd(TH, dg(d), "", "", false) + rd(`sin ${TH}`, fix(s), "csin") + rd(`cos ${TH}`, fix(c), "ccos");
   let note;
   if (d === 0) note = `Flat. <span class="v">P</span> sits on the x-axis, so the height is 0 and the width is the whole radius: sin 0° = 0 and cos 0° = 1.`;
   else if (d === 90) note = `Straight up. Now the height is the whole radius and the width is 0: sin 90° = 1 and cos 90° = 0.`;
   else if (d === 30) note = `<b>The height is exactly a half.</b> Reflect the triangle in the x-axis and the two copies make a triangle with three 60° corners, so all three of its sides are 1. Its side through <span class="v">P</span> is twice the height, so the height is ½.`;
   else if (d === 60) note = `<b>The width is exactly a half.</b> It's the 30° triangle stood on end: height and width have swapped, so cos 60° = sin 30°.`;
   else if (d === 45) note = `<b>Height and width match</b>, both 0.707. Station 4 shows why it's that number: height² + width² = 1, so each is the square root of ½.`;
-  else if (d < 45) note = `The triangle is wider than it is tall, so cos ${TH} is bigger than sin ${TH}. Drag <span class="v">P</span> up and the height grows while the width shrinks.`;
+  else if (d < 45) note = `sin ${TH} is the height of <span class="v">P</span> and cos ${TH} its width, out from <span class="v">O</span>. The triangle is wider than it is tall, so cos ${TH} is bigger than sin ${TH}. Drag <span class="v">P</span> up and the height grows while the width shrinks.`;
   else note = `Now the triangle is taller than it is wide, so sin ${TH} is bigger than cos ${TH}. However you turn it, the long side stays 1, because <span class="v">P</span> stays on the circle.`;
   $("s1-note").innerHTML = note;
   pressChips($("s1-presets"), (j) => ANGLES1[j] === d);
@@ -863,40 +1093,40 @@ angleChips($("s1-presets"), ANGLES1, h1.set);
 
 // metres, measured from the foot of the wall
 const S2 = { deg: 70, L: 4 };
-// a narrower wall-side view on a phone, so the labels stay readable
-const wide2 = matchMedia("(min-width: 600px)");
-const LAYOUT2 = {
-  wide: { W: 580, H: 380, cx: 470, cy: 334, R: 50 },
-  narrow: { W: 432, H: 340, cx: 322, cy: 298, R: 45 },
-};
-const b2 = new Board($("board2"), LAYOUT2.wide);
+const b2 = new Board($("board2"));
 const ONE_IN_FOUR = Math.acos(0.25) / RAD;
 const ANGLES2 = [["1 in 4", ONE_IN_FOUR], ["45°", 45], ["60°", 60], ["85°", 85]];
-function base2() {
-  b2.resize(LAYOUT2[wide2.matches ? "wide" : "narrow"]);
-  b2.svg.classList.toggle("small", !wide2.matches);
-  const items = [svgEl("rect", { class: "wall", x: b2.X(0), y: b2.Y(6.6), width: f1(0.45 * b2.R), height: f1(6.6 * b2.R) })];
-  for (let j = 1; j * 0.36 < 6.6; j++) {
+function layout2() {
+  const u = b2.u;
+  // room right of the wall for the height, and under the ground for the foot's distance
+  b2.place(b2.frame(-6.3, 0.45, -0.1, 6.7, { l: 16, r: 92 * u, t: 16, b: 46 * u }));
+  const v = b2.vis(), top = v.y1 + 0.1;
+  const items = [svgEl("rect", { class: "wall", x: b2.X(0), y: b2.Y(top), width: f1(0.45 * b2.R), height: f1(top * b2.R) })];
+  for (let j = 1; j * 0.36 < top; j++) {
     const y = j * 0.36;
     items.push(b2.seg(0, y, 0.45, y, "brick"));
     const x = j % 2 ? 0.22 : 0.08;
     items.push(b2.seg(x, y, x, y - 0.36, "brick"));
   }
-  items.push(b2.seg(-9, 0, 2.1, 0, "ground"));
-  for (let x = -8.8; x < 2; x += 0.4) items.push(b2.seg(x, 0, x - 0.2, -0.2, "hatch"));
-  items.push(b2.seg(0, 0, 0, 6.6, "ground"));
+  items.push(b2.seg(v.x0, 0, v.x1, 0, "ground"));
+  for (let x = Math.ceil(v.x0 / 0.4) * 0.4; x < v.x1; x += 0.4) items.push(b2.seg(x, 0, x - 0.2, -0.2, "hatch"));
+  items.push(b2.seg(0, 0, 0, top, "ground"));
   b2.base.replaceChildren(...items);
 }
-base2();
+const paint2 = () => { if (b2.measure()) { layout2(); draw2(); } };
+watch(b2, paint2);
 
+const footTo = (x) => {
+  const out = clamp(-x, 0, S2.L);
+  set2(Math.round((Math.acos(out / S2.L) / RAD) * 10) / 10);
+};
 const h2 = handle(b2, {
   name: "The foot of the ladder", label: "",
-  onPoint(x) {
-    const out = clamp(-x, 0, S2.L);
-    set2(Math.round((Math.acos(out / S2.L) / RAD) * 10) / 10);
-  },
+  onPoint: footTo,
   onKey: (step) => set2(Math.round(S2.deg) + step),
 });
+// anywhere along the ground moves the foot
+dragArea(b2, footTo, { inside: (x, y) => x < 0.2 && y < 1.2 });
 function set2(d) {
   d = clamp(d, 5, 90);
   if (d === S2.deg) return;
@@ -905,7 +1135,9 @@ function set2(d) {
 }
 
 function draw2() {
-  const d = S2.deg, L = S2.L, c = cosD(d), s = sinD(d), fx = -L * c, ty = L * s, items = [];
+  // nothing to draw until the board has been on screen and measured
+  if (!b2.W) return;
+  const d = S2.deg, L = S2.L, c = cosD(d), s = sinD(d), fx = -L * c, ty = L * s, u = b2.u, items = [];
   // the triangle: up the wall, and along the ground
   items.push(b2.seg(0, 0, 0, ty, "side csin"), b2.seg(fx, 0, 0, 0, "side ccos"));
   if (d < 88) items.push(b2.corner(0, 0, [-1, 0], [0, 1]));
@@ -917,22 +1149,23 @@ function draw2() {
     items.push(svgEl("circle", { class: "rung", cx: b2.X(fx + r * c), cy: b2.Y(r * s), r: 2.5 }));
   }
   items.push(lab(b2.X(0.45) + 8, b2.Y(ty / 2), `${fix(ty, 2)} m`, "csin", "start"));
-  items.push(lab((b2.X(fx) + b2.X(0)) / 2, b2.Y(0) + 30, `${fix(-fx, 2)} m`, "ccos"));
+  items.push(lab((b2.X(fx) + b2.X(0)) / 2, b2.Y(0) + 30 * u, `${fix(-fx, 2)} m`, "ccos"));
   items.push(lab(b2.X(fx / 2) - s * 16 - 4, b2.Y(ty / 2) - c * 16 - 6, `L = ${L} m`, "cink", "end"));
   b2.scene.replaceChildren(...items);
   h2.place(fx, 0, { lx: 0, ly: 0, now: d, min: 5, max: 90, valueText: `θ ${dg(d)}: top ${fix(ty, 2)} metres up the wall, foot ${fix(-fx, 2)} metres out` });
 
   $("s2-lenOut").textContent = `${L} m`;
-  $("s2-out").innerHTML = [
-    row("Angle", `${TH} = ${dg(d)}`),
-    row("Height", `${L} × sin ${dg(d)} = ${fix(ty, 2)} m`, `${L} × ${fix(s)}, up the wall. Opposite = hypotenuse × sin ${TH}.`, "csin"),
-    row("Foot", `${L} × cos ${dg(d)} = ${fix(-fx, 2)} m`, `${L} × ${fix(c)}, out from the wall. Adjacent = hypotenuse × cos ${TH}.`, "ccos"),
-    row("Ratio", `${fix(ty, 2)} ÷ ${L} = ${fix(s)}`, `opposite ÷ hypotenuse is sin ${TH}, whatever the length`),
+  $("s2-read").innerHTML = rd(TH, dg(d), "", "", false) + rd("up the wall", `${fix(ty, 2)} m`, "csin", "", false) + rd("out from it", `${fix(-fx, 2)} m`, "ccos", "", false);
+  $("s2-work").innerHTML = [
+    `<div>up  = ${L} × ${fix(s)} = ${fix(ty, 2)} m</div>`,
+    `<div>out = ${L} × ${fix(c)} = ${fix(-fx, 2)} m</div>`,
+    `<div>up ÷ ${L} = ${fix(s)} = sin ${dg(d)}</div>`,
+    `<div>out ÷ ${L} = ${fix(c)} = cos ${dg(d)}</div>`,
   ].join("");
   let note;
   if (Math.abs(d - ONE_IN_FOUR) < 1e-9) note = `<b>The 1 in 4 rule.</b> Ladder safety rules put the foot about a quarter of the ladder's length out from the wall. That says cos ${TH} = 1 ÷ 4, so ${TH} = 75.5° for any ladder. Change the length and the angle stays put.`;
   else if (d === 90) note = `Straight up the wall, with the foot touching it. The whole ladder is height: ${L} × sin 90° = ${L} × 1.`;
-  else note = `Change the length and every side grows or shrinks together, so height ÷ length stays ${fix(s)}, which is sin ${dg(d)}.`;
+  else note = `The height up the wall is the opposite side, ${L} × sin ${TH}, and the foot's distance is the adjacent side, ${L} × cos ${TH}. Change the length and every side grows or shrinks together, so height ÷ length stays ${fix(s)}, which is sin ${dg(d)}.`;
   $("s2-note").innerHTML = note;
   pressChips($("s2-presets"), (j) => Math.abs(ANGLES2[j][1] - d) < 1e-9);
 }
@@ -941,28 +1174,39 @@ chipRow($("s2-presets"), ANGLES2.map(([name, a]) => [name, name === "1 in 4" ? "
   draw2();
 });
 $("s2-len").addEventListener("input", (e) => { S2.L = +e.target.value; draw2(); });
-wide2.addEventListener("change", () => { base2(); draw2(); });
 
 // ---------- Station 3: the tangent line ----------
 
 const S3 = { deg: 37 };
-const TOP3 = 2.4;
-const b3 = new Board($("board3"), { W: 360, H: 420, cx: 60, cy: 378, R: 150 });
-b3.base.append(
-  ...b3.grid(-0.1, 1.95, -0.1, 2.45, 0.1),
-  b3.seg(-0.2, 0, 1.97, 0, "axis"),
-  b3.seg(0, -0.2, 0, 2.48, "axis"),
-  b3.arc(1, 0, 90, "circle"),
-  b3.seg(1, -0.2, 1, 2.48, "tline ctan"),
-  svgEl("text", { class: "lab ctan", transform: `translate(${b3.X(1) + 16} ${b3.Y(2.3)}) rotate(90)` }, "tangent line"),
-  svgEl("text", { class: "tick-lab", x: b3.X(0) - 12, y: b3.Y(1), "text-anchor": "end" }, "1"),
-  svgEl("text", { class: "tick-lab", x: b3.X(0) - 12, y: b3.Y(2), "text-anchor": "end" }, "2"),
-  lab(b3.X(0) - 12, b3.Y(0) + 16, "O", "var cink", "end"),
-);
+// how high the board reaches: at least 2.4, and more when the screen is tall
+let TOP3 = 2.4;
+const b3 = new Board($("board3"));
+function layout3() {
+  const u = b3.u;
+  b3.place(b3.frame(-0.2, 1.1, -0.2, 2.45, { l: 16, r: 130 * u, t: 12, b: 16 }));
+  const v = b3.vis();
+  TOP3 = clamp(v.y1 - 0.12, 2.4, 8);
+  const items = [
+    ...b3.grid(v.x0, v.x1, v.y0, v.y1, 0.1),
+    b3.seg(v.x0, 0, v.x1, 0, "axis"),
+    b3.seg(0, v.y0, 0, v.y1, "axis"),
+    b3.arc(1, 0, 90, "circle"),
+    b3.seg(1, v.y0, 1, v.y1, "tline ctan"),
+    svgEl("text", { class: "lab ctan", transform: `translate(${b3.X(1) + 16 * u} ${b3.Y(TOP3 - 0.1)}) rotate(90)` }, "tangent line"),
+    lab(b3.X(0) - 12, b3.Y(0) + 16, "O", "var cink", "end"),
+  ];
+  for (let k = 1; k <= TOP3; k++) items.push(svgEl("text", { class: "tick-lab", x: b3.X(0) - 12, y: b3.Y(k), "text-anchor": "end" }, k));
+  b3.base.replaceChildren(...items);
+}
 const h3 = angleHandle(b3, S3, { lo: 0, hi: 90, draw: draw3 });
+dragArea(b3, h3.fromPoint);
 const ANGLES3 = [0, 30, 45, 60, 80];
+const paint3 = () => { if (b3.measure()) { layout3(); draw3(); } };
+watch(b3, paint3);
 
 function draw3() {
+  // nothing to draw until the board has been on screen and measured
+  if (!b3.W) return;
   const d = S3.deg, c = cosD(d), s = sinD(d), t = tanD(d), items = [];
   items.push(b3.seg(0, 0, c, 0, "side faint ccos"), b3.seg(c, 0, c, s, "side faint csin"));
   if (d > 0) {
@@ -987,11 +1231,10 @@ function draw3() {
   b3.scene.replaceChildren(...items);
   h3.h.place(c, s, { ...outward(d), now: d, min: 0, max: 90, valueText: `θ ${dg(d)}: tangent ${t == null ? "has no value" : fix(t)}` });
 
-  $("s3-out").innerHTML = [
-    row("Angle", `${TH} = ${dg(d)}`),
-    row(`tan ${TH}`, t == null ? "no value" : `${fix(s)} ÷ ${fix(c)} = ${fix(t)}`, `sin ${TH} ÷ cos ${TH}: the height where the radius meets the tangent line`, "ctan"),
-    row("Slope", t == null ? "straight up" : `up ${fix(t)} for every 1 across`),
-  ].join("");
+  $("s3-read").innerHTML = rd(TH, dg(d), "", "", false) + rd(`sin ${TH}`, fix(s), "csin") + rd(`cos ${TH}`, fix(c), "ccos") + rd(`tan ${TH}`, t == null ? "no value" : fix(t), "ctan");
+  $("s3-work").innerHTML = t == null
+    ? `<div>tan 90° = sin ÷ cos = 1 ÷ 0: no value</div>`
+    : `<div>tan ${dg(d)} = sin ÷ cos</div><div>${" ".repeat(dg(d).length + 5)}= ${fix(s)} ÷ ${fix(c)} = ${fix(t)}</div><div>slope: up ${fix(t)} for every 1 across</div>`;
   let note;
   if (d === 0) note = `At 0° the radius lies along the x-axis and meets the tangent line at the bottom, at height 0. tan 0° = 0.`;
   else if (d === 45) note = `<b>tan 45° = 1.</b> Height and width are equal, so the radius climbs 1 for every 1 across, and meets the tangent line at height 1.`;
@@ -1006,23 +1249,32 @@ angleChips($("s3-presets"), ANGLES3, h3.set);
 // ---------- Station 4: all the way round ----------
 
 const S4 = { deg: 140 };
-// room past the circle on every side, so a label can always sit outside the triangle
-const b4 = new Board($("board4"), { W: 460, H: 460, cx: 230, cy: 230, R: 150 });
+const b4 = new Board($("board4"));
 const QUADS = [["First", "0° to 90°", "+", "+", "+"], ["Second", "90° to 180°", "+", MINUS, MINUS], ["Third", "180° to 270°", MINUS, MINUS, "+"], ["Fourth", "270° to 360°", MINUS, "+", MINUS]];
-b4.base.append(
-  ...b4.grid(-1.5, 1.5, -1.5, 1.5, 0.1),
-  b4.seg(-1.5, 0, 1.5, 0, "axis"),
-  b4.seg(0, -1.5, 0, 1.5, "axis"),
-  b4.arc(1, 0, 360, "circle"),
-  ...["I", "II", "III", "IV"].map((n, j) => svgEl("text", { class: "quad", x: b4.X(1.3 * Math.sign(cosD(45 + 90 * j))), y: b4.Y(1.3 * Math.sign(sinD(45 + 90 * j))) }, n)),
-);
+function layout4() {
+  // room past the circle on every side, so a label can always sit outside the triangle
+  b4.place(b4.frame(-1.5, 1.5, -1.5, 1.5));
+  const v = b4.vis();
+  b4.base.replaceChildren(
+    ...b4.grid(v.x0, v.x1, v.y0, v.y1, 0.1),
+    b4.seg(v.x0, 0, v.x1, 0, "axis"),
+    b4.seg(0, v.y0, 0, v.y1, "axis"),
+    b4.arc(1, 0, 360, "circle"),
+    ...["I", "II", "III", "IV"].map((n, j) => svgEl("text", { class: "quad", x: b4.X(1.3 * Math.sign(cosD(45 + 90 * j))), y: b4.Y(1.3 * Math.sign(sinD(45 + 90 * j))) }, n)),
+  );
+}
 const h4 = angleHandle(b4, S4, { wrap: true, draw: draw4 });
+dragArea(b4, h4.fromPoint);
+const paint4 = () => { if (b4.measure()) { layout4(); draw4(); } };
+watch(b4, paint4);
 // the axes too, since a drag rarely lands on one exactly
 const ANGLES4 = [30, 90, 150, 180, 210, 270, 330];
 // which quarter, 1 to 4, or 0 on an axis
 const quarterOf = (d) => (d % 90 === 0 ? 0 : Math.floor((d % 360) / 90) + 1);
 
 function draw4() {
+  // nothing to draw until the board has been on screen and measured
+  if (!b4.W) return;
   const d = S4.deg, c = cosD(d), s = sinD(d), t = tanD(d), q = quarterOf(d), items = [];
   if (q) items.push(b4.sector(1, 90 * (q - 1), 90 * q, "qfill"));
   if (d > 0) {
@@ -1042,15 +1294,9 @@ function draw4() {
   h4.h.place(c, s, { ...outward(d), now: d, min: 0, max: 360, valueText: valueText(d) });
 
   const r = d % 180, ref = r <= 90 ? r : 180 - r;
-  const where = (v, pos, neg) => (Math.abs(v) < 1e-9 ? "on the axis" : v > 0 ? pos : neg);
-  $("s4-out").innerHTML = [
-    row("Angle", `${TH} = ${dg(d)}`),
-    row("Triangle", dg(ref), `the angle at <span class="v">O</span>, measured from the nearer side of the x-axis`),
-    row(`sin ${TH}`, fix(s), `height, ${where(s, "above the x-axis", "below the x-axis")}`, "csin"),
-    row(`cos ${TH}`, fix(c), `width, ${where(c, "right of the y-axis", "left of the y-axis")}`, "ccos"),
-    row(`tan ${TH}`, t == null ? "no value" : fix(t), `sin ${TH} ÷ cos ${TH}`, "ctan"),
-    row("Check", `${par(s)}² + ${par(c)}² = ${fix(s * s)} + ${fix(c * c)} = ${fix(s * s + c * c)}`, `sin² ${TH} + cos² ${TH} = 1`),
-  ].join("");
+  $("s4-read").innerHTML = rd(TH, dg(d), "", "", false) + rd("quarter", q ? ["I", "II", "III", "IV"][q - 1] : "axis", "", "", false) +
+    rd(`sin ${TH}`, fix(s), "csin") + rd(`cos ${TH}`, fix(c), "ccos") + rd(`tan ${TH}`, t == null ? "no value" : fix(t), "ctan");
+  $("s4-work").innerHTML = `<div>sin² ${TH} + cos² ${TH} = 1</div><div>${par(s)}² + ${par(c)}²</div><div>  = ${fix(s * s)} + ${fix(c * c)} = ${fix(s * s + c * c)}</div>`;
   $("s4-table").innerHTML = `<thead><tr><th scope="col">Quarter</th><th scope="col" class="csin">sin</th><th scope="col" class="ccos">cos</th><th scope="col" class="ctan">tan</th></tr></thead><tbody>` +
     QUADS.map(([name, span, a, b, c2], j) => `<tr class="${q === j + 1 ? "hot" : ""}"><th scope="row">${name}<small>${span}</small></th><td>${a}</td><td>${b}</td><td>${c2}</td></tr>`).join("") + "</tbody>";
 
@@ -1071,30 +1317,25 @@ angleChips($("s4-presets"), ANGLES4, h4.set);
 // ---------- Station 5: the other three ----------
 
 // quarter is the [x, y] signs of the quarter on show, or null for the whole circle
-const S5 = { deg: 50, pick: "all", zoom: false, quarter: null, dragging: false };
+const S5 = { deg: 50, pick: "all", zoom: false, six: false, quarter: null, dragging: false };
 const MAX5 = 2;
-const b5 = new Board($("board5"), { W: 460, H: 460, cx: 230, cy: 230, R: 110 });
+const b5 = new Board($("board5"));
 const LABEL5 = b5.svg.getAttribute("aria-label");
-b5.clip(0, 0, 460, 460);
-// where O sits and how big 1 is, for the whole circle or one quarter
-const at5 = (q) => {
-  if (!q) return { cx: 230, cy: 230, R: 110 };
-  const R = 460 / 2.4;
-  return { cx: (q[0] > 0 ? 0.3 : 2.1) * R, cy: (q[1] > 0 ? 2.1 : 0.3) * R, R };
-};
+// the part of the plane on show: the whole circle out past 2, or from just behind O out past 2 in one quarter
+const rect5 = (q) => (!q ? [-2.1, 2.1, -2.1, 2.1] : [q[0] > 0 ? -0.3 : -2.1, q[0] > 0 ? 2.1 : 0.3, q[1] > 0 ? -0.3 : -2.1, q[1] > 0 ? 2.1 : 0.3]);
 let key5, glide5 = null, drawn5;
 // the spot each label took last time, by name, cleared when what's on show changes
 let spots5 = {};
-// zoomed in, the board runs from just behind O out past 2, so there's room to spread the labels out.
-// mid-drag it holds still, so the board doesn't jump out from under the finger, and glides after P when you let go
+// zoomed in, there's room to spread the labels out.
+// mid-drag the view holds still, so the board doesn't jump out from under the finger, and glides after P when you let go
 function view5() {
   const c = cosD(S5.deg), s = sinD(S5.deg);
   if (!S5.dragging) S5.quarter = S5.zoom ? [c < 0 ? -1 : 1, s < 0 ? -1 : 1] : null;
   const q = S5.quarter, key = String(q);
   if (key !== key5) {
-    // from wherever the board is now, even halfway through another glide
-    const from = key5 === undefined || reduceMotion.matches ? null : { cx: b5.cx, cy: b5.cy, R: b5.R };
-    glide5 = { from, to: at5(q), t0: performance.now() };
+    // from wherever the view is now, even halfway through another glide
+    const from = key5 === undefined || reduceMotion.matches ? null : glide5.now;
+    glide5 = { from, to: rect5(q), t0: performance.now(), now: rect5(q) };
     key5 = key;
     if (from) requestAnimationFrame(step5);
   }
@@ -1104,32 +1345,25 @@ function view5() {
     if (k === 1) glide5.from = null;
   }
   // ease out
-  const e3 = 1 - (1 - k) ** 3, at = {};
-  for (const n of ["cx", "cy", "R"]) at[n] = glide5.from ? glide5.from[n] + (glide5.to[n] - glide5.from[n]) * e3 : glide5.to[n];
-  const sig = `${key} ${at.cx} ${at.cy} ${at.R}`;
+  const e3 = 1 - (1 - k) ** 3;
+  const rect = glide5.from ? glide5.from.map((v, j) => v + (glide5.to[j] - v) * e3) : glide5.to;
+  glide5.now = rect;
+  const sig = `${key} ${rect.map(f1)} ${b5.W}x${b5.H} ${MINIS5.map((m) => `${m.b.W}x${m.b.H}`)}`;
   if (sig === drawn5) return;
   drawn5 = sig;
-  b5.resize({ W: 460, H: 460, ...at });
-  const e = q || k < 1 ? 2.25 : 2, [ox, oy] = O5();
-  b5.base.replaceChildren(
-    ...b5.grid(-e, e, -e, e, 0.25),
-    b5.seg(-e - 0.05, 0, e + 0.05, 0, "axis"),
-    b5.seg(0, -e - 0.05, 0, e + 0.05, "axis"),
-    b5.arc(1, 0, 360, "circle"),
-    lab(ox, oy, "O", "var cink", ox < b5.X(0) ? "end" : "start"),
-  );
+  const lay = (B, step, more) => {
+    if (!B.W) return;
+    B.place(B.frame(...rect, { l: 6, r: 6, t: 6, b: 6 }));
+    B.clip(0, 0, B.W, B.H);
+    const v = B.vis(), x0 = Math.max(v.x0, -3), x1 = Math.min(v.x1, 3), y0 = Math.max(v.y0, -3), y1 = Math.min(v.y1, 3);
+    B.base.replaceChildren(...B.grid(x0, x1, y0, y1, step), B.seg(x0, 0, x1, 0, "axis"), B.seg(0, y0, 0, y1, "axis"), B.arc(1, 0, 360, "circle"), ...more());
+  };
+  lay(b5, 0.25, () => {
+    const [ox, oy] = O5();
+    return [lab(ox, oy, "O", "var cink", ox < b5.X(0) ? "end" : "start")];
+  });
   b5.svg.setAttribute("aria-label", q ? `${LABEL5}, zoomed in on the quarter P is in` : LABEL5);
-  // the six small circles show the same view, scaled down
-  for (const m of MINIS5) {
-    const B = m.b;
-    B.resize({ W: MINI5, H: MINI5, cx: at.cx * K5, cy: at.cy * K5, R: at.R * K5 });
-    B.base.replaceChildren(
-      ...B.grid(-e, e, -e, e, 0.5),
-      B.seg(-e - 0.05, 0, e + 0.05, 0, "axis"),
-      B.seg(0, -e - 0.05, 0, e + 0.05, "axis"),
-      B.arc(1, 0, 360, "circle"),
-    );
-  }
+  for (const m of MINIS5) lay(m.b, 0.5, () => []);
 }
 function step5() {
   if (!glide5.from) return;
@@ -1141,65 +1375,45 @@ const O5 = () => {
   const [gx, gy] = S5.quarter || [1, 1];
   return [b5.X(0) - gx * 10, b5.Y(0) + gy * 14];
 };
-const h5 = angleHandle(b5, S5, {
-  wrap: true, draw: draw5,
-  onDrag(on) {
-    S5.dragging = on;
-    if (!on) draw5();
-  },
-});
+const drag5 = (on) => {
+  S5.dragging = on;
+  if (!on) draw5();
+};
+const h5 = angleHandle(b5, S5, { wrap: true, draw: draw5, onDrag: drag5 });
+dragArea(b5, h5.fromPoint, { onDrag: drag5 });
 // a drag rarely lands on 90° or 180° exactly, so these are the easy way to see the lines that have no value there
 const ANGLES5 = [30, 45, 60, 90, 135, 180, 210, 300];
 
-// ---- six small circles, one per line, under the board. they show the board's view at a smaller scale,
-// so strokes stay a readable width, and P can be dragged on any of them. the keyboard uses the board's P
-const MINI5 = 200, K5 = MINI5 / 460;
+// ---- six circles, one per line, in place of the big board. P can be dragged on any of them; the keyboard uses the big board's P
 const PAIR5 = { sin: "sincos", cos: "sincos", tan: "tansec", sec: "tansec", cot: "cotcsc", csc: "cotcsc" };
 const PARTNER5 = { sin: "cos", cos: "sin", tan: "sec", sec: "tan", cot: "csc", csc: "cot" };
 const SHORT5 = { sin: "the height of P", cos: "the width of P", tan: "sin ÷ cos", sec: "1 ÷ cos", csc: "1 ÷ sin", cot: "cos ÷ sin" };
 // in reading order: the top row is sin, tan, cot and the bottom row their partners, so each column is a triangle
 const MINIS5 = ["sin", "tan", "cot", "cos", "sec", "csc"].map((n) => {
-  const fig = document.createElement("figure"), cap = document.createElement("figcaption");
+  const fig = document.createElement("figure"), box = document.createElement("div"), cap = document.createElement("figcaption");
   fig.className = "mini";
+  box.className = "box";
   const svg = svgEl("svg", { class: "board", id: `s5-mini-${n}`, role: "img", "aria-label": `${n} θ on a circle of its own` });
-  fig.append(svg, cap);
+  box.appendChild(svg);
+  fig.append(box, cap);
   $("s5-minis").appendChild(fig);
-  const b = new Board(svg, { W: MINI5, H: MINI5, cx: 100, cy: 100, R: 110 * K5 });
-  b.clip(0, 0, MINI5, MINI5);
+  const b = new Board(svg);
   return { n, fig, cap, b, knob: miniKnob(b) };
 });
-// P on a small circle: drag it to turn all seven
+// on a tall screen, two across and three down; each column is then a row
+const MINI_ORDER_TALL = ["sin", "cos", "tan", "sec", "cot", "csc"];
+// P on a small circle: drag it to turn all of them
 function miniKnob(b) {
   const g = svgEl("g", { class: "handle", "aria-hidden": "true" });
   g.append(svgEl("circle", { class: "hit", r: 22 }), svgEl("circle", { class: "halo", r: 10 }), svgEl("circle", { class: "knob", r: 5.5 }));
   b.top.appendChild(g);
-  let on = false;
-  const turn = (e) => {
-    const [x, y] = b.toXY(e);
+  const turn = (x, y) => {
     let d = Math.atan2(y, x) / RAD;
     if (d < 0) d += 360;
     h5.set(Math.round(d * 10) / 10);
   };
-  g.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    on = true;
-    S5.dragging = true;
-    g.setPointerCapture(e.pointerId);
-    g.classList.add("drag");
-    turn(e);
-  });
-  g.addEventListener("pointermove", (e) => { if (on) turn(e); });
-  const end = () => {
-    if (!on) return;
-    on = false;
-    g.classList.remove("drag");
-    S5.dragging = false;
-    draw5();
-  };
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => g.addEventListener(t, end));
-  // keep a finger on P from scrolling the page
-  g.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+  // anywhere on a small circle turns P
+  dragArea(b, turn, { onDrag: drag5 });
   return g;
 }
 function paintMinis5({ c, s, gx, gy, segs, vals, mark, picked }) {
@@ -1229,7 +1443,7 @@ function paintMinis5({ c, s, gx, gy, segs, vals, mark, picked }) {
     B.scene.replaceChildren(...items);
     m.knob.setAttribute("transform", `translate(${B.X(c)} ${B.Y(s)})`);
     const v = vals[n];
-    m.cap.innerHTML = `<span class="c${n}">${n} ${TH}</span><span>${v == null ? "no value" : fix(v)}</span><small>${SHORT5[n].replace("P", '<span class="v">P</span>')}</small>`;
+    m.cap.innerHTML = `<span class="c${n}">${n} ${TH}</span> ${v == null ? "no value" : fix(v)}<small>${SHORT5[n].replace("P", '<span class="v">P</span>')}</small>`;
     m.fig.className = `mini ${mark(picked.includes(n))}`.trim();
   }
 }
@@ -1238,9 +1452,27 @@ const FNS = ["sin", "cos", "tan", "sec", "csc", "cot"];
 const PAIRS = { sincos: ["sin", "cos"], tansec: ["tan", "sec"], cotcsc: ["cot", "csc"] };
 const PICKS = ["all", "sincos", "tansec", "cotcsc"];
 
+function paint5() {
+  const area = $("s5-minis").parentElement;
+  // two across on a tall screen, three across otherwise
+  const tall = area.clientHeight > area.clientWidth * 1.1;
+  const grid = $("s5-minis");
+  if (grid.classList.contains("tall") !== tall) {
+    grid.classList.toggle("tall", tall);
+    const order = tall ? MINI_ORDER_TALL : ["sin", "tan", "cot", "cos", "sec", "csc"];
+    grid.replaceChildren(...order.map((n) => MINIS5.find((m) => m.n === n).fig));
+  }
+  b5.measure();
+  MINIS5.forEach((m) => m.b.measure());
+  draw5();
+}
+watch(b5, paint5);
+MINIS5.forEach((m) => watch(m.b, paint5));
+
 function draw5() {
+  if (!b5.W) return;
   view5();
-  const d = S5.deg, c = cosD(d), s = sinD(d);
+  const d = S5.deg, c = cosD(d), s = sinD(d), u = b5.u;
   // tan and sec need the line through O and P to meet an upright tangent line; cot and csc, a flat one.
   // it uses the pair on P's side: x = 1 or −1, and y = 1 or −1
   const noT = Math.abs(c) < 1e-9, noC = Math.abs(s) < 1e-9, gx = c < 0 ? -1 : 1, gy = s < 0 ? -1 : 1;
@@ -1312,11 +1544,11 @@ function draw5() {
     return order.sort((i, k) => (i === last.j ? -1 : k === last.j ? 1 : far(i) - far(k)));
   };
   const took = (name, j, [x, y]) => { spots5[name] = { j, x, y }; };
-  // the values are in the readouts, so the board names the lines and no more
+  // the values are in the readings over the board, so the board names the lines and no more
   const beside = (n, force) => {
     const text = `${n} θ`;
     const [[x1, y1], [x2, y2]] = [segs[n].a, segs[n].end].map(scr), len = Math.hypot(x2 - x1, y2 - y1) || 1;
-    const w = [...text].length * 10.5 + 6, h = 22, nx = (y1 - y2) / len, ny = (x2 - x1) / len;
+    const w = [...text].length * 10.5 * u + 6, h = 22 * u, nx = (y1 - y2) / len, ny = (x2 - x1) / len;
     const away = Math.abs(nx) * (w / 2) + Math.abs(ny) * (h / 2) + 5;
     const spots = [];
     for (const [sd, gap] of [[1, 0], [-1, 0], [1, 14], [-1, 14]]) {
@@ -1422,42 +1654,31 @@ function draw5() {
   const say = (v) => (v == null ? "no value" : fix(v));
   h5.h.place(c, s, { ...pl, now: d, min: 0, max: 360, valueText: `θ ${dg(d)}: ` + FNS.map((n) => `${n} ${say(vals[n])}`).join(", ") });
 
-  // ---- readouts and caption
+  // ---- readings and caption
   paintMinis5({ c, s, gx, gy, segs, vals, mark: mark5, picked });
   const w = words5(d);
-  $("s5-out").innerHTML = w.out;
+  $("s5-read").innerHTML = rd(TH, dg(d), "", "", false) + FNS.map((n) => rd(`${n} ${TH}`, say(vals[n]), `c${n}`, mark5(picked.includes(n)))).join("");
   $("s5-work").innerHTML = w.work;
   $("s5-note").innerHTML = w.note;
-  // each readout keeps the height of its tallest version, so nothing under it moves (see holdHeight5)
-  [...$("s5-out").children].forEach((r, j) => { r.style.minHeight = rows5[j] || ""; });
+  b5.svg.toggleAttribute("hidden", S5.six);
+  $("s5-minis").hidden = !S5.six;
+  pressChips($("s5-layout"), (j) => (j === 1) === S5.six);
   pressChips($("s5-view"), (j) => (j === 1) === S5.zoom);
   pressChips($("s5-pairs"), (j) => PICKS[j] === S5.pick);
   pressChips($("s5-pick"), (j) => FNS[j] === S5.pick);
   pressChips($("s5-presets"), (j) => ANGLES5[j] === d);
 }
 
-// the readouts and the caption for angle d, as HTML. kept apart from the drawing so the column can be measured at any angle
+// the identities and the caption for angle d, as HTML
 const mark5 = (on) => (S5.pick === "all" ? "" : on ? "hot" : "faded");
 function words5(d) {
   const c = cosD(d), s = sinD(d), noT = Math.abs(c) < 1e-9, noC = Math.abs(s) < 1e-9;
   const t = noT ? null : s / c, sec = noT ? null : 1 / c, csc = noC ? null : 1 / s, cot = noC ? null : c / s;
-  const vals = { sin: s, cos: c, tan: t, sec, csc, cot };
   const picked = PAIRS[S5.pick] || (S5.pick === "all" ? [] : [S5.pick]);
   const O_ = '<span class="v">O</span>', P_ = '<span class="v">P</span>', T_ = '<span class="v">T</span>', C_ = '<span class="v">C</span>';
-  const say = (v) => (v == null ? "no value" : fix(v));
   // T and C run off the board once they're more than 2 out
   const cut = (!noT && Math.abs(t) > MAX5) || (!noC && Math.abs(cot) > MAX5);
-  const how = {
-    sin: `the height of ${P_}`,
-    cos: `the width of ${P_}`,
-    tan: c < 0 ? `sin ÷ cos: ${T_}'s height ÷ −1, on the left-hand tangent line` : `sin ÷ cos: the height of ${T_}, on the right-hand tangent line`,
-    sec: `1 ÷ cos: from ${O_} out to ${T_}${c < 0 ? `, negative on the left, like cos` : ""}`,
-    csc: `1 ÷ sin: from ${O_} out to ${C_}${s < 0 ? `, negative below, like sin` : ""}`,
-    cot: s < 0 ? `cos ÷ sin: how far along the bottom tangent line ${C_} is, ÷ −1` : `cos ÷ sin: how far along the top tangent line ${C_} is`,
-  };
-  // what's picked, and the readouts and identity that go with it
   const mark = mark5;
-  const out = row("Angle", `${TH} = ${dg(d)}`) + FNS.map((n) => row(`${n} ${TH}`, say(vals[n]), how[n], `c${n}`).replace("<div>", `<div class="${mark(picked.includes(n))}">`)).join("");
   const ids = [
     [["sin", "cos"], `sin² ${TH} + cos² ${TH} = 1`, `${fix(s * s)} + ${fix(c * c)} = ${fix(s * s + c * c)}`],
     [["tan", "sec"], `1 + tan² ${TH} = sec² ${TH}`, noT ? `no value at ${dg(d)}` : `1 + ${fix(t * t)} = ${fix(sec * sec)}`],
@@ -1494,55 +1715,16 @@ function words5(d) {
   }
   if (signs.length) note += " " + signs.join(" ");
   if (cut) note += ` Some lines run off the board here: the closer ${TH} gets to ${dg(Math.round(d / 90) * 90)}, the longer they get, without end.`;
-  return { out, work, note };
+  return { work, note };
 }
 
-// the caption and readouts change length as P turns, which would shove the six circles and the text below
-// about mid-drag. so each readout, the identities, and the column as a whole hold the height of their tallest
-// version over a whole turn, measured on a hidden copy. measured again when the pick or the column's width changes
-const side5 = $("s5-note").closest(".side");
-let held5 = { width: 0, pick: "" }, rows5 = [];
-function holdHeight5(force) {
-  const width = side5.getBoundingClientRect().width;
-  if (!force && width === held5.width && S5.pick === held5.pick) return;
-  held5 = { width, pick: S5.pick };
-  const probe = side5.cloneNode(true), out = probe.querySelector("#s5-out"), work = probe.querySelector("#s5-work"), note = probe.querySelector("#s5-note");
-  probe.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
-  probe.querySelectorAll("[aria-live]").forEach((e) => e.removeAttribute("aria-live"));
-  probe.setAttribute("aria-hidden", "true");
-  work.style.minHeight = "";
-  probe.style.cssText = `position: absolute; left: 0; top: 0; visibility: hidden; width: ${width}px; min-height: 0`;
-  side5.parentElement.appendChild(probe);
-  let noteMost = 0, workMost = 0;
-  const rowMost = [];
-  // every 5° and just past each, for the extra digits a drag brings, and close in on each axis, where tan and
-  // the rest run to long numbers
-  const angles = [];
-  for (let k = 0; k <= 72; k++) angles.push(k * 5, k * 5 + 2.7);
-  for (const a of [0, 90, 180, 270, 360]) angles.push(a - 0.1, a + 0.1, a - 0.4, a + 0.4, a - 1.3, a + 1.3);
-  for (const d of angles) {
-    if (d < 0 || d > 360) continue;
-    const w = words5(d);
-    out.innerHTML = w.out;
-    work.innerHTML = w.work;
-    note.innerHTML = w.note;
-    noteMost = Math.max(noteMost, note.getBoundingClientRect().height);
-    workMost = Math.max(workMost, work.getBoundingClientRect().height);
-    [...out.children].forEach((r, j) => { rowMost[j] = Math.max(rowMost[j] || 0, r.getBoundingClientRect().height); });
-  }
-  probe.remove();
-  rows5 = rowMost.map((h) => `${Math.ceil(h)}px`);
-  [...$("s5-out").children].forEach((r, j) => { r.style.minHeight = rows5[j] || ""; });
-  $("s5-work").style.minHeight = `${Math.ceil(workMost)}px`;
-  // with the readouts held, only the caption at the bottom still varies, so the column is its height now
-  // with the caption swapped for its tallest version
-  side5.style.minHeight = "";
-  const now = side5.getBoundingClientRect().height - $("s5-note").getBoundingClientRect().height;
-  side5.style.minHeight = `${Math.ceil(now + noteMost)}px`;
-}
-// a frame later, so setting the height isn't itself a resize inside the observer's own callback
-new ResizeObserver(() => requestAnimationFrame(() => holdHeight5())).observe(side5);
-document.fonts?.ready.then(() => holdHeight5(true));
+chipRow($("s5-layout"), [["One circle", ""], ["Six circles", ""]], (j) => {
+  S5.six = j === 1;
+  spots5 = {};
+  draw5();
+  // the board just shown sizes itself now
+  paint5();
+});
 chipRow($("s5-view"), [["Whole circle", ""], ["<i>P</i>'s quarter", "P's quarter"]], (j) => {
   S5.zoom = j === 1;
   spots5 = {};
@@ -1552,13 +1734,11 @@ chipRow($("s5-pairs"), [["All six", "Show all six"], ["sin &amp; cos", "The tria
   S5.pick = PICKS[j];
   spots5 = {};
   draw5();
-  holdHeight5();
 });
 chipRow($("s5-pick"), FNS.map((n) => [`${n} <span class="th">θ</span>`, `Pick out ${n}`]), (j) => {
   S5.pick = FNS[j];
   spots5 = {};
   draw5();
-  holdHeight5();
 });
 [...$("s5-pick").children].forEach((b, j) => b.classList.add(`c${FNS[j]}`));
 angleChips($("s5-presets"), ANGLES5, h5.set);
@@ -1569,18 +1749,14 @@ const S6 = { deg: 60, radians: false, show: new Set(["sin"]) };
 // the graph reaches 1.3 for sin and cos, and further once something shoots off
 let TOP6 = 1.3;
 const tall6 = () => ["tan", "sec", "csc", "cot"].some((n) => S6.show.has(n));
-// wide beside the text, smaller-scaled on a phone so the labels stay readable
-const wide6 = matchMedia("(min-width: 640px)");
-const LAYOUT6 = {
-  wide: { W: 820, pad: 46, cx: 110, R: 86, x0: 240 },
-  narrow: { W: 456, pad: 76, cx: 62, R: 48, x0: 126 },
-};
-let L6;
-const b6 = new Board($("board6"), { W: 820, H: 270, cx: 110, cy: 135, R: 86 });
-// the graph's x is the walk round the circle, at the circle's own scale
-const gx = (rad) => f1(L6.x0 + rad * L6.R);
+// the graph starts this far right of O, and runs at the circle's own scale
+const G6 = 1.6;
+const b6 = new Board($("board6"));
+const gx = (rad) => b6.X(G6 + rad);
 let anim = null;
 const h6 = angleHandle(b6, S6, { wrap: true, draw: draw6, before: () => { if (anim) stopRound(); } });
+// on the circle's side of the board, anywhere turns P
+dragArea(b6, h6.fromPoint, { inside: (x) => x < G6 - 0.1 });
 // each function in degrees, and where it has no value
 const F6 = {
   sin: sinD, cos: cosD,
@@ -1589,42 +1765,46 @@ const F6 = {
 };
 const BREAKS6 = { sin: [], cos: [], tan: [90, 270], sec: [90, 270], csc: [0, 180, 360], cot: [0, 180, 360] };
 
+function layout6() {
+  TOP6 = tall6() ? 2.6 : 1.3;
+  const u = b6.u;
+  const pad = { l: 10, r: 14, t: (S6.radians ? 22 : 10) * u, b: 22 * u };
+  b6.place(b6.frame(-1.25, G6 + 2 * Math.PI + 0.3, -TOP6 - 0.1, TOP6 + 0.1, pad));
+  // the shape it wants, for a phone, where the board takes only the height it needs
+  const ar = (G6 + 2 * Math.PI + 1.55) / (2 * TOP6 + 0.2 + (pad.t + pad.b) / b6.R);
+  b6.svg.parentElement.style.setProperty("--ar6", ar.toFixed(3));
+  base6();
+}
 function base6() {
-  const end = gx(2 * Math.PI), Y = (v) => b6.Y(v), items = [
+  const end = gx(2 * Math.PI), Y = (v) => b6.Y(v), u = b6.u, items = [
     b6.seg(-1.15, 0, 1.15, 0, "axis"),
     b6.seg(0, -1.2, 0, 1.2, "axis"),
     b6.arc(1, 0, 360, "circle"),
-    svgEl("line", { class: "axis", x1: L6.x0, y1: Y(0), x2: f1(end + 12), y2: Y(0) }),
-    svgEl("line", { class: "axis", x1: L6.x0, y1: Y(TOP6), x2: L6.x0, y2: Y(-TOP6) }),
+    svgEl("line", { class: "axis", x1: gx(0), y1: Y(0), x2: f1(end + 12), y2: Y(0) }),
+    svgEl("line", { class: "axis", x1: gx(0), y1: Y(TOP6), x2: gx(0), y2: Y(-TOP6) }),
   ];
   for (let v = -Math.floor(TOP6); v <= TOP6; v++) {
     if (!v) continue;
-    items.push(svgEl("line", { class: Math.abs(v) === 1 ? "grid strong" : "grid", x1: L6.x0, y1: Y(v), x2: end, y2: Y(v) }));
-    items.push(svgEl("text", { class: "tick-lab", x: L6.x0 - 6, y: Y(v), "text-anchor": "end" }, v < 0 ? `−${-v}` : v));
+    items.push(svgEl("line", { class: Math.abs(v) === 1 ? "grid strong" : "grid", x1: gx(0), y1: Y(v), x2: end, y2: Y(v) }));
+    items.push(svgEl("text", { class: "tick-lab", x: gx(0) - 6, y: Y(v), "text-anchor": "end" }, v < 0 ? `−${-v}` : v));
   }
   for (let k = 1; k <= 4; k++) {
     const x = gx((k * Math.PI) / 2);
     items.push(svgEl("line", { class: "grid strong", x1: x, y1: Y(TOP6), x2: x, y2: Y(-TOP6) }));
-    items.push(svgEl("text", { class: "tick-lab", x, y: Y(-TOP6) + 12, "text-anchor": "middle" }, S6.radians ? piFrac(90 * k) : `${90 * k}°`));
+    items.push(svgEl("text", { class: "tick-lab", x, y: Y(-TOP6) + 12 * u, "text-anchor": "middle" }, S6.radians ? piFrac(90 * k) : `${90 * k}°`));
   }
   if (S6.radians) {
     for (let n = 1; n <= 6; n++) {
       const x = gx(n);
       items.push(svgEl("line", { class: "axis", x1: x, y1: Y(0) - 5, x2: x, y2: Y(0) + 5 }));
-      items.push(svgEl("text", { class: "tick-lab", x, y: Y(TOP6) - 2, "text-anchor": "middle" }, n));
+      items.push(svgEl("text", { class: "tick-lab", x, y: Y(TOP6) - 10 * u, "text-anchor": "middle" }, n));
     }
   }
   b6.base.replaceChildren(...items);
-  b6.clip(0, Y(TOP6 + 0.1), L6.W, (2 * TOP6 + 0.2) * L6.R);
+  b6.clip(0, Y(TOP6 + 0.1), b6.W, (2 * TOP6 + 0.2) * b6.R);
 }
-function layout6() {
-  TOP6 = tall6() ? 2.6 : 1.3;
-  const L = LAYOUT6[wide6.matches ? "wide" : "narrow"], H = f1(2 * TOP6 * L.R + L.pad);
-  L6 = { ...L, H, cy: H / 2 };
-  b6.resize(L6);
-  b6.svg.classList.toggle("small", !wide6.matches);
-  base6();
-}
+const paint6 = () => { if (b6.measure()) { layout6(); draw6(); } };
+watch(b6, paint6);
 
 // a curve of f over degrees d0 to d1, clamped so the clip can trim it
 function curve(f, d0, d1, cls) {
@@ -1650,12 +1830,12 @@ function lines6(c, s) {
   const has = (n) => S6.show.has(n), wantT = has("tan") || has("sec"), wantC = has("csc") || has("cot");
   const noT = Math.abs(c) < 1e-9, noC = Math.abs(s) < 1e-9, sx = c < 0 ? -1 : 1, sy = s < 0 ? -1 : 1;
   // with room past each edge for an arrowhead
-  const x0 = -(L6.cx - 12) / L6.R, x1 = (L6.x0 - 14 - L6.cx) / L6.R, y1 = TOP6 - 0.1;
+  const x0 = -(b6.cx - 12) / b6.R, x1 = Math.max(1.05, G6 - 14 / b6.R), y1 = TOP6 - 0.1;
   // a line from a toward b, cut off at the edge of the circle's side of the board
   const cut = (a, b) => {
     let k = 1;
-    if (b[0] > x1) k = Math.min(k, (x1 - a[0]) / (b[0] - a[0]));
-    if (b[0] < x0) k = Math.min(k, (x0 - a[0]) / (b[0] - a[0]));
+    if (b[0] > x1 && b[0] !== a[0]) k = Math.min(k, (x1 - a[0]) / (b[0] - a[0]));
+    if (b[0] < x0 && b[0] !== a[0]) k = Math.min(k, (x0 - a[0]) / (b[0] - a[0]));
     if (Math.abs(b[1]) > y1) k = Math.min(k, (Math.sign(b[1]) * y1 - a[1]) / (b[1] - a[1]));
     return { a, end: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], cut: k < 1 };
   };
@@ -1686,6 +1866,8 @@ function lines6(c, s) {
 }
 
 function draw6() {
+  // nothing to draw until the board has been on screen and measured
+  if (!b6.W) return;
   const d = S6.deg, rad = d * RAD, c = cosD(d), s = sinD(d), X = gx(rad), items = [], show = FNS.filter((n) => S6.show.has(n));
   const noT = Math.abs(c) < 1e-9, noC = Math.abs(s) < 1e-9;
   const vals = { sin: s, cos: c, tan: noT ? null : s / c, sec: noT ? null : 1 / c, csc: noC ? null : 1 / s, cot: noC ? null : c / s };
@@ -1706,7 +1888,7 @@ function draw6() {
   for (const n of [...show.filter((n) => n !== "sin"), ...show.filter((n) => n === "sin")]) {
     items.push(...pieces(n, 360, `faint c${n}`), ...pieces(n, d, `c${n}`));
   }
-  if (d > 0.5) items.push(svgEl("line", { class: "walk", x1: L6.x0, y1: b6.Y(0), x2: X, y2: b6.Y(0) }));
+  if (d > 0.5) items.push(svgEl("line", { class: "walk", x1: gx(0), y1: b6.Y(0), x2: X, y2: b6.Y(0) }));
   items.push(svgEl("line", { class: "now", x1: X, y1: b6.Y(TOP6), x2: X, y2: b6.Y(-TOP6) }));
   for (const n of show) {
     const v = vals[n];
@@ -1717,17 +1899,8 @@ function draw6() {
   h6.h.place(c, s, { ...outward(d, 18), now: d, min: 0, max: 360, valueText: `θ ${S6.radians ? `${fix(rad)} radians` : dg(d)}: ` + (show.map((n) => `${n} ${say(vals[n])}`).join(", ") || "nothing graphed") });
 
   const pf = piFrac(d), unitHalf = S6.radians ? "π/2" : "90°", unitHalfTurn = S6.radians ? "π" : "180°", unit3 = S6.radians ? "3π/2" : "270°";
-  const how = {
-    sin: "the height, on the circle and on the graph", cos: `the width of <span class="v">P</span>`,
-    tan: "sin ÷ cos", sec: "1 ÷ cos", csc: "1 ÷ sin", cot: "cos ÷ sin",
-  };
-  $("s6-out").innerHTML = [
-    S6.radians
-      ? row("Angle", `${TH} = ${fix(rad)}`, `${pf ? `${pf} radians, ` : "radians, "}which is ${dg(d)}`)
-      : row("Angle", `${TH} = ${dg(d)}`, `${fix(rad)} radians${pf ? `, or ${pf}` : ""}`),
-    row("Walked", fix(rad), `round the circle from 1 to <span class="v">P</span>, and along the graph`, "cwalk"),
-    ...show.map((n) => row(`${n} ${TH}`, say(vals[n]), how[n], `c${n}`)),
-  ].join("");
+  $("s6-read").innerHTML = (S6.radians ? rd(`${TH}, radians`, fix(rad)) + rd("degrees", dg(d), "", "", false) : rd(TH, dg(d), "", "", false) + rd("radians", pf && pf !== "0" ? pf : fix(rad), "", "", false)) +
+    rd("walked", fix(rad), "cwalk") + show.map((n) => rd(`${n} ${TH}`, say(vals[n]), `c${n}`)).join("");
   pressChips($("s6-show"), (j) => S6.show.has(FNS[j]));
   pressChips($("s6-unit"), (j) => (j === 1) === S6.radians);
 
@@ -1751,7 +1924,7 @@ function goRound() {
   // without motion, jump straight to the whole wave
   if (reduceMotion.matches) { S6.deg = 360; draw6(); return; }
   const from = S6.deg >= 360 ? 0 : S6.deg, t0 = performance.now(), ms = ((360 - from) / 360) * 6000;
-  $("s6-go").textContent = "Stop";
+  $("s6-go").querySelector(".w").textContent = "Stop";
   const step = (now) => {
     const k = Math.min(1, (now - t0) / ms);
     S6.deg = from + (360 - from) * k;
@@ -1763,14 +1936,14 @@ function goRound() {
 function stopRound() {
   if (anim) cancelAnimationFrame(anim);
   anim = null;
-  $("s6-go").textContent = "Go round";
+  $("s6-go").querySelector(".w").textContent = "Go round";
   S6.deg = Math.round(S6.deg);
   draw6();
 }
 
 chipRow($("s6-unit"), [["Degrees", ""], ["Radians", ""]], (j) => {
   S6.radians = j === 1;
-  base6();
+  layout6();
   draw6();
 });
 $("s6-go").addEventListener("click", goRound);
@@ -1782,42 +1955,76 @@ chipRow($("s6-show"), FNS.map((n) => [`${n} <span class="th">θ</span>`, `Graph 
   draw6();
 });
 [...$("s6-show").children].forEach((b, j) => b.classList.add(`c${FNS[j]}`));
-wide6.addEventListener("change", () => { layout6(); draw6(); });
 
-// ---------- Bigger boards ----------
+// ---------- Stations ----------
 
-// a button under each board that spreads the station across the window, with the board as tall as it fits
-const GROW_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>`;
-document.querySelectorAll(".split").forEach((split) => {
-  const board = split.querySelector(".board");
-  if (!board || !split.querySelector(".side")) return;
-  const box = document.createElement("div");
-  box.className = "board-box";
-  board.before(box);
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "grow";
-  b.innerHTML = GROW_ICON;
-  b.title = "Enlarge the board";
-  b.setAttribute("aria-label", "Enlarge the board");
-  b.setAttribute("aria-pressed", "false");
-  b.addEventListener("click", () => {
-    const on = split.classList.toggle("big");
-    b.setAttribute("aria-pressed", on);
-    if (on) box.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+const TABS = [...document.querySelectorAll('#tabs [role="tab"]')];
+const SCENES = TABS.map((t) => $(t.getAttribute("aria-controls")));
+const NOTES = SCENES.length - 1;
+const PAINTS = [paint1, paint2, paint3, paint4, paint5, paint6];
+let current = 0;
+function show(i, { focus = false } = {}) {
+  i = (i + SCENES.length) % SCENES.length;
+  if (i !== 5 && anim) stopRound();
+  current = i;
+  SCENES.forEach((s, j) => (s.hidden = j !== i));
+  TABS.forEach((t, j) => {
+    t.setAttribute("aria-selected", j === i);
+    t.tabIndex = j === i ? 0 : -1;
   });
-  box.append(board, b);
+  if (focus) TABS[i].focus();
+  // a board sizes itself to its screen once it shows
+  if (PAINTS[i]) PAINTS[i]();
+  const p = new URLSearchParams();
+  if (i) p.set("station", i === NOTES ? "notes" : i + 1);
+  history.replaceState(null, "", p.size ? `#${p}` : location.pathname + location.search);
+}
+TABS.forEach((t, j) => t.addEventListener("click", () => show(j)));
+$("tabs").addEventListener("keydown", (e) => {
+  const to = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: NOTES }[e.key];
+  if (to == null) return;
+  e.preventDefault();
+  show(to, { focus: true });
+});
+
+// ---------- Info ----------
+
+const INFO = $("info");
+function openInfo() {
+  if (current === NOTES) return;
+  const n = String(current + 1);
+  INFO.querySelectorAll("article").forEach((a) => (a.hidden = a.dataset.for !== n));
+  INFO.setAttribute("aria-labelledby", `info-${n}-h`);
+  INFO.showModal();
+  INFO.querySelector(".info-inner").scrollTop = 0;
+}
+document.querySelectorAll(".scene .info").forEach((b) => b.addEventListener("click", openInfo));
+// a click on the shade around the window closes it
+INFO.addEventListener("click", (e) => { if (e.target === INFO) INFO.close(); });
+
+// ---------- Keyboard ----------
+
+// N and B step through the stations, I explains this one, and G sends P round in Station 6.
+// arrows stay with the focused point, slider, or the row of stations
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || INFO.open) return;
+  if (e.target.closest?.("input:not([type=range]):not([type=checkbox]), textarea, select")) return;
+  const k = e.key.toLowerCase();
+  if (k === "n") show(current + 1);
+  else if (k === "b") show(current - 1);
+  else if (k === "i" && current !== NOTES) openInfo();
+  else if (k === "g" && current === 5) goRound();
+  else return;
+  e.preventDefault();
 });
 
 // ---------- Start ----------
 
-layout6();
-draw1();
-draw2();
-draw3();
-draw4();
-draw5();
-draw6();
+// each station draws itself when it first shows
+{
+  const st = new URLSearchParams(location.hash.slice(1)).get("station");
+  show(st === "notes" ? NOTES : +st >= 1 && +st <= NOTES ? +st - 1 : 0);
+}
 </script>
 </body>
 </html>
