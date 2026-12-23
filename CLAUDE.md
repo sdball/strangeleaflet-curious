@@ -220,11 +220,13 @@ Guides are long, hands-on walkthroughs you work through over several sittings. `
 - Reference material (abbreviations, full tables, troubleshooting) sits at the end, then a `.foot` naming the sources the guide is built from.
 - Every section uses `aria-labelledby` pointing at its `h2` id, as in exhibits.
 
-`circles-and-triangles` is a full-screen exhibit, the model for one whose stations each want the whole window. A bar across the top holds the back link, the name, and a tab per station plus a Notes tab (`role="tablist"`, arrow keys move along it). Each station fills the rest with its board and a tray of controls beside it, or right under it on a phone, with its readings in a strip across the top of its screen. Boards are drawn in screen pixels from their own size, so they fill any window. The station's prose opens in a `<dialog>` from an **i** button by its name (or <kbd>I</kbd>), Things to notice and Sources sit on the Notes tab, and <kbd>N</kbd> and <kbd>B</kbd> step through the stations. `complex-numbers` follows it too. Where a station's own letter takes <kbd>I</kbd> (`complex-numbers` multiplies by *i*), the **i** button answers to <kbd>A</kbd> for About.
+`circles-and-triangles` is a full-screen exhibit, the model for one whose stations each want the whole window. A bar across the top holds the back link, the name, and a tab per station plus a Notes tab (`role="tablist"`, arrow keys move along it). Each station fills the rest with its board and a tray of controls beside it, or right under it on a phone, with its readings in a strip across the top of its screen. Boards are drawn in screen pixels from their own size, so they fill any window. The station's prose opens in a `<dialog>` from an **i** button by its name (or <kbd>I</kbd>), Things to notice and Sources sit on the Notes tab, and <kbd>N</kbd> and <kbd>B</kbd> step through the stations.
 
 `water-towers` is the model for a full-screen exhibit whose stations share one scene. A single canvas holds a small town drawn in isometric (the last station sees a town from the side), and each tab changes what's happening in it. A dock of controls runs along the bottom, or beside the town on a phone held sideways, and opens with a line or two saying what's going on. Visitors can pan and zoom, and anything that never changes is drawn once per zoom level and stamped each frame. About (<kbd>A</kbd>) shows the current station's prose, then the controls, Things to notice, and Sources. Amounts are worked out in feet, psi, and gallons, and turned metric only when they're written, by the `U` helpers or a `<span class="q" data-q="p:40">` in the prose.
 
 `exploring-e` also has stations that share one scene: a paper road map drawn on one canvas, over an old car's dashboard that holds the caption, gauges, and controls. One rule runs all four stations (go as fast as you are far), and the two gauges show it, with `=` or `≠` between them. Settings that hold for a whole trip (how often you check the signs, the robot's angle) lock while it's moving. Each station asks for a guess or sets a challenge before it explains anything.
+
+`complex-numbers` shares one screen across its stations too: a vector arcade cabinet, dark in both themes, with the cabinet around it changing. Numbers are arrows and dots, and one small ship sits at the number you've reached, so there's never a second ship to untangle. Its Docking station asks for the multiplication before it shows it: fill in a turn and a stretch, press Go, and the two play one after the other. A miss stays where it landed, and the next try leaves from the start.
 
 `pocket-places` is a full-screen toy, not a document page, and is the model for that kind of curio: a fixed canvas filling the viewport, the title overlaid in a corner, controls in a floating tray that can be hidden, and its own day/night/storm palettes instead of light and dark tokens. It has no `.wrap` and no back link.
 
@@ -233,7 +235,7 @@ Guides are long, hands-on walkthroughs you work through over several sittings. `
 - Plain browser JS, no modules or build. `const $ = (id) => document.getElementById(id);` at the top.
 - Sections divided by `// ---------- Name ----------` comments. Short lowercase comments explain why, not what.
 - State lives in top-level `let`s or a small object per station, and a `paint()`/`draw()` function re-renders from state.
-- Build SVG with a small `createElementNS` helper (`svgEl(tag, attrs, text)`); see `complex-numbers` and `exploring-e`.
+- Build SVG with a small `createElementNS` helper (`svgEl(tag, attrs, text)`); see `exploring-e`.
 - Global keyboard shortcuts ignore modified keys and typing in fields:
 
   ```js
