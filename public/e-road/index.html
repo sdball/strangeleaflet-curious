@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Road to e — The Cabinet of Curios</title>
+<meta name="description" content="Drive a road where the speed limit is the mile marker. After an hour you're at mile e. Then grow a pond by the same rule, and send a robot around in a circle.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,700;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* a paper road map, read over the dashboard of an old car */
+  --land: #E3E7BF; --field: #CFDBA0; --tree: #7FA05C; --trunk: #6B7F45; --shade: rgba(70, 84, 40, .2);
+  --road: #E9A04B; --casing: #FFF9E8; --line: #FFF9E8; --map-ink: #2D3A2A; --halo: #F3F2D8;
+  --water: #8CC4CF; --shore: #F0E3B4; --leaf: #4E8B3A; --leaf-edge: #38692A; --bud: #B5D95A;
+  --far: #1F5F9E; --fast: #C43D1C; --teal: #0F6B66; --sign: #1F6B45; --car: #C5362B;
+  --bar: #FBF6E4; --bar-ink: #2D3A2A; --bar-muted: #5B6652; --bar-edge: #D8CFAE; --focus: #B0350F;
+  --dash: #21403F; --dash2: #17302F; --dash-ink: #F8F1DC; --dash-muted: #B9CCC4; --dash-edge: #45645F;
+  --dial: #F8F1DC; --dial-ink: #26332F; --lit: #F2B655; --on-lit: #26211A; --paper: #FFFBEC;
+  --night: 0;
+  --text: "Jost", "Futura", "Century Gothic", sans-serif;
+  --slab: "Bitter", "Rockwell", Georgia, serif;
+  box-sizing: border-box;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --land: #1C2B2B; --field: #233633; --tree: #35564A; --trunk: #2A443B; --shade: rgba(0, 0, 0, .3);
+    --road: #59606B; --casing: #2F3A40; --line: #D9C06A; --map-ink: #E8ECDA; --halo: #14201F;
+    --water: #1F4756; --shore: #3A3F33; --leaf: #5E9E48; --leaf-edge: #2D5524; --bud: #CDEB7B;
+    --far: #83BDF5; --fast: #FF9068; --teal: #6FD6CC; --sign: #2B7A52; --car: #E0564A;
+    --bar: #14201F; --bar-ink: #EEF0E0; --bar-muted: #A9B8AD; --bar-edge: #334643; --focus: #FFB067;
+    --dash: #142827; --dash2: #0D1C1B; --dash-ink: #F3EDD9; --dash-muted: #A6BBB3; --dash-edge: #37524E;
+    --dial: #F0E2B4; --dial-ink: #26332F; --paper: #1B2B2A;
+    --night: 1;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --land: #1C2B2B; --field: #233633; --tree: #35564A; --trunk: #2A443B; --shade: rgba(0, 0, 0, .3);
+  --road: #59606B; --casing: #2F3A40; --line: #D9C06A; --map-ink: #E8ECDA; --halo: #14201F;
+  --water: #1F4756; --shore: #3A3F33; --leaf: #5E9E48; --leaf-edge: #2D5524; --bud: #CDEB7B;
+  --far: #83BDF5; --fast: #FF9068; --teal: #6FD6CC; --sign: #2B7A52; --car: #E0564A;
+  --bar: #14201F; --bar-ink: #EEF0E0; --bar-muted: #A9B8AD; --bar-edge: #334643; --focus: #FFB067;
+  --dash: #142827; --dash2: #0D1C1B; --dash-ink: #F3EDD9; --dash-muted: #A6BBB3; --dash-edge: #37524E;
+  --dial: #F0E2B4; --dial-ink: #26332F; --paper: #1B2B2A;
+  --night: 1;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; background: var(--dash2); color: var(--bar-ink); font: 400 1.05rem/1.4 var(--text); -webkit-text-size-adjust: 100%; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.dash :focus-visible { outline-color: var(--lit); }
+kbd { font: 500 .74em var(--text); border: 1px solid currentColor; border-radius: 4px; padding: .05em .35em; margin-left: .45em; opacity: .75; }
+.e { font: italic 600 1.06em/1 var(--slab); }
+sup { line-height: 0; font-size: .72em; }
+
+.app { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.bar {
+  display: flex; align-items: center; gap: .3rem 1rem; background: var(--bar); border-bottom: 1px solid var(--bar-edge);
+  padding: calc(.35rem + env(safe-area-inset-top, 0px)) calc(.9rem + env(safe-area-inset-right, 0px)) .35rem calc(.9rem + env(safe-area-inset-left, 0px));
+}
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--bar-muted); font-size: .98rem; text-decoration: none; }
+.back:hover { color: var(--bar-ink); text-decoration: underline; }
+.back .short { display: none; }
+h1 { margin: 0; font: 700 1.3rem/1 var(--slab); white-space: nowrap; }
+.gap { flex: 1; }
+.tabs { display: flex; gap: .1rem; }
+.tabs button { font: 500 1rem/1 var(--text); color: var(--bar-muted); background: none; border: 0; border-bottom: 3px solid transparent; min-height: 44px; min-width: 44px; padding: 3px .9rem 0; cursor: pointer; white-space: nowrap; }
+.tabs button:hover { color: var(--bar-ink); }
+.tabs button[aria-selected="true"] { color: var(--bar-ink); border-bottom-color: var(--fast); font-weight: 600; }
+.plain { font: 500 1rem/1 var(--text); color: var(--bar-ink); background: none; border: 1px solid var(--bar-edge); border-radius: 22px; min-height: 44px; padding: 0 1rem; cursor: pointer; }
+.plain:hover { border-color: var(--bar-ink); }
+
+.stage { position: relative; min-height: 0; overflow: hidden; background: var(--land); }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage.grab #map { touch-action: none; cursor: grab; }
+.stage.grab #map:active { cursor: grabbing; }
+.clock { position: absolute; left: calc(.9rem + env(safe-area-inset-left, 0px)); top: .8rem; margin: 0; padding: .45rem .9rem .5rem; background: var(--paper); border: 1px solid var(--bar-edge); border-radius: 6px; pointer-events: none; }
+.clock b { display: block; font: 700 1.7rem/1.1 var(--slab); font-variant-numeric: tabular-nums; min-width: 6.4ch; }
+.clock span { display: block; font-size: .95rem; line-height: 1.3; color: var(--bar-muted); font-variant-numeric: tabular-nums; }
+
+.dash {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: .5rem 1.8rem; align-items: center;
+  color: var(--dash-ink); background: linear-gradient(var(--dash), var(--dash2)); border-top: 5px solid var(--lit);
+  padding: .7rem calc(1.1rem + env(safe-area-inset-right, 0px)) calc(.8rem + env(safe-area-inset-bottom, 0px)) calc(1.1rem + env(safe-area-inset-left, 0px));
+}
+.say { grid-column: 1 / -1; margin: 0; max-width: 118ch; font-size: 1.12rem; line-height: 1.4; min-height: 2.8em; }
+.gauges { display: flex; align-items: center; gap: .5rem; }
+.gauges .eq { font: 700 1.6rem/1 var(--slab); color: var(--lit); }
+.gauge { width: 116px; text-align: center; }
+.gauge svg { display: block; width: 100%; }
+.gauge .face { fill: var(--dial); stroke: var(--lit); stroke-width: 3; }
+.gauge .tick { stroke: var(--dial-ink); stroke-width: 1.5; }
+.gauge .hand { stroke: #C43D1C; stroke-width: 3; stroke-linecap: round; }
+.gauge .hub { fill: var(--dial-ink); }
+.gauge .num { font: 700 17px var(--slab); fill: var(--dial-ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.gauge .n { display: none; font: 700 1.25rem/1 var(--slab); font-variant-numeric: tabular-nums; }
+.gauge .k { display: block; font-size: .92rem; line-height: 1.2; color: var(--dash-muted); }
+.ctl { display: grid; gap: .4rem; min-width: 12rem; }
+.ctl .k, .time .top { color: var(--dash-muted); font-size: .95rem; line-height: 1.25; }
+.ctl b, .time b { color: var(--dash-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; height: 40px; margin: 0; accent-color: var(--lit); display: block; }
+.seg { display: flex; gap: .35rem; flex-wrap: wrap; }
+.btn, .seg button {
+  font: 500 1rem/1.1 var(--text); color: var(--dash-ink); background: transparent; border: 1.5px solid var(--dash-edge);
+  border-radius: 24px; min-height: 44px; min-width: 44px; padding: .2rem .95rem; cursor: pointer; white-space: nowrap;
+}
+.btn:hover, .seg button:hover { border-color: var(--lit); }
+.seg button[aria-pressed="true"] { border-color: var(--lit); color: var(--lit); }
+.btn.go { background: var(--lit); border-color: var(--lit); color: var(--on-lit); font-weight: 600; min-width: 9.5rem; }
+.btn:disabled { opacity: .45; cursor: default; }
+.steer { grid-template-columns: auto auto; gap: .3rem 1rem; align-items: center; }
+.steer #dial { grid-row: span 2; } .steer .k { align-self: end; }
+#dial { width: 116px; height: 116px; touch-action: none; cursor: grab; border-radius: 50%; display: block; }
+#dial:active { cursor: grabbing; }
+#dial .face { fill: var(--dial); stroke: var(--lit); stroke-width: 3.5; }
+#dial .tick { stroke: var(--dial-ink); stroke-width: 2; }
+#dial .out { stroke: #1F5F9E; stroke-width: 5; stroke-linecap: round; }
+#dial .arm { stroke: #C43D1C; stroke-width: 6; stroke-linecap: round; } #dial .tip { fill: #C43D1C; }
+#dial .hub { fill: var(--dial-ink); }
+/* the angle is set before the trip, so it can't be changed on the way */
+.steer.locked #dial, .steer.locked .seg { opacity: .45; }
+.steer.locked #dial, .steer.locked button { cursor: not-allowed; }
+.steer .k { min-width: 15.5em; }
+.steer .seg { display: grid; grid-template-columns: auto auto; }
+.steer .seg button { padding: .2rem .75rem; }
+.time { min-width: 0; }
+.time .top { display: flex; justify-content: space-between; gap: 1rem; }
+.time svg { display: block; width: calc(100% - 16px); height: 52px; margin: .2rem 8px 0; overflow: visible; }
+.time svg * { vector-effect: non-scaling-stroke; fill: none; }
+.time .curve { stroke: var(--lit); stroke-width: 3; } .time .base { stroke: var(--dash-edge); stroke-width: 1.5; } .time .now { stroke: var(--dash-ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.acts { display: grid; gap: .4rem; }
+
+dialog { width: min(40rem, 100vw - 1.5rem); max-height: 86dvh; color: var(--bar-ink); background: var(--bar); border: 1px solid var(--bar-edge); border-radius: 8px; padding: 0 1.4rem 1.2rem; }
+dialog::backdrop { background: rgba(10, 22, 20, .5); }
+dialog header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.4rem .7rem; padding: .7rem 1.4rem; background: var(--bar); border-bottom: 1px solid var(--bar-edge); }
+dialog h2 { margin: 0; font: 700 1.3rem/1.2 var(--slab); }
+dialog h3 { margin: 1.3rem 0 .4rem; font: 700 1.08rem/1.25 var(--slab); }
+dialog p { margin: 0 0 .8rem; }
+dialog ul { margin: 0 0 .8rem; padding-left: 1.2rem; }
+dialog li { margin: 0 0 .6rem; }
+dialog a { color: var(--far); }
+dialog kbd { margin: 0 .1em; }
+
+@media (max-width: 1100px) {
+  .back .long { display: none; } .back .short { display: inline; font-size: 1.3rem; min-width: 32px; }
+  .dash { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem 1.2rem; }
+  .time { grid-column: 1 / -1; grid-row: 3; }
+}
+@media (max-width: 700px) {
+  .bar { flex-wrap: wrap; gap: 0 .5rem; padding-left: .7rem; padding-right: .7rem; }
+  .back .long { display: none; } .back .short { display: inline; font-size: 1.3rem; min-width: 32px; }
+  h1 { font-size: 1.1rem; }
+  .tabs { order: 5; flex-basis: 100%; }
+  .bar .gap + .tabs + .gap { display: none; }
+  .tabs button { flex: 1; padding: 3px .2rem 0; min-height: 40px; }
+  kbd { display: none; } dialog kbd { display: inline-block; }
+  .dash { grid-template-columns: minmax(0, 1fr); gap: .35rem; padding: .5rem .8rem calc(.6rem + env(safe-area-inset-bottom, 0px)); }
+  .say { font-size: 1rem; line-height: 1.35; min-height: 8.1em; align-self: start; }
+  .time { grid-row: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: center; }
+  .time svg, #chartL { display: none; }
+  .gauges { justify-content: center; gap: .9rem; }
+  .gauge { width: auto; display: flex; align-items: baseline; gap: .4rem; white-space: nowrap; }
+  .gauge svg { display: none; } .gauge .n { display: inline; }
+  /* the flag drags on the map itself, so its slider is only for screen readers and keys here */
+  #c-road:not(:focus-within) { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); }
+  .ctl { min-width: 0; }
+  .ctl .seg { flex-wrap: nowrap; } .ctl .seg button { flex: 1; padding: .2rem .3rem; min-width: 0; }
+  .steer .seg { max-width: none; display: grid; grid-template-columns: 1fr 1fr; }
+  #dial { width: 100px; height: 100px; } .steer { grid-template-columns: auto minmax(0, 1fr); } .steer .k { min-width: 0; }
+  .acts { grid-template-columns: 1fr 1fr; }
+  .btn.go { min-width: 0; }
+  .clock { left: .5rem; top: .4rem; padding: .15rem .6rem; display: flex; align-items: baseline; gap: .6rem; } .clock b { font-size: 1.1rem; min-width: 0; } .clock span { font-size: .9rem; }
+  input[type=range] { height: 34px; }
+}
+@media (max-height: 520px) and (min-width: 701px) {
+  /* a phone on its side: the dashboard stands beside the map */
+  .app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 19rem; }
+  .bar { grid-column: 1 / -1; padding-top: env(safe-area-inset-top, 0px); padding-bottom: 0; }
+  .dash { grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; border-top: 0; border-left: 4px solid var(--lit); gap: .4rem; padding: .5rem .7rem; }
+  .say { font-size: .98rem; min-height: 0; }
+  .time { grid-row: auto; } .time svg { height: 26px; }
+  .back .long { display: none; } .back .short { display: inline; font-size: 1.3rem; min-width: 32px; }
+  .gauges { justify-content: center; } .gauge { width: auto; white-space: nowrap; font-size: .95rem; } .gauge svg { display: none; } .gauge .n { display: inline; }
+  .time { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: center; } .time svg, #chartL { display: none; }
+  .clock { left: .5rem; top: .4rem; padding: .15rem .6rem; display: flex; align-items: baseline; gap: .6rem; } .clock b { font-size: 1.1rem; min-width: 0; } .clock span { font-size: .9rem; }
+  .ctl .seg { flex-wrap: nowrap; } .steer .seg { display: grid; grid-template-columns: 1fr 1fr; } .steer .seg button { padding: .2rem .4rem; }
+  .acts { grid-template-columns: 1fr 1fr; } .btn.go { min-width: 0; }
+  .dash { grid-auto-rows: max-content; }
+  /* the text can run long here, so the panel scrolls and Go stays in reach */
+  .acts { position: sticky; bottom: -.5rem; margin: 0 -.7rem -.5rem; padding: .4rem .7rem .5rem; background: var(--dash2); }
+  #dial { width: 80px; height: 80px; } .steer { grid-template-columns: auto minmax(0, 1fr); gap: .2rem .6rem; } .steer .k { min-width: 0; } .steer .seg button { min-height: 40px; }
+  kbd { display: none; } dialog kbd { display: inline-block; }
+}
+</style>
+<script>
+  // Count the page once someone moves a pointer, touches, wheels, or types.
+  // Scrapers run pages in a real Chrome, so GoatCounter can't tell them from
+  // people, but they load a page and leave without doing any of that.
+  // Not scroll, since a page can scroll itself.
+  window.goatcounter = {
+    no_onload: true,
+    path: function(p) { return location.host + p }
+  }
+  ;(function() {
+    var events = ["pointermove", "pointerdown", "touchstart", "robot", "keydown"]
+    function count() { if (window.goatcounter.count) window.goatcounter.count() }
+    function human() {
+      events.forEach(function(type) { removeEventListener(type, human, true) })
+      if (window.goatcounter.count || document.readyState === "complete") count()
+      else addEventListener("load", count, { once: true })
+    }
+    events.forEach(function(type) { addEventListener(type, human, { capture: true, passive: true }) })
+  })()
+</script>
+<script data-goatcounter="https://sdball.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <a class="back" href="/" aria-label="The Cabinet of Curios"><span class="long">The Cabinet of Curios</span><span class="short" aria-hidden="true">←</span></a>
+    <h1>The Road to <i class="e">e</i></h1>
+    <span class="gap"></span>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Stations">
+      <button type="button" role="tab" id="tab-road" data-s="road" aria-controls="dash">1. The road</button>
+      <button type="button" role="tab" id="tab-pond" data-s="pond" aria-controls="dash">2. The pond</button>
+      <button type="button" role="tab" id="tab-robot" data-s="robot" aria-controls="dash">3. The robot</button>
+    </div>
+    <span class="gap"></span>
+    <button class="plain" id="about" type="button" aria-keyshortcuts="A">About<kbd>A</kbd></button>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="map" role="img" aria-label=""></canvas>
+    <p class="clock"><b id="clockOut"></b><span id="whereOut"></span></p>
+  </main>
+
+  <section class="dash" id="dash" role="tabpanel" aria-labelledby="tab-road">
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="gauges">
+      <div class="gauge"><svg id="g-far" viewBox="0 0 100 92" aria-hidden="true"></svg><b class="n" id="n-far" aria-hidden="true"></b><span class="k" id="k-far"></span></div>
+      <span class="eq" aria-label="equals">=</span>
+      <div class="gauge"><svg id="g-fast" viewBox="0 0 100 92" aria-hidden="true"></svg><b class="n" id="n-fast" aria-hidden="true"></b><span class="k" id="k-fast"></span></div>
+    </div>
+    <div class="ctl" id="c-road">
+      <label class="k" for="guess">My guess: mile <b id="guessOut"></b></label>
+      <input id="guess" type="range" min="1" max="4" step="0.05" value="2">
+    </div>
+    <div class="ctl" id="c-pond" hidden>
+      <span class="k" id="start-l">Plants to start with</span>
+      <div class="seg" id="start" role="group" aria-labelledby="start-l">
+        <button type="button" data-n="100">100</button><button type="button" data-n="250">250</button><button type="button" data-n="1000">1,000</button>
+      </div>
+    </div>
+    <div class="ctl steer" id="c-robot" hidden>
+      <svg id="dial" viewBox="-60 -60 120 120" tabindex="0" role="slider" aria-label="Angle from the line out from home" aria-valuemin="-180" aria-valuemax="180">
+        <circle class="face" r="57"/><path class="tick" d="M0 -55V-47M0 47V55M47 0H55M38 -38L33 -33M38 38L33 33M-38 -38L-33 -33M-38 38L-33 33"/>
+        <path class="out" d="M-50 0H-8"/><g id="spin"><path class="arm" d="M0 0H32"/><path class="tip" d="M47 0L30 -9V9Z"/></g><circle class="hub" r="7"/>
+      </svg>
+      <span class="k"><span id="angleL"></span> <b id="angleOut"></b></span>
+      <div class="seg" id="turns" role="group" aria-label="Set the angle">
+        <button type="button" data-a="0" aria-keyshortcuts="O">Outward<kbd>O</kbd></button><button type="button" data-a="45" aria-keyshortcuts="L">Slanted<kbd>L</kbd></button>
+        <button type="button" data-a="90" aria-keyshortcuts="S">Sideways<kbd>S</kbd></button><button type="button" data-a="180" aria-keyshortcuts="H">Home<kbd>H</kbd></button>
+      </div>
+    </div>
+    <div class="time">
+      <div class="top"><label for="time" id="timeL"></label><span id="chartL"></span></div>
+      <svg id="chart" viewBox="0 0 100 52" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <input id="time" type="range" min="0" max="1" step="any" value="0">
+    </div>
+    <div class="acts">
+      <button class="btn go" id="go" type="button"></button>
+      <button class="btn" id="reset" type="button" aria-keyshortcuts="R">Start over<kbd>R</kbd></button>
+    </div>
+  </section>
+</div>
+
+<dialog id="info" aria-labelledby="info-h">
+  <header><h2 id="info-h">About this road</h2><form method="dialog"><button class="plain">Close</button></form></header>
+  <!-- md: text.md#intro -->
+  <p><b>One rule runs this whole map: go as fast as you are far.</b> At mile 1 you drive 1 mph. At mile 2, 2 mph. Start at mile 1, keep to the rule for an hour, and where you end up is a number called <i class="e">e</i>.</p>
+  <!-- /md -->
+  <section data-s="road" aria-labelledby="i-road"><h3 id="i-road">The road</h3>
+  <!-- md: text.md#road -->
+  <p>You might guess mile 2, since you set off at 1 mph and drive for an hour. But by the time you've gone a little way the limit has gone up, so you're already going faster than 1 mph. The faster you go, the sooner the limit goes up again.</p>
+  <p>All of that settles in one place: mile 2.71828…, or <i class="e">e</i>. <b><i class="e">e</i> is how far you get in one hour when your speed always matches your distance.</b></p>
+  <p>Drive a second hour and you start from <i class="e">e</i> instead of 1. You're <i class="e">e</i> times as far out and going <i class="e">e</i> times as fast, so everything about the first hour happens again, <i class="e">e</i> times bigger. Each hour multiplies your mile by <i class="e">e</i>. After <i>t</i> hours you're at mile <i class="e">e</i><sup><i>t</i></sup>.</p>
+  <!-- /md -->
+  </section>
+  <section data-s="pond" aria-labelledby="i-pond"><h3 id="i-pond">The pond</h3>
+  <!-- md: text.md#pond -->
+  <p>The duckweed in this pond makes more duckweed: one new plant a day for every plant there is. So more duckweed means faster growth, and twice as much duckweed grows twice as fast. 100 plants grow at 100 plants a day.</p>
+  <p>You might expect 200 tomorrow. But the new plants start making plants too, so the growth speeds up all day, just as the speed limit went up while you drove. After a day there are 100 × <i class="e">e</i>, about 272.</p>
+  <p>It's the road's rule with plants in place of miles and days in place of hours: <b>the growth always matches the population</b>. Start with a different number of plants and you still multiply by <i class="e">e</i>.</p>
+  <p><b><i class="e">e</i> is how much a population multiplies in one day when its growth always matches its size.</b> The same goes for anything that grows in proportion to how much there is, like money earning interest.</p>
+  <!-- /md -->
+  </section>
+  <section data-s="robot" aria-labelledby="i-robot"><h3 id="i-robot">The robot</h3>
+  <!-- md: text.md#robot -->
+  <p>On the road the car always pointed away from home. The robot can point anywhere, but its rule for speed is the same: as many miles an hour as it is miles from home. On the map, the two arrows are always the same length.</p>
+  <p>Before it leaves, you set the angle between those arrows. The robot keeps its blue dish on home and holds that angle the whole way, so it turns as it goes. The angle can't change during the trip. Pick a new one and it starts a new trip from mile 1.</p>
+  <p>Set it sideways, at right angles to the line from home, and it gets no closer and no farther. It stays 1 mile out, so it stays at 1 mph, and it goes in a circle. The circle is 2π miles around, so halfway takes π hours and puts it straight across home, at mile −1.</p>
+  <p>That's what <i class="e">e</i><sup><i>i</i>π</sup> = −1 says. <i class="e">e</i> is the rule, <i>i</i> is the quarter turn you set, and π is how many hours the robot drove. <a href="../complex-numbers/">Complex Numbers</a> shows why a quarter turn is called <i>i</i>.</p>
+  <!-- /md -->
+  </section>
+  <section aria-labelledby="i-ctl"><h3 id="i-ctl">Controls</h3>
+  <!-- md: text.md#controls -->
+  <p>Press <b>Drive</b>, <b>Grow</b>, or <b>Go</b>, or drag the slider to move through time yourself. On the road, drag the flag. For the robot, turn the dial, or drag anywhere on the map to point it there. With the keyboard, <kbd>Tab</kbd> to the dial and use the arrow keys, with <kbd>Shift</kbd> for bigger steps. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
+  <!-- /md -->
+  </section>
+  <section aria-labelledby="i-notes"><h3 id="i-notes">Things to notice</h3>
+  <!-- md: text.md#notes -->
+  <ul>
+    <li><b>The units don't matter.</b> Start at kilometer 1, read the signs in kilometers an hour, and after an hour you're at kilometer <i class="e">e</i>. All that matters is that speed and distance are the same number.</li>
+    <li><b>Doubling takes 0.693 hours, from anywhere.</b> Mile 1 to mile 2 takes as long as mile 10 to mile 20, because at mile 10 you're going ten times as fast. That 0.693 is the natural logarithm of 2: how long the road takes to reach mile 2. <a href="../logarithms/">Logarithms</a> has more.</li>
+    <li><b>Point home and you never get there.</b> The closer you are, the slower you go. Every 0.693 hours halves what's left. A cup of tea cools toward room temperature the same way.</li>
+    <li><b>This pond is in a hurry.</b> At this rate the duckweed doubles in 0.693 days, about 17 hours. The fastest duckweeds measured in a lab took a little over a day. Real ponds also run out of room, and then the growth slows down.</li>
+  </ul>
+  <!-- /md -->
+  </section>
+  <section aria-labelledby="i-src"><h3 id="i-src">Sources</h3>
+  <!-- md: text.md#sources -->
+  <ul>
+    <li>P. Ziegler, K. Adelmann, S. Zimmer, C. Schmidt, and K.-J. Appenroth, "Relative in vitro growth rates of duckweeds (Lemnaceae): the most rapidly growing higher plants," <i>Plant Biology</i> 17, supplement 1 (2015), pp. 33–41.</li>
+  </ul>
+  <!-- /md -->
+  </section>
+</dialog>
+<script>
+const $ = (id) => document.getElementById(id);
+const TAU = Math.PI * 2, E = Math.E;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ---------- The rule ----------
+
+// you're always moving at the speed of your own distance from home, at an angle to the line out from it.
+// so after t hours, starting from 1, you're at e^((cos a + i sin a) t)
+const rad = (deg) => deg * Math.PI / 180;
+function place(t, deg) {
+  // exact at the quarter turns, so a circle closes and the road stays straight
+  const c = Math.abs(deg) === 90 ? 0 : Math.cos(rad(deg)), s = deg % 180 === 0 ? 0 : Math.sin(rad(deg));
+  const r = Math.exp(c * t), th = s * t;
+  return { x: r * Math.cos(th), y: r * Math.sin(th), r, th };
+}
+
+const S = {
+  at: "road",
+  road: { t: 0, far: 0, to: 1 },
+  pond: { t: 0, far: 0, to: 1, n: 100 },
+  robot: { t: 0, far: 0, to: 0, a: 0 },
+  guess: 2,
+  play: false,
+};
+const PACE = { road: 7, pond: 6, robot: 2.4 }; // seconds of watching to each hour or day
+const ORDER = ["road", "pond", "robot"];
+const now = () => S[S.at];
+const angle = () => (S.at === "robot" ? S.robot.a : 0);
+
+// how long the drive can run: once round, or until it's too far out to see
+function tripMax() {
+  const c = Math.cos(rad(S.robot.a));
+  return c > 0.001 ? Math.min(TAU, Math.log(60) / c) : TAU;
+}
+// where the drive stops next
+function nextStop() {
+  const s = now();
+  if (S.at !== "robot") return Math.min(3, Math.floor(s.t + 1.0001));
+  const max = tripMax();
+  if (Math.abs(S.robot.a) === 90 && s.t < Math.PI - 1e-6) return Math.PI;
+  return max;
+}
+const finished = () => now().t >= (S.at === "robot" ? tripMax() : 3) - 1e-6;
+const horizon = () => (S.at === "robot" ? tripMax() : Math.max(1, Math.ceil(Math.max(now().far, now().to) - 1e-6)));
+
+// ---------- Colors ----------
+
+const COLORS = ["land", "field", "tree", "trunk", "shade", "road", "casing", "line", "map-ink", "halo", "water", "shore", "leaf", "leaf-edge", "bud", "far", "fast", "teal", "sign", "car", "night"];
+let C = {};
+function readColors() {
+  const st = getComputedStyle(document.documentElement);
+  C = Object.fromEntries(COLORS.map((k) => [k, st.getPropertyValue(`--${k}`).trim()]));
+  dirty();
+}
+
+// ---------- The map ----------
+
+const cv = $("map"), g = cv.getContext("2d");
+let W = 0, H = 0;
+const cam = { x: 1, y: 0, ppm: 100, set: false };
+const sx = (x) => W / 2 + (x - cam.x) * cam.ppm;
+const sy = (y) => H / 2 - (y - cam.y) * cam.ppm;
+const POND_R = Math.exp(1.5) * 1.06;
+
+function aim() {
+  // on a phone the clock is a strip across the top, so the map centers itself below it
+  const t = now().t, pad = small() || H < 400 ? 38 : 0, high = H - pad;
+  if (S.at === "road") {
+    const right = Math.max(4.3, Math.exp(t) * 1.25), left = -0.09 * right, ppm = W / (right - left);
+    return { x: (left + right) / 2, y: (H * 0.13) / ppm, ppm };
+  }
+  if (S.at === "pond") {
+    const ppm = Math.min(W, high) / 2 / Math.max(1.8, Math.exp(t / 2) * 1.68);
+    return { x: 0, y: pad / 2 / ppm, ppm };
+  }
+  const r = place(t, S.robot.a).r, ppm = Math.min(W, high) / 2 / Math.max(pad ? 1.35 : 1.6, r * 1.3);
+  return { x: 0, y: pad / 2 / ppm, ppm };
+}
+// ease toward where the camera should be; true while it's still moving
+function follow(dt) {
+  const to = aim();
+  if (!cam.set || still.matches) { Object.assign(cam, to, { set: true }); return false; }
+  const k = 1 - Math.exp(-dt * 5), dz = Math.log(to.ppm / cam.ppm);
+  const off = Math.hypot(to.x - cam.x, to.y - cam.y) * to.ppm;
+  if (Math.abs(dz) < 0.0005 && off < 0.3) { Object.assign(cam, to); return false; }
+  cam.ppm *= Math.exp(dz * k); cam.x += (to.x - cam.x) * k; cam.y += (to.y - cam.y) * k;
+  return true;
+}
+
+// a repeatable random number for a spot on the ground
+function rnd(i, j, k) {
+  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 974634777);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+// every square of ground, at every size from about `least` pixels up. small ones shrink away as you pull back
+function eachCell(least, fn) {
+  const first = Math.ceil(Math.log2(least / cam.ppm));
+  for (let k = first; k < first + 5; k++) {
+    const c = 2 ** k, px = c * cam.ppm, grow = clamp((px - least) / (least * 0.6), 0, 1);
+    const i0 = Math.floor((cam.x - W / 2 / cam.ppm) / c) - 1, i1 = Math.floor((cam.x + W / 2 / cam.ppm) / c) + 1;
+    const j0 = Math.floor((cam.y - H / 2 / cam.ppm) / c) - 1, j1 = Math.floor((cam.y + H / 2 / cam.ppm) / c) + 1;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) fn(i, j, k, c, px, grow);
+  }
+}
+// room(x, y) says how far a tree at that pixel is from anything it would hide
+function drawLand(room) {
+  g.fillStyle = C.land; g.fillRect(0, 0, W, H);
+  g.fillStyle = C.field;
+  eachCell(190, (i, j, k, c, px, grow) => {
+    if (rnd(i, j, k + 50) > 0.34) return;
+    const w = px * (0.45 + 0.4 * rnd(i, j, k + 51)), h = px * (0.3 + 0.35 * rnd(i, j, k + 52));
+    g.globalAlpha = grow * 0.6;
+    g.beginPath(); g.roundRect(sx((i + 0.1) * c), sy((j + 0.8) * c), w, h, 10); g.fill();
+  });
+  g.globalAlpha = 1;
+  const trees = [];
+  eachCell(74, (i, j, k, c, px, grow) => {
+    if (rnd(i, j, k) > 0.42) return;
+    const x = sx((i + rnd(i, j, k + 9)) * c), y = sy((j + rnd(i, j, k + 19)) * c);
+    const size = grow * clamp((room(x, y) - 20) / 16, 0, 1) * (9 + 7 * rnd(i, j, k + 29));
+    if (size > 5) trees.push([x, y, size]);
+  });
+  trees.sort((a, b) => a[1] - b[1]);
+  for (const [x, y, r] of trees) {
+    g.fillStyle = C.shade; g.beginPath(); g.ellipse(x + r * 0.35, y + r * 0.15, r * 1.05, r * 0.5, 0, 0, TAU); g.fill();
+    g.fillStyle = C.trunk; g.fillRect(x - r * 0.13, y - r * 0.7, r * 0.26, r * 0.8);
+    g.fillStyle = C.tree; g.beginPath(); g.arc(x, y - r * 1.25, r * 0.85, 0, TAU); g.arc(x - r * 0.5, y - r * 0.8, r * 0.55, 0, TAU); g.arc(x + r * 0.5, y - r * 0.8, r * 0.55, 0, TAU); g.fill();
+  }
+}
+
+function words(text, x, y, { size = 15, color = C["map-ink"], align = "center", font = "Jost", weight = 600, style = "" } = {}) {
+  g.font = `${style} ${weight} ${size}px ${font}, sans-serif`;
+  g.textAlign = align; g.textBaseline = "middle"; g.lineJoin = "round";
+  g.strokeStyle = C.halo; g.lineWidth = 5; g.strokeText(text, x, y);
+  g.fillStyle = color; g.fillText(text, x, y);
+}
+function arrow(x0, y0, x1, y1, color, width = 5) {
+  const d = Math.hypot(x1 - x0, y1 - y0); if (d < 3) return;
+  const ux = (x1 - x0) / d, uy = (y1 - y0) / d, h = Math.min(15, d * 0.6), bx = x1 - ux * h, by = y1 - uy * h;
+  g.lineCap = "round";
+  g.strokeStyle = g.fillStyle = color; g.lineWidth = width;
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(bx, by); g.stroke();
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(bx - uy * h * 0.6, by + ux * h * 0.6); g.lineTo(bx + uy * h * 0.6, by - ux * h * 0.6); g.fill();
+}
+
+// ---------- On the road ----------
+
+const small = () => W < 600;
+function drawRoad(from) {
+  const y = sy(0), x0 = Math.max(-20, from), wide = small() ? 24 : 32;
+  g.fillStyle = C.casing; g.fillRect(x0, y - wide / 2 - 4, W + 20 - x0, wide + 8);
+  g.fillStyle = C.road; g.fillRect(x0, y - wide / 2, W + 20 - x0, wide);
+  g.strokeStyle = C.line; g.lineWidth = 2; g.setLineDash([12, 12]); g.lineCap = "butt";
+  // the dashes stay put on the ground as the view moves
+  g.lineDashOffset = -(sx(0) % 24);
+  g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.save(); g.beginPath(); g.rect(x0, 0, W, H); g.clip(); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.restore();
+  g.setLineDash([]); g.lineDashOffset = 0;
+}
+const fmt = (v) => String(+v.toFixed(2)).replace("-", "−");
+// how many miles apart the signs stand, so they never crowd
+const signStep = (gap) => [0.5, 1, 2, 5, 10, 20, 50].find((s) => s * cam.ppm >= gap) || 100;
+function drawSigns(limits) {
+  const gap = small() ? 58 : 84, st = Math.max(limits ? 0.5 : 1, signStep(limits ? gap : 70)), y = sy(0) - (small() ? 16 : 20);
+  const i0 = Math.ceil((cam.x - W / 2 / cam.ppm) / st) - 1, i1 = Math.ceil((cam.x + W / 2 / cam.ppm) / st) + 1;
+  for (let i = i0; i <= i1; i++) {
+    const m = i * st; if (m === 0 || (limits && m < 0)) continue;
+    g.font = `600 ${small() ? 13 : 15}px Jost, sans-serif`;
+    const x = sx(m), w = Math.max(small() ? 46 : 60, g.measureText(`mile ${fmt(m)}`).width + 12), top = limits ? 74 : 32;
+    g.fillStyle = C["map-ink"]; g.fillRect(x - 1.5, y - top + 8, 3, top - 8);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = C.sign; g.beginPath(); g.roundRect(x - w / 2, y - top, w, 22, 4); g.fill();
+    g.fillStyle = "#FFFFFF"; g.font = `600 ${small() ? 13 : 15}px Jost, sans-serif`; g.fillText(`mile ${fmt(m)}`, x, y - top + 12);
+    if (!limits) continue;
+    g.fillStyle = "#FFFDF4"; g.strokeStyle = "#26332F"; g.lineWidth = 1.5;
+    g.beginPath(); g.roundRect(x - w / 2 + 4, y - top + 24, w - 8, 34, 4); g.fill(); g.stroke();
+    g.fillStyle = "#26332F"; g.font = `700 ${small() ? 15 : 17}px Bitter, serif`; g.fillText(fmt(m), x, y - top + 36);
+    g.font = "500 11px Jost, sans-serif"; g.fillText("mph", x, y - top + 50);
+  }
+}
+function drawHome(x, y) {
+  const s = small() ? 0.8 : 1;
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = C.shade; g.beginPath(); g.ellipse(5, 14, 28, 9, 0, 0, TAU); g.fill();
+  g.fillStyle = "#FFF7E2"; g.fillRect(-19, -10, 38, 25);
+  g.fillStyle = "#8A3B2A"; g.beginPath(); g.moveTo(-26, -8); g.lineTo(0, -31); g.lineTo(26, -8); g.fill();
+  g.fillStyle = "#4B5B53"; g.fillRect(-5, 1, 10, 14);
+  g.fillStyle = +C.night ? "#FFD56B" : "#9CC3CB"; g.fillRect(-15, -4, 7, 7); g.fillRect(8, -4, 7, 7);
+  g.restore();
+}
+function drawCar(x, y, dir) {
+  const s = small() ? 0.8 : 1;
+  g.save(); g.translate(x, y); g.rotate(-dir); g.scale(s, s);
+  if (+C.night) {
+    const b = g.createRadialGradient(20, 0, 4, 20, 0, 130);
+    b.addColorStop(0, "rgba(255,228,150,.55)"); b.addColorStop(1, "rgba(255,228,150,0)");
+    g.fillStyle = b; g.beginPath(); g.moveTo(20, 0); g.arc(20, 0, 130, -0.34, 0.34); g.fill();
+  }
+  g.fillStyle = C.shade; g.beginPath(); g.roundRect(-20, -9, 44, 24, 8); g.fill();
+  g.fillStyle = "#22282A"; for (const [a, b] of [[-15, -13], [8, -13], [-15, 9], [8, 9]]) g.fillRect(a, b, 9, 4);
+  g.fillStyle = C.car; g.beginPath(); g.roundRect(-22, -11, 44, 22, 8); g.fill();
+  g.fillStyle = "#FFF7E2"; g.beginPath(); g.roundRect(-11, -8, 19, 16, 4); g.fill();
+  g.fillStyle = "#33505A"; g.beginPath(); g.roundRect(4, -8, 6, 16, 2); g.fill(); g.fillRect(-13, -7, 4, 14);
+  g.fillStyle = "#FFE9A0"; g.fillRect(19, -9, 3, 5); g.fillRect(19, 4, 3, 5);
+  g.restore();
+}
+// treads, a box, and a face. dir is where it's going, home is where its blue dish looks
+function drawRobot(x, y, dir, home) {
+  const s = small() ? 0.8 : 1;
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.save(); g.rotate(-dir);
+  if (+C.night) {
+    const b = g.createRadialGradient(18, 0, 4, 18, 0, 110);
+    b.addColorStop(0, "rgba(255,228,150,.5)"); b.addColorStop(1, "rgba(255,228,150,0)");
+    g.fillStyle = b; g.beginPath(); g.moveTo(16, 0); g.arc(16, 0, 110, -0.34, 0.34); g.fill();
+  }
+  g.fillStyle = C.shade; g.beginPath(); g.roundRect(-20, -15, 44, 38, 8); g.fill();
+  for (const side of [-19, 10]) {
+    g.fillStyle = "#22282A"; g.beginPath(); g.roundRect(-20, side, 40, 9, 4); g.fill();
+    g.fillStyle = "#59645F"; for (let k = -15; k <= 13; k += 7) g.fillRect(k, side + 1.5, 2.5, 6);
+  }
+  g.fillStyle = "#E8B24A"; g.strokeStyle = "#26332F"; g.lineWidth = 1.5;
+  g.beginPath(); g.roundRect(-17, -12, 34, 24, 6); g.fill(); g.stroke();
+  g.fillStyle = "#26332F"; g.beginPath(); g.roundRect(6, -9, 9, 18, 4); g.fill();
+  g.fillStyle = "#9BF0E4"; g.beginPath(); g.arc(11, -4.5, 2.6, 0, TAU); g.arc(11, 4.5, 2.6, 0, TAU); g.fill();
+  g.restore();
+  g.save(); g.rotate(-home);
+  g.fillStyle = "#1F5F9E"; g.beginPath(); g.arc(3, 0, 8, Math.PI / 2, -Math.PI / 2); g.fill();
+  g.strokeStyle = g.fillStyle = "#FFF7E2"; g.lineWidth = 2; g.beginPath(); g.moveTo(2, 0); g.lineTo(9, 0); g.stroke(); g.beginPath(); g.arc(9, 0, 2, 0, TAU); g.fill();
+  g.restore();
+  g.restore();
+}
+function post(x, height, text, fill, ink, { italic = false, pennant = false } = {}) {
+  const y = sy(0) - (small() ? 16 : 20), size = small() ? 15 : 18;
+  g.fillStyle = C["map-ink"]; g.fillRect(x - 1.5, y - height, 3, height);
+  g.font = `${italic ? "italic 600" : "600"} ${size}px ${italic ? "Bitter, serif" : "Jost, sans-serif"}`;
+  const w = g.measureText(text).width + 22;
+  g.fillStyle = fill; g.beginPath();
+  if (pennant) { g.moveTo(x, y - height); g.lineTo(x + w + 10, y - height + 3); g.lineTo(x + w, y - height + 15); g.lineTo(x + w + 10, y - height + 27); g.lineTo(x, y - height + 30); }
+  else g.roundRect(x - w / 2, y - height - 2, w, 30, 6);
+  g.fill();
+  g.fillStyle = ink; g.textAlign = pennant ? "left" : "center"; g.textBaseline = "middle"; g.fillText(text, pennant ? x + 9 : x, y - height + 14);
+}
+
+function drawDrive() {
+  const t = S.road.t, x = Math.exp(t), y = sy(0);
+  drawLand((px, py) => (py > y - 125 && py < y + 125 ? Math.max(0, Math.abs(py - y) - 105) : 40));
+  drawRoad(sx(0));
+  const paper = +C.night ? "#10302E" : "#FFFFFF";
+  // e and its powers stay on the map once you've reached them
+  for (let k = 1; k <= 3; k++) if (S.road.far >= k - 1e-6) post(sx(Math.exp(k)), 112, k === 1 ? "e" : k === 2 ? "e²" : "e³", C.teal, paper, { italic: true });
+  post(sx(S.guess), 156, "my guess", C.fast, paper, { pennant: true });
+  drawSigns(true);
+  drawHome(sx(0), y);
+  // how far from home, and the same length again: where an hour at this speed would take you
+  const ay = y + (small() ? 34 : 44);
+  arrow(sx(0), ay, sx(x), ay, C.far); arrow(sx(x), ay, sx(2 * x), ay, C.fast);
+  const size = small() ? 14 : 16;
+  words(small() ? `${x.toFixed(2)} mi` : `${x.toFixed(2)} miles from home`, (sx(0) + sx(x)) / 2, ay + 21, { size, color: C.far });
+  const mid = (sx(x) + Math.min(W, sx(2 * x))) / 2;
+  if (W - sx(x) > 120) words(small() ? "an hour at this speed" : `an hour at ${x.toFixed(2)} mph`, mid, ay + (small() ? 39 : 21), { size, color: C.fast });
+  drawCar(sx(x), y, 0);
+}
+
+// ---------- The pond ----------
+
+const count = () => S.pond.n * Math.exp(S.pond.t);
+// leaf k's spot in a patch of radius 1. new leaves land among the old ones, not round the edge
+const TURNS = 12, spots = [];
+for (let k = 0; spots.length < 20200; k++) {
+  const x = 2 * ((0.5 + k * 0.7548776662466927) % 1) - 1, y = 2 * ((0.5 + k * 0.5698402909980532) % 1) - 1;
+  if (x * x + y * y < 1) spots.push([x, y, Math.floor(rnd(k, 1, 1) * TURNS)]);
+}
+// one leaf drawn at each of a dozen turns, at twice its size, to stamp from. drawing thousands of leaves
+// one by one is far too slow
+const sheets = new Map();
+function leafSheet(leaf, fill) {
+  const r = Math.max(1, Math.round(leaf * 4) / 4), key = `${r} ${fill}`;
+  if (sheets.has(key)) return sheets.get(key);
+  if (sheets.size > 60) sheets.clear();
+  const cell = Math.ceil(r * 4 + 6), sheet = document.createElement("canvas"), c = sheet.getContext("2d");
+  sheet.width = cell * TURNS; sheet.height = cell;
+  c.fillStyle = fill; c.strokeStyle = C["leaf-edge"]; c.lineWidth = 2;
+  for (let k = 0; k < TURNS; k++) {
+    c.beginPath(); c.ellipse((k + 0.5) * cell, cell / 2, r * 2, r * 1.44, k / TURNS * Math.PI, 0, TAU); c.fill();
+    if (r > 3) c.stroke();
+  }
+  const made = { sheet, cell }; sheets.set(key, made); return made;
+}
+function drawPond() {
+  const cx = sx(0), cy = sy(0), R = POND_R * cam.ppm, t = S.pond.t, n = Math.round(count());
+  const shore = (grow) => {
+    g.beginPath();
+    for (let a = 0; a <= 90; a++) {
+      const th = a / 90 * TAU, r = R * (1 + grow + 0.025 * Math.sin(3 * th + 1) + 0.015 * Math.sin(7 * th));
+      g.lineTo(cx + r * Math.cos(th), cy + r * Math.sin(th));
+    }
+    g.closePath();
+  };
+  drawLand((x, y) => Math.hypot(x - cx, y - cy) - R * 1.1);
+  g.fillStyle = C.shore; shore(0.05); g.fill();
+  g.fillStyle = C.water; shore(0.01); g.fill();
+  // the patch, spread to hold every leaf at the same spacing
+  const patch = Math.exp(t / 2) * cam.ppm, leaf = 0.5 * Math.sqrt(Math.PI / S.pond.n) * cam.ppm;
+  const old = Math.round(S.pond.n * Math.exp(Math.max(0, t - 0.12)));
+  const heap = (a, b, fill) => {
+    const { sheet, cell } = leafSheet(leaf, fill), px = cell / 2;
+    for (let k = a; k < b; k++) {
+      const [ux, uy, turn] = spots[k], x = cx + ux * patch, y = cy + uy * patch;
+      if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+      g.drawImage(sheet, turn * cell, 0, cell, cell, x - px / 2, y - px / 2, px, px);
+    }
+  };
+  heap(0, old, C.leaf); heap(old, n, C.bud);
+  // a whole day at this speed would double the patch
+  const ring = patch * Math.SQRT2;
+  if (ring < R) {
+    g.strokeStyle = C.fast; g.lineWidth = 3; g.setLineDash([9, 8]); g.beginPath(); g.arc(cx, cy, ring + leaf, 0, TAU); g.stroke(); g.setLineDash([]);
+    words("a day at this speed", cx, cy - ring - leaf, { size: small() ? 14 : 16, color: C.fast });
+  }
+}
+
+// ---------- The robot ----------
+
+function drawRover() {
+  const { a, t } = S.robot, p = place(t, a), max = tripMax(), hx = sx(0), hy = sy(0), px = sx(p.x), py = sy(p.y);
+  const N = 240, path = [];
+  for (let k = 0; k <= N; k++) { const q = place(max * k / N, a); path.push([sx(q.x), sy(q.y)]); }
+  const near = path.filter(([x, y]) => x > -40 && x < W + 40 && y > -40 && y < H + 40);
+  drawLand((x, y) => {
+    let d = Math.min(Math.abs(y - hy) - (y < hy ? 30 : 8), Math.hypot(x - hx, y - hy) - 20);
+    for (const [u, v] of near) d = Math.min(d, Math.hypot(x - u, y - 8 - v));
+    return d;
+  });
+  drawRoad(-20);
+  drawSigns(false);
+  drawHome(hx, hy);
+  // the way ahead, dotted, and the way you've come
+  g.strokeStyle = C["map-ink"]; g.lineWidth = 3; g.lineCap = "round"; g.setLineDash([1, 9]);
+  g.beginPath(); path.forEach(([x, y]) => g.lineTo(x, y)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = C.car; g.lineWidth = 5; g.lineJoin = "round"; g.beginPath();
+  for (let k = 0; k <= N; k++) { const q = place(t * k / N, a); g.lineTo(sx(q.x), sy(q.y)); }
+  if (t > 0) g.stroke();
+  // two arrows, always the same length: out from home to you, and which way you're going
+  const dir = p.th + rad(a), L = p.r * cam.ppm, tx = px + L * Math.cos(dir), ty = py - L * Math.sin(dir);
+  arrow(hx, hy, px, py, C.far); arrow(px, py, tx, ty, C.fast);
+  if (Math.abs(a) === 90) {
+    const q = 13, ux = Math.cos(p.th), uy = -Math.sin(p.th), vx = Math.cos(dir), vy = -Math.sin(dir);
+    g.strokeStyle = C["map-ink"]; g.lineWidth = 2; g.beginPath();
+    g.moveTo(px - ux * (q + 12), py - uy * (q + 12)); g.lineTo(px - ux * (q + 12) + vx * (q + 12), py - uy * (q + 12) + vy * (q + 12)); g.lineTo(px + vx * (q + 12), py + vy * (q + 12)); g.stroke();
+  }
+  drawRobot(px, py, dir, p.th + Math.PI);
+  if (L > 60) {
+    const size = small() ? 14 : 16, side = Math.sin(rad(a)) >= 0 ? 1 : -1;
+    // each label sits off its own arrow, on the side away from the other
+    let nx = Math.sin(p.th) * side, ny = Math.cos(p.th) * side;
+    // below the line rather than above it, where the road's signs are
+    if (ny < 0) { nx = -nx; ny = -ny; }
+    words(`${p.r.toFixed(2)} mi`, (hx + px) / 2 + nx * 34, (hy + py) / 2 + ny * 30, { size, color: C.far });
+    const mx = Math.cos(p.th) * 34, my = -Math.sin(p.th) * 20;
+    if (Math.abs(Math.sin(rad(a))) > 0.3) words(`${p.r.toFixed(2)} mph`, (px + tx) / 2 + mx, (py + ty) / 2 + my, { size, color: C.fast });
+  }
+}
+
+// ---------- The dashboard ----------
+
+const SVG = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, text) {
+  const el = document.createElementNS(SVG, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+const SWEEP = 260;
+for (const id of ["g-far", "g-fast"]) {
+  const el = $(id);
+  el.append(svgEl("circle", { class: "face", cx: 50, cy: 46, r: 43 }));
+  for (let k = 0; k <= 10; k++) el.append(svgEl("line", { class: "tick", x1: 50, y1: 8, x2: 50, y2: k % 5 ? 13 : 17, transform: `rotate(${-SWEEP / 2 + SWEEP * k / 10} 50 46)` }));
+  el.append(svgEl("line", { class: "hand", x1: 50, y1: 46, x2: 50, y2: 14 }), svgEl("circle", { class: "hub", cx: 50, cy: 46, r: 5 }), svgEl("text", { class: "num", x: 50, y: 75 }));
+}
+const big = (n) => Math.round(n).toLocaleString("en-US");
+function paintDash() {
+  const s = now(), t = s.t, pond = S.at === "pond", v = pond ? count() : place(t, angle()).r;
+  const rel = pond ? v / S.pond.n : v, top = [4, 10, 25, 60.1].find((m) => rel <= m) || 60.1;
+  for (const id of ["g-far", "g-fast"]) {
+    const el = $(id);
+    el.querySelector(".hand").setAttribute("transform", `rotate(${(-SWEEP / 2 + SWEEP * rel / top).toFixed(1)} 50 46)`);
+    el.querySelector(".num").textContent = $(id.replace("g-", "n-")).textContent = pond ? big(v) : v.toFixed(2);
+  }
+  const unit = pond ? "days" : "hours";
+  $("clockOut").textContent = `${t.toFixed(2)} ${unit}`;
+  const p = place(t, angle());
+  const part = (n, pos, neg) => `${Math.abs(n).toFixed(2)} ${n < -0.005 ? neg : pos}`;
+  $("whereOut").textContent = pond ? `${big(v)} plants` : S.at === "road" ? `mile ${v.toFixed(3)}` : `${part(p.x, "east", "west")}, ${part(p.y, "north", "south")}`;
+
+  const hz = horizon(), slider = $("time");
+  slider.max = hz; slider.value = t;
+  // the road and the pond start with one hour or day on the slider, and get another each time you go on
+  if (S.at !== "robot") {
+    const span = `${hz} ${pond ? "day" : "hour"}${hz === 1 ? "" : "s"} of ${pond ? "growing" : "driving"}`;
+    if ($("timeL").textContent !== span) $("timeL").textContent = span;
+  }
+  slider.setAttribute("aria-valuetext", `${t.toFixed(2)} ${unit}, ${$("whereOut").textContent}`);
+  const chart = $("chart"); chart.toggleAttribute("hidden", S.at === "robot");
+  if (S.at !== "robot") {
+    // drawn only as far as you've been, so it never gives the answer away
+    const pts = [], yy = (u) => (52 - 50 * Math.exp(u) / Math.exp(hz)).toFixed(2);
+    for (let k = 0; k <= 80; k++) { const u = s.far * k / 80; pts.push(`${(100 * u / hz).toFixed(2)},${yy(u)}`); }
+    chart.replaceChildren(svgEl("path", { class: "base", d: "M0 0V52H100" }), svgEl("polyline", { class: "curve", points: pts.join(" ") }), svgEl("line", { class: "now", x1: 100 * t / hz, x2: 100 * t / hz, y1: 52, y2: yy(t) }));
+  }
+  const go = $("go"), done = finished();
+  const verb = pond ? ["Grow", "G"] : S.at === "road" ? ["Drive", "D"] : ["Go", "G"];
+  const label = S.play ? "Pause" : S.at === "robot" ? verb[0] : `${verb[0]} ${t > 0.001 && Math.abs(t - Math.round(t)) < 1e-6 ? "another" : pond ? "a" : "an"} ${pond ? "day" : "hour"}`;
+  const html = `${label}<kbd>${verb[1]}</kbd>`;
+  if (go.innerHTML !== html) { go.innerHTML = html; go.setAttribute("aria-keyshortcuts", verb[1]); }
+  go.disabled = done;
+  $("reset").disabled = t === 0 && !S.play;
+
+  if (S.at === "robot") {
+    const a = S.robot.a, w = $("dial");
+    $("c-robot").classList.toggle("locked", S.play);
+    w.setAttribute("aria-disabled", S.play);
+    for (const b of $("turns").children) b.setAttribute("aria-disabled", S.play);
+    $("angleL").textContent = S.play ? "Angle locked:" : "Set the angle:";
+    $("angleOut").textContent = a === 0 ? "0°, outward" : Math.abs(a) === 180 ? "180°, home" : `${Math.round(Math.abs(a))}° ${a > 0 ? "left" : "right"}`;
+    $("spin").setAttribute("transform", `rotate(${-a})`);
+    w.setAttribute("aria-valuenow", Math.round(a)); w.setAttribute("aria-valuetext", heading(a));
+    for (const b of $("turns").children) b.setAttribute("aria-pressed", Math.abs(+b.dataset.a - a) < 0.01);
+  }
+  $("guessOut").textContent = S.guess.toFixed(2);
+  for (const b of $("start").children) b.setAttribute("aria-pressed", +b.dataset.n === S.pond.n);
+}
+const heading = (a) => (a === 0 ? "straight away from home" : Math.abs(a) === 180 ? "straight home" : `${Math.round(Math.abs(a))} degrees ${a > 0 ? "left" : "right"} of straight away from home`);
+
+// ---------- Words ----------
+
+const EE = `<i class="e">e</i>`, near = (a, b) => Math.abs(a - b) < 1e-6;
+function sayRoad() {
+  const t = S.road.t, x = Math.exp(t);
+  if (S.play) return "The speedometer always reads the same as the mile marker. The farther you get, the faster you go.";
+  if (t === 0) return "On this road <b>the speed limit is the mile marker</b>: 1 mph at mile 1, 2 mph at mile 2, 3 mph at mile 3. You start at mile 1 and drive right at the limit. Where will you be in an hour? Drag the flag to your guess, then drive.";
+  if (near(t, 1)) {
+    const off = S.guess - E;
+    const how = Math.abs(off) < 0.06 ? "right by your flag" : `${Math.abs(off).toFixed(2)} miles ${off < 0 ? "past" : "short of"} your flag`;
+    return `One hour, and you're at mile 2.71828…, ${how}. That spot has a name: <b>${EE}</b>.<br><b>${EE} is how far you get in one hour when your speed always matches your distance.</b>`;
+  }
+  if (near(t, 2)) return `You began this hour at mile ${EE}, already going ${EE} mph, so the first hour happened again, ${EE} times bigger. That's ${EE} × ${EE}, or ${EE}<sup>2</sup>: mile 7.389.`;
+  if (near(t, 3)) return `Times ${EE} again: ${EE}<sup>3</sup>, mile 20.086. Every hour on this road multiplies your mile by ${EE}, so after <i>t</i> hours you're at mile ${EE}<sup><i>t</i></sup>. Next, a pond that grows the way you drive.`;
+  return `At mile ${x.toFixed(2)} you're doing ${x.toFixed(2)} mph. The red arrow shows where an hour at that speed would take you. You'll beat it, because the limit goes up as you go.`;
+}
+function sayPond() {
+  const { t, n } = S.pond, c = count();
+  if (S.play) return "The bright plants are new. They turn up all over the patch, because every plant is making more, and so are the new ones.";
+  if (t === 0) return `The duckweed in this pond makes more duckweed: <b>one new plant a day for every plant there is</b>. So more duckweed means faster growth, and twice as much grows twice as fast. With ${big(n)} plants today, how many will there be tomorrow? Make a guess in your head, then press <b>Grow a day</b> to find out.`;
+  if (near(t, 1)) return `${big(n)} plants became ${big(c)}, not ${big(2 * n)}, because the new ones made more too. Speed matched size all day, as on the road, so that's ${big(n)} × ${EE}.<br><b>${EE} is how much a population multiplies in one day when its growth always matches its size.</b>`;
+  if (near(t, 2)) return `Another day, another × ${EE}: ${big(n)} × ${EE} × ${EE} is ${big(c)} plants. It's the drive's second hour, counted in duckweed.`;
+  if (near(t, 3)) return `${big(n)} × ${EE}<sup>3</sup> is ${big(c)} plants, and the pond is nearly full. A real pond slows down before this, as the duckweed runs out of room. Next, a robot that can leave the road.`;
+  return `${big(c)} plants, making ${big(c)} new ones a day. The dashed ring shows the patch after a whole day at that speed.`;
+}
+function sayRobot() {
+  const { t, a } = S.robot, side = Math.abs(a) === 90, p = place(t, a), sign = a < 0 ? "−" : "";
+  if (S.play) return side ? "Its speed stays at 1 mph because its distance stays at 1 mile. It keeps turning to hold a right angle to the line from home." : "The robot keeps turning to hold the angle you set. Its speed still matches its distance, so the two arrows are always the same length.";
+  if (t === 0) {
+    if (a === 0) return "This robot also goes <b>as fast as it is far from home</b>, but it can leave the road. Before it sets off, you pick one angle to the line from home, and it keeps that angle the whole way. The dotted line shows its path. Can you find an angle that never takes it closer or farther?";
+    if (side) return "Sideways, at right angles to the line from home. The robot never gets closer or farther, so it stays 1 mile out and keeps to 1 mph. The circle is 2π miles around. How long until it's straight across home? Press <b>Go</b> to find out.";
+    if (Math.abs(a) === 180) return "Straight home. But the closer it gets, the slower it goes. Press <b>Go</b> and see if it ever arrives.";
+    return Math.abs(a) < 90 ? "Partly away from home and partly sideways, so it would get farther and faster while it goes around: a spiral. Keep turning the dial until the dotted line closes up." : "Partly sideways and partly toward home, so it would spiral in, slower and slower. Turn the dial back a little until the dotted line closes up.";
+  }
+  if (side && near(t, Math.PI)) return `Halfway around is π miles, so at 1 mph it took π hours, and the robot is at mile −1. That's what <b>${EE}<sup>${sign}<i>i</i>π</sup> = −1</b> says: ${EE} is the rule, <i>i</i> sets the angle to a quarter turn, and π is how many hours it drove${a < 0 ? ". The minus sign is for turning right" : ""}.`;
+  if (side && near(t, TAU)) return `Once around: 2π miles in 2π hours, and it's back at mile 1. After <i>t</i> hours of going sideways the robot is <i>t</i> miles around the circle, at ${EE}<sup>${sign}<i>it</i></sup>.`;
+  if (side) return `The robot has gone ${t.toFixed(2)} miles around the circle in ${t.toFixed(2)} hours. In symbols it's at ${EE}<sup>${sign}<i>i</i> × ${t.toFixed(2)}</sup>.`;
+  if (Math.abs(a) === 180) return `${p.r.toFixed(p.r < 0.1 ? 4 : 2)} miles to go, at ${p.r.toFixed(p.r < 0.1 ? 4 : 2)} mph. Every 0.69 hours halves what's left, so it gets as near as you like and never arrives.`;
+  if (a === 0) return `Straight out is just the road again: mile ${EE}<sup>${t.toFixed(2)}</sup>, which is ${p.r.toFixed(2)}.`;
+  return `The part of its motion that points ${Math.abs(a) < 90 ? "away from home stretches the distance" : "at home shrinks the distance"}, and the sideways part carries it around. Both at once make a spiral.`;
+}
+const LABELS = {
+  road: ["mile marker", "miles an hour", "Hours of driving", "your mile, hour by hour"],
+  pond: ["plants", "new plants a day", "Days of growing", "plants, day by day"],
+  robot: ["miles from home", "miles an hour", "Hours of driving", ""],
+};
+const ALT = {
+  road: () => `A road running right from a house at mile 0. Each sign's speed limit is its mile. The car is at mile ${Math.exp(S.road.t).toFixed(2)}, and the flag is at mile ${S.guess.toFixed(2)}.`,
+  pond: () => `A pond from above with ${big(count())} duckweed plants in a round patch.`,
+  robot: () => { const p = place(S.robot.t, S.robot.a); return `A map with a house in the middle. A robot is ${p.r.toFixed(2)} miles from it, heading ${heading(S.robot.a)}.`; },
+};
+function paintWords() {
+  const html = { road: sayRoad, pond: sayPond, robot: sayRobot }[S.at]();
+  if ($("say").dataset.html !== html) { $("say").innerHTML = html; $("say").dataset.html = html; }
+  if (!S.play) cv.setAttribute("aria-label", ALT[S.at]());
+}
+
+// ---------- Time ----------
+
+let queued = false, last = 0;
+function dirty() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+function frame(ms) {
+  queued = false;
+  const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016);
+  if (S.play) {
+    const s = now();
+    s.t = Math.min(s.to, s.t + dt / PACE[S.at]);
+    s.far = Math.max(s.far, s.t);
+    if (s.t >= s.to) S.play = false;
+  }
+  const moving = follow(dt);
+  if (W) {
+    g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ({ road: drawDrive, pond: drawPond, robot: drawRover })[S.at]();
+  }
+  paintDash(); paintWords();
+  last = S.play || moving ? ms : 0;
+  if (S.play || moving) dirty();
+}
+function go() {
+  const s = now();
+  if (S.play) { S.play = false; dirty(); return; }
+  if (finished()) return;
+  s.to = nextStop();
+  // with motion turned down, skip to where the drive ends
+  if (still.matches) { s.t = s.to; s.far = Math.max(s.far, s.t); } else S.play = true;
+  dirty();
+}
+function reset() { const s = now(); S.play = false; s.t = 0; if (S.at === "robot") s.far = 0; dirty(); }
+function turn(a) {
+  // one angle for the whole trip. a new one is a new trip, from mile 1
+  if (S.play) return;
+  a = ((a + 180) % 360 + 360) % 360 - 180;
+  if (a === -180) a = 180;
+  Object.assign(S.robot, { a, t: 0, far: 0 });
+  save(); dirty();
+}
+// a hand on the dial finds the four square directions easily
+const snap = (a) => { const q = Math.round(a / 90) * 90; return Math.abs(a - q) < 4 ? q : a; };
+
+// ---------- Controls ----------
+
+function show(at) {
+  S.play = false; S.at = at; cam.set = false;
+  for (const b of $("tabs").children) { const on = b.dataset.s === at; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; }
+  for (const s of ORDER) $(`c-${s}`).hidden = s !== at;
+  for (const el of $("info").querySelectorAll("section[data-s]")) el.hidden = el.dataset.s !== at;
+  $("dash").setAttribute("aria-labelledby", `tab-${at}`);
+  $("stage").classList.toggle("grab", at !== "pond");
+  [$("k-far").textContent, $("k-fast").textContent, $("timeL").textContent, $("chartL").textContent] = LABELS[at];
+  save(); dirty();
+}
+const step = (d) => ORDER[clamp(ORDER.indexOf(S.at) + d, 0, ORDER.length - 1)];
+function save() {
+  const p = new URLSearchParams({ station: S.at });
+  if (S.at === "robot" && S.robot.a) p.set("turn", Math.round(S.robot.a));
+  history.replaceState(null, "", `#${p}`);
+}
+
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.s); });
+$("tabs").addEventListener("keydown", (e) => {
+  const to = { ArrowRight: step(1), ArrowLeft: step(-1), Home: "road", End: "robot" }[e.key];
+  if (to) { e.preventDefault(); show(to); $(`tab-${to}`).focus(); }
+});
+$("go").addEventListener("click", go);
+$("reset").addEventListener("click", reset);
+$("guess").addEventListener("input", (e) => { S.guess = +e.target.value; dirty(); });
+$("time").addEventListener("input", (e) => {
+  const s = now(), v = +e.target.value, stops = S.at === "robot" ? [Math.PI, tripMax()] : [1, 2, 3], hit = stops.find((q) => Math.abs(v - q) < horizon() * 0.006);
+  S.play = false; s.t = hit ?? v; s.far = Math.max(s.far, s.t); dirty();
+});
+// step="any" leaves arrow keys to the browser, so give them even steps here
+$("time").addEventListener("keydown", (e) => {
+  const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return;
+  e.preventDefault();
+  const s = now(), by = e.shiftKey ? 0.25 : 0.05, next = Math.round((s.t + d * by) / 0.05) * 0.05;
+  S.play = false; s.t = clamp(next, 0, horizon()); s.far = Math.max(s.far, s.t); dirty();
+});
+$("start").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.play = false; Object.assign(S.pond, { n: +b.dataset.n, t: 0, far: 0, to: 1 }); dirty(); });
+$("turns").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) turn(+b.dataset.a); });
+
+// the dial's arrow points wherever you drag it
+let grip = false;
+const point = (e) => { const r = $("dial").getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; if (Math.hypot(x, y) > 6) turn(snap(Math.atan2(-y, x) * 180 / Math.PI)); };
+$("dial").addEventListener("pointerdown", (e) => { $("dial").setPointerCapture(e.pointerId); grip = true; point(e); });
+$("dial").addEventListener("pointermove", (e) => { if (grip) point(e); });
+for (const type of ["pointerup", "pointercancel"]) $("dial").addEventListener(type, () => { grip = false; });
+$("dial").addEventListener("keydown", (e) => {
+  const d = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[e.key]; if (!d) return;
+  e.preventDefault(); const by = e.shiftKey ? 15 : 3; turn(Math.round(S.robot.a / by) * by + d * by);
+});
+
+// on the map: drag the flag along the road, or point the robot
+let held = false;
+function reach(e) {
+  const r = cv.getBoundingClientRect(), x = cam.x + (e.clientX - r.left - W / 2) / cam.ppm, y = cam.y - (e.clientY - r.top - H / 2) / cam.ppm;
+  if (S.at === "road") { S.guess = clamp(Math.round(x * 20) / 20, 1, 4); $("guess").value = S.guess; dirty(); }
+  else if (S.at === "robot" && Math.hypot(x - 1, y) > 0.05) turn(snap(Math.atan2(y, x - 1) * 180 / Math.PI));
+}
+cv.addEventListener("pointerdown", (e) => {
+  if (S.at === "pond" || e.button || (S.at === "robot" && S.play)) return;
+  cv.setPointerCapture(e.pointerId); held = true;
+  // a new heading starts from mile 1, so bring the view back there before reading the pointer
+  if (S.at === "robot" && S.robot.t > 0) { reset(); held = false; return; }
+  reach(e);
+});
+cv.addEventListener("pointermove", (e) => { if (held) reach(e); });
+for (const type of ["pointerup", "pointercancel"]) cv.addEventListener(type, () => { held = false; });
+
+// ---------- About ----------
+
+const about = () => { if ($("info").open) $("info").close(); else { S.play = false; $("info").showModal(); $("info").scrollTop = 0; dirty(); } };
+$("about").addEventListener("click", about);
+$("info").addEventListener("click", (e) => { if (e.target === $("info")) $("info").close(); });
+
+// ---------- Keyboard ----------
+
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches("input:not([type=range]), textarea, select")) return;
+  const k = e.key.toLowerCase();
+  if (k === "a") { about(); return; }
+  if ($("info").open) return;
+  if (k === "n") show(step(1));
+  else if (k === "b") show(step(-1));
+  else if (k === "r") reset();
+  else if (k === (S.at === "road" ? "d" : "g")) go();
+  else if (S.at === "robot" && "olsh".includes(k)) turn({ o: 0, l: 45, s: 90, h: 180 }[k]);
+});
+
+// ---------- Start ----------
+
+new ResizeObserver(() => {
+  const r = $("stage").getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  cam.set = false; dirty();
+}).observe($("stage"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
+document.fonts?.ready.then(dirty);
+function fromHash() {
+  const p = new URLSearchParams(location.hash.slice(1)), at = p.get("station"), a = +p.get("turn");
+  if (Number.isFinite(a)) S.robot.a = clamp(a, -180, 180);
+  show(ORDER.includes(at) ? at : "road");
+}
+addEventListener("hashchange", fromHash);
+readColors();
+fromHash();
+</script>
+</body>
+</html>
