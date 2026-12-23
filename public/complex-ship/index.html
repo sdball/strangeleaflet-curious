@@ -65,6 +65,19 @@ h1 { margin: 0; font: 700 1.4rem/1 var(--display); white-space: nowrap; }
 .grip:active { cursor: grabbing; }
 .grip:focus-visible { outline-color: #FFCB5C; outline-offset: -4px; }
 
+.cab { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: .6rem; }
+.cab .stage { flex: 1; }
+.eq { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: .5rem .7rem; margin: 0 9px; padding: .55rem .9rem .7rem; }
+.term { display: grid; justify-items: center; gap: .1rem; }
+.term small, .term label { font-size: .84rem; line-height: 1.3; min-height: 1.3em; color: var(--cab-muted); white-space: nowrap; }
+.term output, .term .op { display: flex; align-items: center; gap: .3em; min-height: 44px; font: 700 1.2rem/1 var(--display); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#eq-to { min-width: 7.2em; justify-content: center; }
+.blank { display: flex; }
+.blank .btn { min-width: 40px; min-height: 44px; padding: 0; font-size: 1.2rem; }
+.blank .btn:first-child { border-radius: 10px 0 0 10px; } .blank .btn:last-child { border-radius: 0 10px 10px 0; }
+.blank input { width: 4.1rem; min-height: 44px; margin: 0 -2px; padding: 0 .2rem; text-align: center; font: 700 1.2rem/1 var(--display); color: var(--move); background: var(--cab); border: 2px solid var(--edge); border-radius: 0; }
+.blank input:focus-visible, .blank .btn:focus-visible { position: relative; z-index: 1; }
+.blank input[aria-invalid="true"] { border-color: var(--go); }
 .panel { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .9rem; padding: 9px 3px; }
 .card { background: var(--card); border: 1px solid var(--edge); border-radius: 12px; padding: .9rem 1.05rem; }
 .say { margin: 0; font-size: 1.08rem; line-height: 1.5; min-height: 10.5em; }
@@ -102,6 +115,11 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
   .app { grid-template-columns: minmax(0, 1fr) 20rem; }
   .bar { gap: .3rem .7rem; } .tabs { gap: .1rem; } .tabs button { padding: 0 .6rem; font-size: .92rem; }
 }
+@media (max-width: 1240px) {
+  .eq { gap: .4rem .4rem; padding: .5rem .5rem .6rem; } .term output, .term .op, .blank input { font-size: 1.05rem; } .blank input { width: 3.1rem; } #eq-to { min-width: 6.3em; }
+  #go { padding: .3rem .7rem; } #go kbd { display: none; }
+}
+@media (max-width: 900px) { .bar { gap: .3rem .4rem; } h1 { font-size: 1.15rem; } .tabs button { padding: 0 .4rem; } .bar .btn { flex: none; padding: .3rem .6rem; } .bar kbd { display: none; } }
 /* upright: the controls go under the screen */
 @media (max-aspect-ratio: 1/1) {
   .app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); padding-bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); }
@@ -117,7 +135,9 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
   .panel { grid-template-columns: minmax(0, 1fr); gap: .45rem; padding: 4px 0 0; } .card { padding: .55rem .75rem; }
   .say { min-height: 7.6em; font-size: .93rem; line-height: 1.42; } .read .v, .read .work { font-size: .98rem; line-height: 1.35; }
   .btn { min-height: 44px; padding: .2rem .7rem; font-size: .94rem; } .pads { grid-template-columns: repeat(4, 1fr); } .pads .btn { min-height: 50px; padding: .2rem; }
-  .stage { margin: 6px; border-radius: 18px; } kbd { display: none; } dialog kbd { display: inline-block; }
+  .stage { margin: 6px; border-radius: 18px; } .cab { gap: .2rem; }
+  .eq { margin: 0 0 .45rem; padding: .3rem .4rem .45rem; gap: .2rem .4rem; } .term output, .term .op { font-size: 1rem; min-height: 40px; } #eq-to { min-width: 6.4em; }
+  .blank .btn { min-width: 36px; } .blank input { width: 3.1rem; font-size: 1rem; } #panel.docks #read-card { display: none; } #panel.docks .say { min-height: 6em; } kbd { display: none; } dialog kbd { display: inline-block; }
 }
 </style>
 <script>
@@ -160,9 +180,21 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
     <button class="btn" id="about" type="button" aria-keyshortcuts="A">About<kbd>A</kbd></button>
   </header>
 
-  <main class="stage" id="stage">
-    <canvas id="screen" role="img" aria-label=""></canvas>
-    <button class="grip" id="grip" type="button" aria-roledescription="handle"></button>
+  <main class="cab">
+    <div class="stage" id="stage">
+      <canvas id="screen" role="img" aria-label=""></canvas>
+      <button class="grip" id="grip" type="button" aria-roledescription="handle"></button>
+    </div>
+    <form class="eq card" id="eq" aria-label="The multiplication" autocomplete="off" novalidate hidden>
+      <div class="term"><small>ship at</small><output class="g" id="eq-from"></output></div>
+      <div class="term"><small id="eq-n"></small><span class="op">× <i class="m">w</i></span></div>
+      <div class="term"><label for="b0" id="l0"></label><span class="blank"><button class="btn" type="button" data-i="0" data-d="-1">−</button><input id="b0" type="text" spellcheck="false"><button class="btn" type="button" data-i="0" data-d="1">+</button></span></div>
+      <div class="term"><small></small><span class="op" id="eq-mid"></span></div>
+      <div class="term"><label for="b1" id="l1"></label><span class="blank"><button class="btn" type="button" data-i="1" data-d="-1">−</button><input id="b1" type="text" spellcheck="false"><button class="btn" type="button" data-i="1" data-d="1">+</button></span></div>
+      <div class="term" id="eq-end"><small></small><span class="op"><i>i</i></span></div>
+      <div class="term"><small>lands at</small><output class="g" id="eq-to"></output></div>
+      <button class="btn go" id="go" type="submit">Go<kbd>Enter</kbd></button>
+    </form>
   </main>
 
   <section class="panel" id="panel" role="tabpanel" aria-labelledby="tab-twice">
@@ -177,7 +209,8 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
       <button class="btn" id="redo" type="button" aria-keyshortcuts="R">Start over<kbd>R</kbd></button>
     </div>
     <div class="acts" id="a-docking" hidden>
-      <button class="btn go" id="dock" type="button" aria-keyshortcuts="D">Next dock<kbd>D</kbd></button>
+      <button class="btn" id="dock" type="button" aria-keyshortcuts="D">Next dock<kbd>D</kbd></button>
+      <button class="btn" id="fresh" type="button" aria-keyshortcuts="R">Start over<kbd>R</kbd></button>
       <button class="btn" id="grid" type="button" aria-pressed="false" aria-keyshortcuts="G">Grid<kbd>G</kbd></button>
     </div>
     <div class="acts" id="a-flying" hidden>
@@ -212,9 +245,10 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
   <section data-s="docking" aria-labelledby="i-docking"><h3 id="i-docking">Docking</h3>
   <!-- md: text.md#docking -->
   <p>Any number <i>w</i> is an angle and a distance: how far round it is from 1, and how far out it is from 0. Multiplying by <i>w</i> turns the ship around 0 by that angle, and multiplies how far out it is by that distance. So <b>the angles add and the distances multiply</b>.</p>
-  <p>The dock and the ship each show their angle and distance on the screen. The small arcs around 0 are the angles.</p>
-  <p><b>Grid</b> shows the whole plane multiplied by <i>w</i> once. Everything makes the same move, pinned at 0.</p>
-  <p>When you multiply by the same <i>w</i> three times to reach a dock, you've found a cube root of the dock's number. There are always three, spread evenly around the circle.</p>
+  <p>Fill in the blanks and press <b>Go</b>. The ship turns first and then stretches, so you can see each part. Doing them the other way round would end in the same place. Every try leaves from the start, and the trails of your earlier tries stay on the screen.</p>
+  <p>Written as <i>a</i> + <i>bi</i>, the same number says how far along and how far up it is. To get from there to the angle and distance, find that spot on the screen and look at it from 0.</p>
+  <p><b>Grid</b> shows the whole plane multiplied by your <i>w</i> once. Everything makes the same move, pinned at 0.</p>
+  <p>When you multiply by the same <i>w</i> three times, you're looking for a cube root. There are always three, spread evenly around the circle.</p>
   <!-- /md -->
   </section>
   <section data-s="flying" aria-labelledby="i-flying"><h3 id="i-flying">Flying</h3>
@@ -226,7 +260,7 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
   </section>
   <section aria-labelledby="i-controls"><h3 id="i-controls">Controls</h3>
   <!-- md: text.md#controls -->
-  <p>Drag the round handle, or press anywhere on the screen to bring it there. With the keyboard, <kbd>Tab</kbd> to the handle and use the arrow keys, with <kbd>Shift</kbd> for bigger steps. To fly, use the left and right arrows to turn, the up arrow for the engine, and <kbd>Space</kbd> to fire, or hold the buttons. <kbd>N</kbd> and <kbd>B</kbd> step through the stations, and <kbd>S</kbd> turns the sound off or on.</p>
+  <p>Drag the round handle, or press anywhere on the screen to bring it there. With the keyboard, <kbd>Tab</kbd> to the handle and use the arrow keys, with <kbd>Shift</kbd> for bigger steps. In Docking, type in a blank or use its − and + buttons, or the up and down arrow keys, and press <kbd>Enter</kbd> to go. To fly, use the left and right arrows to turn, the up arrow for the engine, and <kbd>Space</kbd> to fire, or hold the buttons. <kbd>N</kbd> and <kbd>B</kbd> step through the stations, and <kbd>S</kbd> turns the sound off or on.</p>
   <!-- /md -->
   </section>
   <section aria-labelledby="i-notes"><h3 id="i-notes">Things to notice</h3>
@@ -289,15 +323,18 @@ const S = {
   at: "twice",
   twice: { m: [1.4, 0], free: false, tried: new Set(), marks: [], done: false },
   algebra: { z: [1.5, 0.5], n: 0 }, // n: how many times it has been multiplied by i
-  docking: { k: 0, w: [1, 0], done: false, grid: false },
+  docking: { k: 0, w: null, run: null, landed: null, tries: [], done: false, error: "", grid: false },
   held: false,
 };
-// each dock: where the ship starts, how many times it's multiplied, and where it has to end up
+// each dock: where the ship starts and where it has to end up, as [angle, distance], and how many
+// times it's multiplied. the last one is filled in as a + bi
 const DOCKS = [
-  { z: [1, 0], n: 1, goal: at(1.5, 60) },
-  { z: at(1.2, 40), n: 1, goal: at(1.8, 130) },
-  { z: at(2, -60), n: 1, goal: [1, 0] },
-  { z: [1, 0], n: 3, goal: at(2, 90) },
+  { from: [30, 1.5], to: [120, 1.5], n: 1 },
+  { from: [150, 0.6], to: [150, 1.8], n: 1 },
+  { from: [40, 1.2], to: [130, 1.8], n: 1 },
+  { from: [60, 2], to: [0, 1], n: 1 },
+  { from: [0, 0.25], to: [90, 2], n: 3 },
+  { from: [30, 0.9], to: [120, 1.8], n: 1, ab: true },
 ];
 
 // ---------- The screen ----------
@@ -498,28 +535,90 @@ function timesI() {
 
 // ---------- Docking ----------
 
-const chain = () => { const d = DOCKS[S.docking.k], out = [d.z]; for (let k = 0; k < d.n; k++) out.push(mul(out[k], S.docking.w)); return out; };
-// every w that reaches the dock
-function answers() {
-  const d = DOCKS[S.docking.k], r = Math.pow(len(d.goal) / len(d.z), 1 / d.n), a = deg(d.goal) - deg(d.z);
-  return Array.from({ length: d.n }, (_, k) => at(r, (a + 360 * k) / d.n));
+const spotOf = ([d, far]) => at(far, d);
+const dg = (d) => `${num(d, 1)}°`;
+// a blank can hold 1.5, −60, 1/2 or ½
+function parse(text) {
+  const t = text.trim().replace(/[−–]/g, "-").replace(/½/g, "1/2").replace(/°/g, "").replace(/^\+/, "");
+  const m = /^(-?(?:\d+\.?\d*|\.\d+))(?:\s*\/\s*(\d+\.?\d*))?$/.exec(t);
+  return m ? +m[1] / (m[2] === undefined ? 1 : +m[2]) : NaN;
+}
+// what the blanks say, as { turn, grow, z }, or { error }
+function blanks() {
+  const [p, q] = [parse($("b0").value), parse($("b1").value)], ab = DOCKS[S.docking.k].ab;
+  if (!Number.isFinite(p) || !Number.isFinite(q)) return { error: "Put a number in each blank. Fractions like 1/2 work too.", bad: Number.isFinite(p) ? 1 : 0 };
+  if (ab) { const z = [p, q]; return len(z) > 20 ? { error: "That would send the ship a very long way off. Try smaller numbers.", bad: 0 } : { turn: z[0] || z[1] ? deg(z) : 0, grow: len(z), z }; }
+  if (Math.abs(p) > 720) return { error: "That's more than two whole turns. Try a smaller one.", bad: 0 };
+  if (q < 0) return { error: "A stretch can't be less than 0. To go to the other side of 0, turn 180°.", bad: 1 };
+  if (q > 20) return { error: "That would send the ship a very long way off. Try a smaller stretch.", bad: 1 };
+  return { turn: p, grow: q, z: at(q, p) };
+}
+// the whole trip as a list of parts: each multiply turns, then stretches
+function trip(w) {
+  const d = DOCKS[S.docking.k], parts = []; let [a, far] = d.from;
+  for (let k = 0; k < d.n; k++) {
+    if (Math.abs(w.turn) > 0.01) parts.push({ a, far, turn: w.turn, grow: 1, ms: clamp(Math.abs(w.turn) * 9, 350, 1300) });
+    a += w.turn;
+    if (Math.abs(w.grow - 1) > 0.001) parts.push({ a, far, turn: 0, grow: w.grow, ms: 750 });
+    far *= w.grow;
+  }
+  return { parts, end: [a, far] };
+}
+const along = (part, t) => [part.a + part.turn * t, part.far * (1 + (part.grow - 1) * t)];
+const ease = (t) => t * t * (3 - 2 * t);
+// where the ship is now, as an angle and a distance. the angle keeps counting past 360
+function whereabouts() {
+  const s = S.docking, run = s.run;
+  if (run) { const part = run.parts[run.i]; return along(part, ease(clamp((performance.now() - run.from) / part.ms, 0, 1))); }
+  return s.landed ? s.landed.end : DOCKS[s.k].from;
+}
+function go() {
+  const s = S.docking, w = blanks();
+  $("b0").setAttribute("aria-invalid", w.bad === 0); $("b1").setAttribute("aria-invalid", w.bad === 1);
+  s.error = w.error || ""; if (w.error) { dirty(); return; }
+  // on a touchscreen, put the keyboard away so it doesn't cover the ship
+  if (matchMedia("(pointer: coarse)").matches && document.activeElement.matches("input")) document.activeElement.blur();
+  if (s.landed && !s.done && !s.tries.some((q) => gap(q.z, s.landed.z) < 1e-6)) { s.tries.push(s.landed); if (s.tries.length > 6) s.tries.shift(); }
+  s.done = false; s.landed = null; s.asked = false; s.w = w;
+  s.run = { ...trip(w), i: -1, from: 0, w };
+  if (still.matches || !s.run.parts.length) land(); else nextPart();
+  dirty();
+}
+function nextPart() {
+  const run = S.docking.run; run.i++; run.from = performance.now();
+  if (run.i >= run.parts.length) { land(); return; }
+  const part = run.parts[run.i]; play(part.turn ? "swing" : part.grow > 1 ? "slide-out" : "slide-in", 0, part.ms / 1000);
+}
+function land() {
+  const s = S.docking, { w, parts, end } = s.run;
+  s.run = null; s.landed = { ...w, parts, end };
+  s.done = gap(spotOf(end), spotOf(DOCKS[s.k].to)) < 0.02;
+  play(s.done ? "dock" : "blip");
+  // from the keyboard, Enter goes on to the next dock
+  if (s.done && $("eq").contains(document.activeElement)) $("dock").focus();
+}
+// dots along each part of a trip, and a dot where one part gives way to the next
+function trail(parts, color, alpha, upto = parts.length, t = 1) {
+  parts.slice(0, upto).forEach((part, k) => {
+    const last = k === upto - 1 ? t : 1, n = part.turn ? Math.ceil(Math.abs(part.turn) / 4) + 1 : 1;
+    beam(Array.from({ length: n + 1 }, (_, j) => px(spotOf(along(part, last * j / n)))), color, { width: 2, dash: [2, 7], alpha });
+    if (k) dot(spotOf([part.a, part.far]), 4, color, alpha);
+  });
 }
 function drawDocking() {
-  const s = S.docking, d = DOCKS[s.k], ships = chain(), end = ships[ships.length - 1];
+  const s = S.docking, d = DOCKS[s.k], here = whereabouts(), z = spotOf(here), goal = spotOf(d.to), start = spotOf(d.from), away = s.run || s.landed;
   plane();
-  if (s.grid) for (let k = -5; k <= 5; k++) for (const [p, q] of [[[k, -5], [k, 5]], [[-5, k], [5, k]]]) beam([px(mul(p, s.w)), px(mul(q, s.w))], INK.pink, { width: k ? 1 : 1.8, alpha: k ? 0.24 : 0.5 });
-  for (let k = 0; k < d.n; k++) sweep(ships[k], s.w, INK.green, 0.8);
-  berth(d.goal, s.done);
-  // the numbers along the way, then w, then where it all ends up
-  ships.slice(0, -1).forEach((z, k) => { arrow(z, k ? INK.green : INK.glow, { width: 2, alpha: k ? 0.45 : 0.8, short: 10 }); dot(z, 6, k ? INK.green : INK.glow, k ? 0.7 : 1); });
-  arrow(s.w, INK.pink, { short: 16 }); arrow(end, INK.green, { short: 20 });
-  dot([0, 0], 4, INK.glow);
-  if (gap(ships[0], s.w) * U > 40) label("start", ships[0], 0, 24, INK.glow, { size: 14 });
-  handle(s.w, "w", end);
+  if (s.grid && s.w) for (let k = -5; k <= 5; k++) for (const [p, q] of [[[k, -5], [k, 5]], [[-5, k], [5, k]]]) beam([px(mul(p, s.w.z)), px(mul(q, s.w.z))], INK.pink, { width: k ? 1 : 1.8, alpha: k ? 0.24 : 0.5 });
+  for (const q of s.tries) { trail(q.parts, INK.green, 0.28); dot(spotOf(q.end), 5, INK.green, 0.4); }
+  if (s.run) trail(s.run.parts, INK.green, 0.85, s.run.i + 1, ease(clamp((performance.now() - s.run.from) / s.run.parts[s.run.i].ms, 0, 1)));
+  if (s.landed) trail(s.landed.parts, INK.green, 0.85);
+  berth(goal, s.done);
+  if (away) { arrow(start, INK.glow, { width: 2, alpha: 0.6, short: 10 }); dot(start, 6, INK.glow); if (gap(start, z) * U > 50) label("start", start, 0, 24, INK.glow, { size: 14 }); }
+  arrow(z, INK.green, { short: 20 });
+  dot([0, 0], 4, INK.glow); ship(z, INK.green, { width: 2.8 });
   // where the dock and the ship are, on opposite sides so they stay apart as the ship closes in
-  if (!s.done) { bearing(d.goal, 34, INK.amber); place(d.goal, 45, 46, INK.amber); }
-  bearing(end, 24, INK.green); if (len(end) > 0.2) place(end, -45, s.done ? 46 : 36, INK.green, total());
-  ship(end, INK.green, { width: 2.8 });
+  if (!s.done) { bearing(goal, 34, INK.amber); place(goal, 45, 46, INK.amber, d.to[0]); }
+  bearing(z, 24, INK.green); if (here[1] > 0.12) place(z, -45, 38, INK.green, here[0]);
 }
 // the angle from the line to z, as an arc round 0
 function bearing(z, radius, color) {
@@ -527,46 +626,78 @@ function bearing(z, radius, color) {
   beam(Array.from({ length: n + 1 }, (_, k) => px(at(radius / U, d * k / n))), color, { width: 2, alpha: 0.9 });
 }
 // z's angle and distance, written beside it, swung round from straight out by turn degrees
-function place(z, turn, away, color, angle = Math.round(deg(z))) {
-  const text = `${degs(wrap(angle))}, ${num(len(z))} out`, [x, y] = px(z), [c, s] = at(1, deg(z) + turn);
+function place(z, turn, away, color, angle) {
+  const text = polar([angle, len(z)]), [x, y] = px(z), [c, s] = at(1, deg(z) + turn);
   g.font = "600 16px Oxanium, sans-serif";
   const half = g.measureText(text).width / 2;
   label(text, z, clamp(x + c * (away + half * 0.9), half + 12, W - half - 12) - x, clamp(y - s * away, 16, H - 16) - y, color, { size: 16 });
 }
-// a key press never snaps back to the answer it just left
-function setW(z, keyed) {
-  const s = S.docking, lim = 2.4;
-  if (len(z) > lim) z = mul(z, [lim / len(z), 0]);
-  s.done = false;
-  for (const q of answers()) if (gap(z, q) < 0.075 && !(keyed && gap(s.w, q) < 1e-9)) { z = q; s.done = true; }
-  s.w = z; dirty();
+const polar = ([d, far]) => `${dg(wrap(d))}, ${num(far)} out`;
+// the two sums. until the ship lands, or once a blank changes, the answer is a question mark
+function sums() {
+  const s = S.docking, d = DOCKS[s.k], away = s.run || (s.landed && !s.asked), w = away ? s.w : blanks();
+  const known = !w.error && (away || !d.ab), here = whereabouts(), ans = (v) => `<span class="g">${away ? v : "?"}</span>`;
+  const T = known ? w.turn : 0, times = d.n > 1 ? `${d.n} × ` : "";
+  const turn = !known ? "+ ?" : T < 0 && d.n === 1 ? `− ${dg(-T)}` : `+ ${times}${T < 0 ? `(${dg(T)})` : dg(T)}`;
+  const full = here[0], lap = Math.abs(full) >= 360 || (s.done && Math.abs(full - d.to[0]) > 1) ? `, facing ${dg(((full % 360) + 360) % 360)}` : "";
+  return {
+    angle: `${dg(d.from[0])} ${turn} = ${ans(dg(full))}${away && !s.run ? lap : ""}`,
+    distance: `${num(d.from[1])}${` × ${known ? num(w.grow) : "?"}`.repeat(d.n)} = ${ans(num(here[1]))}`,
+    w: w.error ? "?" : cx(w.z),
+  };
+}
+function readDocking() {
+  const d = DOCKS[S.docking.k], t = sums();
+  return row("angle", t.angle) + row("distance", t.distance) + row("<i>w</i> is", t.w, "m") + row("the dock", polar(d.to), "d");
 }
 function sayDocking() {
-  const s = S.docking, w = '<i class="m">w</i>';
+  const s = S.docking, d = DOCKS[s.k], w = '<i class="m">w</i>', t = s.w && s.landed && sums();
+  if (s.error) return `<p>${s.error}</p>`;
   if (s.done) return [
-    `<p><b>Docked.</b> The ship started at 1, so multiplying by ${w} put it right on ${w}: turned 60° around 0, and 1.5 times as far out.</p><p>The next ship doesn't start at 1.</p>`,
-    `<p><b>Docked.</b> The ship was at 40° and needed 130°, so ${w} turns it the other 90°. It was 1.2 out and needed 1.8, so ${w} stretches that by 1.5.</p><p><b>Angles add, and lengths multiply.</b></p>`,
-    `<p><b>Home again.</b> The ship was 60° to the right and 2 out, so ${w} turns it 60° left and halves the distance. Multiplying by this ${w} undoes the other number, and that's all dividing is.</p>`,
-    `<p><b>Docked in three.</b> Three turns of ${degs(full(s.w))} and three stretches of 1.26${full(s.w) > 100 ? `, which goes all the way round ${full(s.w) > 200 ? "twice" : "once"} and then on to 90°` : ""}. So ${w} × ${w} × ${w} = 2${I}, and you've found a cube root of 2${I}.</p><p>There are <b>two more</b> places for ${w} that work. Can you find them?</p>`,
+    `<p><b>Docked.</b> A turn and no stretch, so the ship stayed ${num(d.to[1])} out and the angles added up.</p><p>You've met this ${w} before. A quarter turn and nothing else is <b>${I}</b>.</p>`,
+    `<p><b>Docked.</b> A stretch and no turn, so only the distance was multiplied.</p><p>This ${w} is plain old <b>3</b>. Multiplying by a positive number on the line never turns anything.</p>`,
+    `<p><b>Docked,</b> with a turn and a stretch in one multiply.</p><p>That's all multiplying ever does here: <b>the angles add, and the distances multiply</b>.</p>`,
+    `<p><b>Home again.</b> The ship was at 60° and 2 out, and this ${w} undid both.</p><p>Undoing a multiply is what <b>dividing</b> is. Dividing by 2 is multiplying by ½, and here it has a turn to undo as well.</p>`,
+    `<p><b>Docked in three.</b> Three turns make ${dg(s.w.turn * 3)}, and 2 × 2 × 2 is 8. So ${w} × ${w} × ${w} = <b>8${I}</b>, and you've found a cube root of 8${I}.</p><p><b>Two other directions</b> for ${w} work too. The ship can go all the way round on its way there.</p>`,
+    `<p><b>Docked.</b> 2${I} is 2 out from 0 and straight up, so it's a turn of 90° and a stretch of 2.</p><p><i>a</i> + <i>bi</i> says where ${w} <b>is</b>. The angle and distance say what it <b>does</b>. It's the same number.</p>`,
   ][s.k];
+  if (s.run) return `<p>${s.run.parts[s.run.i].turn ? "<b>Turning.</b> The angle changes, and the distance stays the same." : "<b>Stretching.</b> The distance changes, and the angle stays the same."}</p>`;
+  if (s.landed) {
+    const [a, far] = s.landed.end, okA = Math.abs(wrap(a - d.to[0])) < 0.6, okD = Math.abs(far - d.to[1]) < 0.02;
+    const A = `it's at ${dg(wrap(a))} and the dock is at ${dg(d.to[0])}`, D = `it's ${num(far)} out and the dock is ${num(d.to[1])} out`;
+    const [x, y] = px(spotOf([a, far])), lost = x < 0 || x > W || y < 0 || y > H;
+    const what = lost ? `The ship went <b>off the screen</b>. ${okA ? "The angle is right, but" : `For the angle, ${A}. For the distance,`} ${D}.` : far < 0.02 ? "Stretching by 0 takes the ship to 0." : okA ? `<b>The angle is right.</b> Now the distance: ${D}.` : okD ? `<b>The distance is right.</b> Now the angle: ${A}.` : `For the angle, ${A}. For the distance, ${D}.`;
+    return `<p>${what}</p><p>Change ${w} and press <b>Go</b>. The ship leaves from the start again.</p>`;
+  }
   return [
-    `<p>Now multiply by any number. The ship starts at 1, and multiplying by ${w} moves it along the dots.</p><p><b>Drag ${w} to get the ship into the <span class="d">dashed dock</span>.</b></p>`,
-    `<p>This ship doesn't start at 1, so putting ${w} on the dock won't work.</p><p><b>How much more does it need to turn, and how many times farther out does it need to be?</b></p>`,
-    `<p>This one has drifted off. <b>Bring it home</b> to 1.</p>`,
-    `<p>Now ${w} multiplies the ship <b>three times</b> in a row. The dots show every stop on the way.</p><p>Find a ${w} that gets it into the dock on the third move. Think about what a third of the turn would be.</p>`,
+    `<p>In Station 1 you dragged your number into place. Now you write it, and it's called ${w}: how far to <b>turn</b> the ship around 0, and how many times farther out to <b>stretch</b> it.</p><p>This <span class="d">dock</span> is as far out as the ship is. <b>What turn gets it there?</b></p>`,
+    `<p>This time the <span class="d">dock</span> is in the same direction as the ship, only farther out.</p><p><b>What do you multiply ${num(d.from[1])} by to get ${num(d.to[1])}?</b></p>`,
+    `<p>Now it needs both. <b>How much more does the ship have to turn, and how many times farther out does it have to be?</b></p>`,
+    `<p>This ship has drifted off, and its <span class="d">dock</span> is home, at the number 1.</p><p><b>Undo the turn and the stretch.</b> The blanks take negative numbers, and fractions like 1/2.</p>`,
+    `<p>This time the ship is multiplied by the same ${w} <b>three times in a row</b>.</p><p><b>What turn, done three times, makes 90°? What stretch, done three times, takes ${num(d.from[1])} to ${num(d.to[1])}?</b></p>`,
+    `<p>Any ${w} can also be written <i>a</i> + <i>bi</i>: <i>a</i> steps along, and <i>b</i> steps up. That says where ${w} is on the screen, and leaves you to work out what it does.</p><p>The ship needs to turn 90° and stretch by 2. <b>Which spot is at 90° and 2 out?</b></p>`,
   ][s.k];
 }
-// an angle from 0 to 360, going left
-const full = (z) => (Math.round(deg(z)) + 360) % 360;
-// the ship's angle, added up from whole degrees so the screen and the sum agree
-function total() { const d = DOCKS[S.docking.k], w = S.docking.w; return d.n > 1 ? d.n * full(w) : Math.round(deg(d.z)) + Math.round(deg(w)); }
-function readDocking() {
-  const s = S.docking, d = DOCKS[s.k], end = chain()[d.n], X = d.n > 1 ? Array(d.n).fill(num(len(s.w))).join(" × ") : `${num(len(d.z))} × ${num(len(s.w))}`;
-  const round = (z) => Math.round(wrap(deg(z))), A = d.n > 1 ? `${d.n} × ${degs(full(s.w))}` : `${degs(round(d.z))} ${round(s.w) < 0 ? "−" : "+"} ${Math.abs(round(s.w))}°`;
-  const sum = total(), over = sum - 360 * Math.floor(sum / 360);
-  return row('<i>w</i>', cx(s.w), "m") + row("angle", `${A} = <span class="g">${degs(sum)}</span>${d.n > 1 && sum >= 360 ? `, facing ${degs(over)}` : ""}`) + row("distance", `${X} = <span class="g">${num(len(end))}</span>`) + row("the dock", `${degs(deg(d.goal))}, ${num(len(d.goal))} out`, "d");
+// the words and starting values around the blanks
+function loadDock() {
+  const s = S.docking, d = DOCKS[s.k];
+  Object.assign(s, { w: null, run: null, landed: null, asked: false, tries: [], done: false, error: "" });
+  $("b0").value = d.ab ? "1" : "0"; $("b1").value = d.ab ? "0" : "1";
+  for (const id of ["b0", "b1"]) $(id).setAttribute("aria-invalid", false);
+  const names = d.ab ? ["a, along", "b, up"] : ["turn", "stretch"];
+  names.forEach((name, k) => { $(`l${k}`).textContent = name; for (const b of document.querySelectorAll(`[data-i="${k}"]`)) b.setAttribute("aria-label", `${b.dataset.d > 0 ? "More" : "Less"}: ${name}`); });
+  $("eq-mid").textContent = d.ab ? "+" : "°,"; $("eq-end").hidden = !d.ab;
+  $("eq-n").textContent = d.n > 1 ? `${d.n} times` : ""; $("eq-from").textContent = polar(d.from);
 }
-function nextDock() { const s = S.docking; s.k = (s.k + 1) % DOCKS.length; s.w = [1, 0]; s.done = false; save(); dirty(); }
+// a blank changed, so the answer on show no longer goes with it. the ship stays where it is
+function asked() { const s = S.docking; s.error = ""; if (s.run) return; s.asked = true; if (s.done) { s.done = false; } const w = blanks(); if (!w.error) s.w = w; dirty(); }
+function nudge(i, by) {
+  const ab = DOCKS[S.docking.k].ab, step = ab ? 1 : i ? 0.5 : 15, v = parse($(`b${i}`).value), was = Number.isFinite(v) ? v : i && !ab ? 1 : 0;
+  // to the next whole step, so 40° goes to 45° and not 55°
+  const to = by > 0 ? Math.floor(was / step + 1e-9) * step + step : Math.ceil(was / step - 1e-9) * step - step;
+  $(`b${i}`).value = num(i && !ab ? Math.max(0, to) : to); play("tick"); asked();
+}
+function nextDock() { const s = S.docking; s.k = (s.k + 1) % DOCKS.length; loadDock(); save(); dirty(); }
 
 // ---------- Flying ----------
 
@@ -724,17 +855,29 @@ function env(a, t, peak, attack, dur, hold = 0) {
 // each sound is layers of tones and noise, laid out as Hardpoint's are. the Sound Bench
 // (../sound-bench/) has an identical copy to play and edit, so a change here goes there too.
 const SOUNDS = {
-  "blip": { "name": "Move blip", "use": "Each multiply, when you let go of the handle", "layers": [
+  "blip": { "name": "Move blip", "use": "Each multiply when you let go of the handle, and landing outside a dock", "layers": [
     { "kind": "tone", "wave": "square", "freq": 420, "to": 840, "gain": 0.05, "attack": 0.003, "dur": 0.11 },
     { "kind": "tone", "wave": "triangle", "freq": 840, "to": 1680, "gain": 0.04, "attack": 0.003, "dur": 0.09 }
   ] },
-  "tick": { "name": "Handle tick", "use": "Nudging the handle with an arrow key", "layers": [
+  "tick": { "name": "Handle tick", "use": "Nudging the handle or a blank one step", "layers": [
     { "kind": "tone", "wave": "square", "freq": 660, "gain": 0.025, "attack": 0.002, "dur": 0.03, "vary": 0.04 }
   ] },
   "quarter": { "name": "Quarter turn", "use": "Multiplying by i: one step drawn, then the other", "layers": [
     { "kind": "tone", "wave": "square", "freq": 330, "to": 495, "gain": 0.04, "attack": 0.02, "hold": 0.2, "dur": 0.4 },
     { "kind": "tone", "wave": "square", "freq": 495, "to": 660, "gain": 0.04, "attack": 0.02, "hold": 0.2, "dur": 0.42, "at": 0.45 },
     { "kind": "tone", "wave": "triangle", "freq": 990, "gain": 0.12, "attack": 0.003, "dur": 0.3, "at": 0.88 }
+  ] },
+  "swing": { "name": "Swing round", "use": "The ship turning around 0, stretched to the length of the turn", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 260, "to": 520, "gain": 0.035, "attack": 0.03, "hold": 0.45, "dur": 0.6 },
+    { "kind": "tone", "wave": "triangle", "freq": 263, "to": 526, "gain": 0.08, "attack": 0.03, "hold": 0.45, "dur": 0.6 }
+  ] },
+  "slide-out": { "name": "Slide out", "use": "The ship moving farther from 0", "layers": [
+    { "kind": "tone", "wave": "sawtooth", "freq": 180, "to": 900, "gain": 0.03, "attack": 0.04, "hold": 0.45, "dur": 0.7 },
+    { "kind": "noise", "filter": "bandpass", "freq": 500, "to": 2600, "q": 2, "gain": 0.1, "attack": 0.1, "hold": 0.35, "dur": 0.7 }
+  ] },
+  "slide-in": { "name": "Slide in", "use": "The ship moving closer to 0", "layers": [
+    { "kind": "tone", "wave": "sawtooth", "freq": 900, "to": 180, "gain": 0.03, "attack": 0.04, "hold": 0.45, "dur": 0.7 },
+    { "kind": "noise", "filter": "bandpass", "freq": 2600, "to": 500, "q": 2, "gain": 0.1, "attack": 0.1, "hold": 0.35, "dur": 0.7 }
   ] },
   "dock": { "name": "Docked", "use": "The ship reaching its dock", "layers": [
     { "kind": "tone", "wave": "square", "freq": 523, "gain": 0.045, "attack": 0.003, "dur": 0.12 },
@@ -835,16 +978,18 @@ function paint() {
   g.clearRect(0, 0, W, H);
   DRAW[S.at]();
   put("say", SAY[S.at]()); put("read", READ[S.at]());
-  const grip = $("grip"), hand = { twice: S.twice.m, algebra: S.algebra.z, docking: S.docking.w }[S.at];
+  const grip = $("grip"), hand = { twice: S.twice.m, algebra: S.algebra.z }[S.at];
   grip.hidden = !hand;
   if (hand) {
     const [x, y] = px(hand); grip.style.transform = `translate(${x}px, ${y}px)`;
     const plain = cx(hand).replace(/<[^>]+>/g, "");
-    grip.setAttribute("aria-label", S.at === "twice" ? `m, at ${plain}. m times m is ${cx(mul(hand, hand)).replace(/<[^>]+>/g, "")}` : `${S.at === "algebra" ? "z" : "w"}, at ${plain}`);
+    grip.setAttribute("aria-label", S.at === "twice" ? `m, at ${plain}. m times m is ${cx(mul(hand, hand)).replace(/<[^>]+>/g, "")}` : `z, at ${plain}`);
   }
   // once it's solved, the button leads on
   put("free", S.twice.done ? "Next station<kbd>N</kbd>" : "Leave the line<kbd>L</kbd>");
   $("free").setAttribute("aria-keyshortcuts", S.twice.done ? "N" : "L"); $("free").disabled = S.twice.free && !S.twice.done;
+  $("dock").classList.toggle("go", S.docking.done); $("go").classList.toggle("go", !S.docking.done); $("go").disabled = !!S.docking.run;
+  if (S.at === "docking") put("eq-to", S.docking.run || (S.docking.landed && !S.docking.asked) ? polar(whereabouts()) : "?");
   put("dock", `${S.docking.k === DOCKS.length - 1 ? "First dock" : "Next dock"}<kbd>D</kbd>`);
   put("next", `${S.algebra.n ? `× ${I} again` : `Multiply by ${I}`}<kbd>I</kbd>`);
   $("grid").setAttribute("aria-pressed", S.docking.grid);
@@ -854,7 +999,7 @@ function paint() {
   if (!F.on) cv.setAttribute("aria-label", {
     twice: `A number line${S.twice.free ? " crossed by an upright one" : ""} with arrows to m and to m times m. A ship is at m times m, and a dashed dock is at −1.`,
     algebra: `An arrow to z, multiplied by i ${S.algebra.n} times.`,
-    docking: "A ship moved along by multiplying by w, and a dashed dock for it to reach.",
+    docking: `A ship at ${polar(whereabouts())}, and a dashed dock at ${polar(DOCKS[S.docking.k].to)}.`,
     flying: `A ship among ${F.rocks.length} rocks.`,
   }[S.at]);
 }
@@ -869,13 +1014,17 @@ function frame(ms) {
   last = F.on ? ms : 0;
   paint();
   if (anim && performance.now() - anim.from >= anim.ms) { anim = null; dirty(); }
-  if (F.on || anim) dirty();
+  const run = S.docking.run;
+  if (run && performance.now() - run.from >= run.parts[run.i].ms) { nextPart(); dirty(); }
+  if (F.on || anim || S.docking.run) dirty();
 }
 
 // ---------- Controls ----------
 
 function show(at) {
   S.at = at; F.on = false; anim = null; let_go();
+  if (S.docking.run) { S.docking.run = null; S.docking.w = null; }
+  $("eq").hidden = at !== "docking"; $("panel").classList.toggle("docks", at === "docking");
   for (const b of $("tabs").children) { const on = b.dataset.s === at; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; }
   for (const s of ORDER) $(`a-${s}`).hidden = s !== at;
   for (const el of $("info").querySelectorAll("section[data-s]")) el.hidden = el.dataset.s !== at;
@@ -899,6 +1048,7 @@ function ride() { F.ride = !F.ride; dirty(); }
 function leave() { S.twice.free = true; dirty(); $("grip").focus({ preventScroll: true }); }
 function reset() {
   if (S.at === "twice") Object.assign(S.twice, { m: [1.4, 0], free: false, tried: new Set(), marks: [], done: false });
+  if (S.at === "docking") loadDock();
   if (S.at === "algebra") { Object.assign(S.algebra, { z: [1.5, 0.5], n: 0 }); anim = null; }
   dirty();
 }
@@ -912,7 +1062,15 @@ $("free").addEventListener("click", () => { if (S.twice.done) { show("algebra");
 $("reset").addEventListener("click", reset);
 $("redo").addEventListener("click", reset);
 $("next").addEventListener("click", timesI);
-$("dock").addEventListener("click", nextDock);
+$("dock").addEventListener("click", (e) => { nextDock(); if (!e.detail) { $("b0").focus(); $("b0").select(); } }); // detail is 0 from the keyboard
+$("fresh").addEventListener("click", reset);
+$("eq").addEventListener("submit", (e) => { e.preventDefault(); if (!S.docking.run) go(); });
+$("eq").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (b) nudge(+b.dataset.i, +b.dataset.d); });
+$("eq").addEventListener("input", asked);
+$("eq").addEventListener("keydown", (e) => {
+  if (!e.target.matches("input") || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+  e.preventDefault(); nudge(e.target.id === "b1" ? 1 : 0, e.key === "ArrowUp" ? 1 : -1);
+});
 $("grid").addEventListener("click", () => { S.docking.grid = !S.docking.grid; dirty(); });
 $("play").addEventListener("click", fly);
 $("ride").addEventListener("click", ride);
@@ -920,16 +1078,16 @@ $("sound").addEventListener("click", () => setSound(!prefs.sound));
 $("sound").setAttribute("aria-pressed", prefs.sound);
 
 // drag the handle, or press anywhere to bring it there
-const move = (z, keyed) => ({ twice: setM, algebra: setZ, docking: setW })[S.at](z, keyed);
+const move = (z, keyed) => ({ twice: setM, algebra: setZ })[S.at](z, keyed);
 const spot = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - W / 2) / U, (H / 2 - (e.clientY - r.top)) / U]; };
 for (const el of [cv, $("grip")]) {
   el.addEventListener("pointerdown", (e) => {
-    if (e.button || S.at === "flying") return;
+    if (e.button || (S.at !== "twice" && S.at !== "algebra")) return;
     el.setPointerCapture(e.pointerId); S.held = true; if (el === cv) move(spot(e));
   });
   el.addEventListener("pointermove", (e) => { if (S.held) move(spot(e)); });
   for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, () => {
-    if (S.held) { if (S.at === "twice") moved(2, S.twice.done); else if (S.at === "docking") moved(DOCKS[S.docking.k].n, S.docking.done); else play("tick"); }
+    if (S.held) { if (S.at === "twice") moved(2, S.twice.done); else play("tick"); }
     S.held = false;
   });
 }
@@ -937,10 +1095,10 @@ $("grip").addEventListener("keydown", (e) => {
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return;
   e.preventDefault();
   const alg = S.at === "algebra", by = alg ? (e.shiftKey ? 0.5 : 0.1) : e.shiftKey ? 0.25 : 0.05;
-  const z = alg ? S.algebra.z : S.at === "twice" ? S.twice.m : S.docking.w;
+  const z = alg ? S.algebra.z : S.twice.m;
   // land on the grid of steps, so a snapped answer can be stepped away from
   move([Math.round((z[0] + d[0] * by) * 20) / 20, Math.round((z[1] + d[1] * by) * 20) / 20], true);
-  play((S.at === "twice" && S.twice.done) || (S.at === "docking" && S.docking.done) ? "dock" : "tick");
+  play(S.at === "twice" && S.twice.done ? "dock" : "tick");
 });
 for (const b of $("pads").children) {
   const k = b.dataset.k;
@@ -959,7 +1117,7 @@ $("info").addEventListener("click", (e) => { if (e.target === $("info")) $("info
 
 const FLY = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "push", " ": "fire" };
 document.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches("input")) return;
   const k = e.key.toLowerCase();
   if (k === "a") { about(); return; }
   if (k === "s" && !e.repeat) { setSound(!prefs.sound); return; }
@@ -970,7 +1128,7 @@ document.addEventListener("keydown", (e) => {
   if (k === "n") show(step(1));
   else if (k === "b") show(step(-1));
   else if (S.at === "twice" && k === "l") { if (!S.twice.free) leave(); }
-  else if (k === "r" && (S.at === "twice" || S.at === "algebra")) reset();
+  else if (k === "r" && S.at !== "flying") reset();
   else if (S.at === "algebra" && k === "i") timesI();
   else if (S.at === "docking" && k === "d") nextDock();
   else if (S.at === "docking" && k === "g") $("grid").click();
@@ -994,6 +1152,7 @@ document.fonts?.ready.then(dirty);
 function fromHash() {
   const p = new URLSearchParams(location.hash.slice(1)), at = p.get("station"), k = +p.get("dock");
   if (k >= 1 && k <= DOCKS.length) S.docking.k = k - 1;
+  loadDock();
   show(ORDER.includes(at) ? at : "twice");
 }
 addEventListener("hashchange", fromHash);

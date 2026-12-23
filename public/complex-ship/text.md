@@ -16,11 +16,13 @@ Multiply <i>a</i> + <i>bi</i> by <i>i</i> and you get −<i>b</i> + <i>ai</i>. T
 <!-- #docking -->
 Any number <i>w</i> is an angle and a distance: how far round it is from 1, and how far out it is from 0. Multiplying by <i>w</i> turns the ship around 0 by that angle, and multiplies how far out it is by that distance. So **the angles add and the distances multiply**.
 
-The dock and the ship each show their angle and distance on the screen. The small arcs around 0 are the angles.
+Fill in the blanks and press **Go**. The ship turns first and then stretches, so you can see each part. Doing them the other way round would end in the same place. Every try leaves from the start, and the trails of your earlier tries stay on the screen.
 
-**Grid** shows the whole plane multiplied by <i>w</i> once. Everything makes the same move, pinned at 0.
+Written as <i>a</i> + <i>bi</i>, the same number says how far along and how far up it is. To get from there to the angle and distance, find that spot on the screen and look at it from 0.
 
-When you multiply by the same <i>w</i> three times to reach a dock, you've found a cube root of the dock's number. There are always three, spread evenly around the circle.
+**Grid** shows the whole plane multiplied by your <i>w</i> once. Everything makes the same move, pinned at 0.
+
+When you multiply by the same <i>w</i> three times, you're looking for a cube root. There are always three, spread evenly around the circle.
 
 <!-- #flying -->
 The ship's heading is a number <i>h</i>, one step from 0, pointing where the nose points. Turning left multiplies <i>h</i> by one small turn, cos 3° + <i>i</i> sin 3°, sixty times a second. The ship is drawn once, with its nose at 1. To turn it, each corner is multiplied by <i>h</i>, which takes the nose to <i>h</i> and everything else along with it. Then it's moved to where the ship is. The engine pushes along <i>h</i>, and shots leave along <i>h</i>.
@@ -30,7 +32,7 @@ Write out the multiplication and it's two lines of ordinary arithmetic. For a co
 **Ride along** keeps the ship pointing up and turns everything else. That multiplies the world by <i>c</i> − <i>si</i>, the same turn the other way.
 
 <!-- #controls -->
-Drag the round handle, or press anywhere on the screen to bring it there. With the keyboard, <kbd>Tab</kbd> to the handle and use the arrow keys, with <kbd>Shift</kbd> for bigger steps. To fly, use the left and right arrows to turn, the up arrow for the engine, and <kbd>Space</kbd> to fire, or hold the buttons. <kbd>N</kbd> and <kbd>B</kbd> step through the stations, and <kbd>S</kbd> turns the sound off or on.
+Drag the round handle, or press anywhere on the screen to bring it there. With the keyboard, <kbd>Tab</kbd> to the handle and use the arrow keys, with <kbd>Shift</kbd> for bigger steps. In Docking, type in a blank or use its − and + buttons, or the up and down arrow keys, and press <kbd>Enter</kbd> to go. To fly, use the left and right arrows to turn, the up arrow for the engine, and <kbd>Space</kbd> to fire, or hold the buttons. <kbd>N</kbd> and <kbd>B</kbd> step through the stations, and <kbd>S</kbd> turns the sound off or on.
 
 <!-- #notes -->
 - **−1 has two square roots.** Two quarter turns to the right also take the ship from 1 to −1. That move is −<i>i</i>.

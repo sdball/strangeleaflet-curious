@@ -683,17 +683,29 @@ const DEPARTURES_SOUNDS = {
 
 // Complex Numbers' sounds, exactly as public/complex-ship/index.html has them
 const COMPLEX_SHIP_SOUNDS = {
-  "blip": { "name": "Move blip", "use": "Each multiply, when you let go of the handle", "layers": [
+  "blip": { "name": "Move blip", "use": "Each multiply when you let go of the handle, and landing outside a dock", "layers": [
     { "kind": "tone", "wave": "square", "freq": 420, "to": 840, "gain": 0.05, "attack": 0.003, "dur": 0.11 },
     { "kind": "tone", "wave": "triangle", "freq": 840, "to": 1680, "gain": 0.04, "attack": 0.003, "dur": 0.09 }
   ] },
-  "tick": { "name": "Handle tick", "use": "Nudging the handle with an arrow key", "layers": [
+  "tick": { "name": "Handle tick", "use": "Nudging the handle or a blank one step", "layers": [
     { "kind": "tone", "wave": "square", "freq": 660, "gain": 0.025, "attack": 0.002, "dur": 0.03, "vary": 0.04 }
   ] },
   "quarter": { "name": "Quarter turn", "use": "Multiplying by i: one step drawn, then the other", "layers": [
     { "kind": "tone", "wave": "square", "freq": 330, "to": 495, "gain": 0.04, "attack": 0.02, "hold": 0.2, "dur": 0.4 },
     { "kind": "tone", "wave": "square", "freq": 495, "to": 660, "gain": 0.04, "attack": 0.02, "hold": 0.2, "dur": 0.42, "at": 0.45 },
     { "kind": "tone", "wave": "triangle", "freq": 990, "gain": 0.12, "attack": 0.003, "dur": 0.3, "at": 0.88 }
+  ] },
+  "swing": { "name": "Swing round", "use": "The ship turning around 0, stretched to the length of the turn", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 260, "to": 520, "gain": 0.035, "attack": 0.03, "hold": 0.45, "dur": 0.6 },
+    { "kind": "tone", "wave": "triangle", "freq": 263, "to": 526, "gain": 0.08, "attack": 0.03, "hold": 0.45, "dur": 0.6 }
+  ] },
+  "slide-out": { "name": "Slide out", "use": "The ship moving farther from 0", "layers": [
+    { "kind": "tone", "wave": "sawtooth", "freq": 180, "to": 900, "gain": 0.03, "attack": 0.04, "hold": 0.45, "dur": 0.7 },
+    { "kind": "noise", "filter": "bandpass", "freq": 500, "to": 2600, "q": 2, "gain": 0.1, "attack": 0.1, "hold": 0.35, "dur": 0.7 }
+  ] },
+  "slide-in": { "name": "Slide in", "use": "The ship moving closer to 0", "layers": [
+    { "kind": "tone", "wave": "sawtooth", "freq": 900, "to": 180, "gain": 0.03, "attack": 0.04, "hold": 0.45, "dur": 0.7 },
+    { "kind": "noise", "filter": "bandpass", "freq": 2600, "to": 500, "q": 2, "gain": 0.1, "attack": 0.1, "hold": 0.35, "dur": 0.7 }
   ] },
   "dock": { "name": "Docked", "use": "The ship reaching its dock", "layers": [
     { "kind": "tone", "wave": "square", "freq": 523, "gain": 0.045, "attack": 0.003, "dur": 0.12 },
