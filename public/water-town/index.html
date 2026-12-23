@@ -114,6 +114,14 @@ h1 { margin: 0; color: var(--ink); font: 900 1.35rem/1 var(--text); padding-top:
 .seg button:focus-visible { outline-offset: -3px; }
 .choose .check { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: .5rem; min-height: 36px; cursor: pointer; }
 .choose .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.knobs { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) 5.2rem; gap: 0 .8rem; align-items: center; font-size: .9rem; min-width: 0; }
+.knobs .hd { color: var(--muted); font-size: .82rem; }
+.knobs input { width: 100%; margin: 0; height: 32px; accent-color: var(--accent); }
+.knobs input:disabled { opacity: .4; }
+.knobs output { font-weight: 700; white-space: nowrap; }
+.pair { display: flex; gap: .4rem; }
+.pair .btn { flex: 1; min-height: 40px; }
+.stage.side .zoom { grid-auto-flow: column; }
 .fixes { display: grid; gap: .35rem; }
 .fixes .btn { text-align: left; display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
 .fixes .btn:disabled { opacity: .5; cursor: default; }
@@ -173,7 +181,7 @@ dialog p { margin: 0 0 .8rem; }
 @media (max-width: 640px) {
   .bar { padding: .2rem .7rem; gap: .2rem .5rem; flex-wrap: wrap; }
   .tabs { order: 5; flex-basis: 100%; }
-  .tabs button { flex: 1; }
+  .tabs button { flex: 1 1 auto; min-width: 0; padding: .2rem .2rem 0; font-size: .86rem; }
   .key-box { right: auto; left: .4rem; top: .3rem; padding: .25rem .5rem .2rem; font-size: .8rem; }
   .key-box h2, .key-box .range { display: none; }
   .key-box p { grid-template-columns: 18px auto auto; gap: .35rem; line-height: 1.4; }
@@ -188,6 +196,8 @@ dialog p { margin: 0 0 .8rem; }
   .choose { grid-template-columns: auto minmax(0, 1fr); }
   .seg button { padding: .15rem .3rem 0; font-size: .84rem; }
   #line, #floor-chart { height: 40px; }
+  .knobs { gap: 0 .55rem; font-size: .85rem; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) 4.3rem; }
+  .pair .btn { min-height: 44px; }
   .fixes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fixes .btn { justify-content: center; text-align: center; min-height: 44px; }
   .fixes .long-way { display: none; }
@@ -232,6 +242,7 @@ dialog p { margin: 0 0 .8rem; }
   .choose .lbl, #p-fire .long-way { display: none; }
   .seg button { padding: .15rem .3rem 0; font-size: .84rem; }
   .fixes { gap: .3rem; }
+  .knobs { gap: 0 .4rem; font-size: .82rem; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) 3.9rem; }
   .set { grid-template-columns: auto minmax(0, 1fr) auto; }
   .set output { min-width: 0; }
   .key-box { right: .4rem; top: .2rem; padding: .2rem .5rem; font-size: .78rem; }
@@ -283,6 +294,7 @@ dialog p { margin: 0 0 .8rem; }
       <button type="button" role="tab" id="tab-day" aria-controls="p-day">2. A day</button>
       <button type="button" role="tab" id="tab-fire" aria-controls="p-fire">3. Fire</button>
       <button type="button" role="tab" id="tab-tall" aria-controls="p-tall">4. Tall</button>
+      <button type="button" role="tab" id="tab-hills" aria-controls="p-hills">5. Hills</button>
     </div>
     <span class="gap"></span>
     <button class="btn small" id="night" type="button" aria-pressed="false" aria-label="Moonlight" aria-keyshortcuts="M">Moon<kbd>M</kbd></button>
@@ -392,6 +404,26 @@ dialog p { margin: 0 0 .8rem; }
       <button class="btn sheet" type="button" aria-pressed="false" aria-keyshortcuts="L">Level<kbd>L</kbd></button>
     </div>
     </div>
+    <div class="panel" id="p-hills" role="tabpanel" aria-labelledby="tab-hills" hidden>
+    <div class="choose">
+      <span class="lbl" id="land-l">Town</span>
+      <div class="seg" id="land" role="group" aria-labelledby="land-l" aria-keyshortcuts="T">
+        <button type="button" data-v="slope">long slope</button><button type="button" data-v="hilltop">hilltop</button><button type="button" data-v="two">two hills</button>
+      </div>
+      <span class="lbl" id="add-l">Add</span>
+      <div class="pair" role="group" aria-labelledby="add-l">
+        <button class="btn" id="lifter" type="button" aria-pressed="false" aria-keyshortcuts="P">Pump<kbd>P</kbd></button>
+        <button class="btn" id="holder" type="button" aria-pressed="false" aria-keyshortcuts="V">Valve<kbd>V</kbd></button>
+      </div>
+    </div>
+    <div class="knobs">
+      <span></span><span class="hd">where</span><span class="hd">how much</span><span></span>
+      <span>Tower</span><span></span><input id="tall-by" type="range" min="60" max="200" step="5" aria-label="Height of the tower's water"><output id="tallOut" for="tall-by"></output>
+      <span>Pump</span><input id="pump-x" type="range" min="0" max="800" step="5" aria-label="Where the pump sits"><input id="pump-by" type="range" min="5" max="100" step="5" aria-label="How much the pump adds"><output id="pumpBy" for="pump-by"></output>
+      <span>Valve</span><input id="valve-x" type="range" min="0" max="800" step="5" aria-label="Where the valve sits"><input id="valve-by" type="range" min="20" max="100" step="5" aria-label="The pressure the valve holds"><output id="valveBy" for="valve-by"></output>
+    </div>
+    <div class="acts"><button class="btn" id="undo" type="button" aria-keyshortcuts="R">Reset<kbd>R</kbd></button></div>
+    </div>
   </section>
 </div>
 
@@ -402,6 +434,7 @@ dialog p { margin: 0 0 .8rem; }
   <p><b>2. A day.</b> Pumps work best at a steady rate, and a town never uses water at a steady rate. The tower sits between the two. When the pumps send more than the town uses, the extra climbs the central pipe into the tank. In the morning rush the water turns around and comes back down. Set how hard the pumps run and how much the tank holds, then play the day. If the tank runs out, the pumps still push, but the pressure sags until the taps draw only what the pumps send, and the highest taps lose theirs first. The chart marks those hours in red. Day 1 starts at midnight with a full tank, and changing the pumps or the tank starts over. If the pumps fall short of a day's water, a big tank can hide it for a while. <b>Skip a day</b> to see how long it lasts.</p>
   <p><b>3. Fire.</b> Water loses pressure to friction as it moves through a pipe, and doubling the flow costs nearly four times as much. With the hydrant shut the level sheet lies almost flat. Open it, and the sheet tilts down toward the fire. A town tries to keep at least 20 psi in its mains even then. Wider mains lose far less. Joining the dead ends lets water reach the hydrant from more than one side.</p>
   <p><b>4. Tall.</b> Water from the street climbs only as high as the water in the town's tower. Above that, a building needs its own tower: a pump lifts water to a tank on the roof, and gravity feeds the floors below. Now the floors just under the tank are too close to it, and the lowest floors are too far below. A small pump helps the top floors. A valve holds the pressure down for the low ones. Plumbing codes call for one where pressure is over 80 psi. Tap a floor to look inside it. Many real buildings let the street serve their lowest floors and pump only for the rest.</p>
+  <p><b>5. Hills.</b> Here the town is seen from the side. The blue line is how high the tower's water reaches, and a house's pressure is the gap from its shower up to the line. The green ribbon hangs 40 to 80 psi below the line, so a house standing in it is fine. A house on a hill can stand above it, and a house in a valley can sit below it. Raising or lowering the tower moves the line for everyone. A pump lifts it for every house beyond, and a valve holds it down for every house beyond. Drag them along the pipe, or drag the round handles on the line up and down. You can drag the tank too.</p>
   <p><b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure. A drop over a building warns that its highest tap is below 40 psi: partly full for weak, nearly empty for very weak, and struck through for dry. Tap a building to look inside it. Drag to move around, and scroll or pinch to zoom, or press <kbd>+</kbd>, <kbd>-</kbd>, and <kbd>0</kbd> for the whole town. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
   <p>Heights are to scale. The streets are shorter than real ones, and the pumps serve a town of 1,000,000 gallons a day, far more houses than fit here. Only Fire counts friction in the pipes. There, each foot of street stands for 10 feet of pipe, and the buildings you see use 300 gallons a minute.</p>
   <form method="dialog"><button class="btn">Close</button></form>
@@ -552,11 +585,12 @@ const isDay = () => S.station === "day";
 const minute = () => Math.floor(DAYS.t) % 1440;
 const isFire = () => S.station === "fire";
 const isTall = () => S.station === "tall";
-const kind = () => (isDay() ? "day" : isFire() || isTall() ? "classic" : S.tower);
+const isHills = () => S.station === "hills";
+const kind = () => (isDay() ? "day" : isFire() || isTall() || isHills() ? "classic" : S.tower);
 // the gallons in the tank now, whether anything is pushing on the pipes, and how high the water reaches
-const stored = () => (isDay() ? DAYS.run.level[minute()] : isFire() || isTall() ? CAP : CAP - S.used);
+const stored = () => (isDay() ? DAYS.run.level[minute()] : isFire() || isTall() || isHills() ? CAP : CAP - S.used);
 const wet = () => (isDay() ? stored() + DAYS.run.sent[minute()] : stored());
-const surface = () => (isDay() ? DAYS.run.reach[minute()] : isFire() || isTall() ? FULL : levelOf(S.tower, S.used));
+const surface = () => (isDay() ? DAYS.run.reach[minute()] : isFire() || isTall() || isHills() ? FULL : levelOf(S.tower, S.used));
 const clockText = (m) => `${Math.floor(m / 60) % 12 || 12}:${String(Math.floor(m) % 60).padStart(2, "0")} ${m < 720 ? "am" : "pm"}`;
 // how much runs, by the hour: showers, kitchens, sprinklers, and traffic
 const within = (m, spans) => spans.some(([a, b]) => m >= a * 60 && m < b * 60);
@@ -565,7 +599,7 @@ const cooking = (m) => !isDay() || within(m, [[6.25, 9.5], [11.5, 13.5], [16.75,
 const watering = (m) => !isDay() || within(m, [[6, 9], [18, 20.5]]);
 const traffic = (m) => (!isDay() || within(m, [[6.5, 21]]) ? 4 : within(m, [[5.5, 23]]) ? 2 : 0);
 // what's drawn glides toward what's set
-const V = { level: FULL, flow: 0, sheet: 0, old: null, swap: 1, dark: 0, late: 0, heads: null, burn: 1, hose: 0, floors: 4, roof: 0, reach: [] };
+const V = { level: FULL, flow: 0, sheet: 0, old: null, swap: 1, dark: 0, late: 0, heads: null, burn: 1, hose: 0, floors: 4, roof: 0, reach: [], hill: null };
 
 // ---------- The town ----------
 
@@ -725,8 +759,8 @@ function hydrate() {
   Object.assign(FIRE, r);
 }
 // how high the water reaches at a building: the same all over town until friction counts
-const reachNow = (b) => (isFire() ? V.heads[b.joint] : V.level);
-const reachSet = (b) => (isFire() ? FIRE.heads[b.joint] : surface());
+const reachNow = (b) => (isHills() ? headAt(b.x, V.hill) - b.z : isFire() ? V.heads[b.joint] : V.level);
+const reachSet = (b) => (isHills() ? headAt(b.x, knobs()) - b.z : isFire() ? FIRE.heads[b.joint] : surface());
 // the height of the sheet anywhere, from the joints around it
 function field(x, y) {
   // it hangs from the water in the tank
@@ -778,6 +812,68 @@ function moveTall(ease, dt) {
   V.roof = lerp(V.roof, +TALL.tank, ease); if (Math.abs(V.roof - TALL.tank) < 0.01) V.roof = +TALL.tank;
   for (let i = 0; i < 24; i++) { const to = TALL.heads[i] ?? FULL; V.reach[i] = lerp(V.reach[i] ?? to, to, ease); }
 }
+
+// ---------- Hills ----------
+
+// each town is a line of ground seen from the side, 800 feet across: points along it, the tower, and the houses
+const TOWNS = {
+  slope: { land: [[0, 152], [150, 150], [280, 122], [430, 72], [580, 32], [700, 18], [800, 15]], at: 90, note: 800, tower: 130, pump: [620, 30], valve: [250, 60],
+    houses: [[172, 2], [236, 1], [300, 2], [364, 2], [428, 1], [492, 2], [556, 1], [620, 2], [684, 2], [748, 1]],
+    where: "The tower stands at the top of a long slope", tip: "A lower tower helps the bottom and hurts the top. Try a valve partway down." },
+  hilltop: { land: [[0, 22], [260, 16], [400, 24], [500, 62], [600, 124], [680, 148], [800, 150]], at: 110, note: 484, tower: 130, pump: [300, 30], valve: [380, 60],
+    houses: [[36, 1], [184, 2], [244, 2], [304, 1], [364, 2], [424, 1], [560, 2], [624, 1], [688, 2], [748, 2]],
+    where: "The tower stands in a valley, beside a hill about as high as its water", tip: "A taller tower helps the hill and gives the valley too much. Try a pump partway up." },
+  two: { land: [[0, 96], [140, 100], [230, 84], [340, 14], [440, 2], [520, 14], [620, 128], [690, 166], [800, 170]], at: 80, note: 278, tower: 135, pump: [470, 30], valve: [420, 75],
+    houses: [[144, 2], [206, 1], [346, 2], [404, 1], [462, 2], [524, 2], [636, 2], [696, 1], [756, 2]],
+    where: "One tower, a valley, and a hill higher than the tower's own", tip: "Try a valve on the way down and a pump on the way up." },
+};
+// a smooth curve through the points, with a level pad under each house and the tower
+function curve(pts, x) {
+  if (x <= pts[0][0]) return pts[0][1];
+  if (x >= pts.at(-1)[0]) return pts.at(-1)[1];
+  const i = pts.findIndex((p) => p[0] > x), [x0, z0] = pts[i - 1], [x1, z1] = pts[i];
+  const slope = (j) => (j <= 0 || j >= pts.length - 1 ? 0 : (pts[j + 1][1] - pts[j - 1][1]) / (pts[j + 1][0] - pts[j - 1][0]));
+  const w = x1 - x0, t = (x - x0) / w, u = 1 - t;
+  return z0 * (1 + 2 * t) * u * u + slope(i - 1) * w * t * u * u + z1 * t * t * (3 - 2 * t) - slope(i) * w * t * t * u;
+}
+for (const T of Object.values(TOWNS)) {
+  T.houses = T.houses.map(([x, floors], i) => ({ x, floors, i, z: curve(T.land, x), c: [0, 1, 4, 2, 5][i % 5], w: floors > 1 ? 30 : 32, roof: "x", name: floors > 1 ? "Two-story house" : "Bungalow", topTap: tapHeight(floors - 1), h: floors * 10 + 10 }));
+  T.base = curve(T.land, T.at);
+  const pads = [...T.houses.map((b) => [b.x, b.z, 18]), [T.at, T.base, 28]];
+  T.ground = Array.from({ length: 401 }, (_, i) => {
+    const x = i * 2;
+    let z = curve(T.land, x);
+    for (const [at, level, half] of pads) z = lerp(level, z, clamp((Math.abs(x - at) - half) / 10, 0, 1));
+    return z;
+  });
+}
+const HILL = { town: "slope", house: 0, tower: 130, pump: { on: false, x: 0, psi: 0 }, valve: { on: false, x: 0, psi: 0 }, done: new Set() };
+const land = () => TOWNS[HILL.town];
+const groundAt = (x) => { const q = clamp(x / 2, 0, 399.999), i = Math.floor(q), G = land().ground; return lerp(G[i], G[i + 1], q - i); };
+// the settings as plain numbers, so the drawing can glide from one to the next
+const knobs = () => ({ tower: HILL.tower, px: HILL.pump.x, lift: HILL.pump.on ? HILL.pump.psi : 0, vx: HILL.valve.x, hold: HILL.valve.psi, held: +HILL.valve.on });
+// how high the water reaches at a spot. It flows out from the tower, so a pump or a valve changes everything past it.
+// just says to stop short of one piece, for the height of the water coming into it
+function headAt(x, k, just) {
+  const T = land(), way = Math.sign(x - T.at), far = Math.abs(x - T.at);
+  let h = T.base + k.tower;
+  const past = [["pump", k.px], ["valve", k.vx]].filter(([, at]) => Math.sign(at - T.at) === way && Math.abs(at - T.at) <= far).sort((a, b) => Math.abs(a[1] - T.at) - Math.abs(b[1] - T.at));
+  for (const [what, at] of past) {
+    if (what === just) break;
+    if (what === "pump") h += k.lift * FT_PER_PSI;
+    else h = lerp(h, Math.min(h, groundAt(at) + k.hold * FT_PER_PSI), k.held);
+  }
+  return h;
+}
+const houses = () => (isHills() ? land().houses : BUILDINGS);
+const housePsi = (b) => psiAt(reachSet(b), b.topTap);
+function useTown(id) {
+  const T = TOWNS[id];
+  Object.assign(HILL, { town: id, house: 0, tower: T.tower, pump: { on: false, x: T.pump[0], psi: T.pump[1] }, valve: { on: false, x: T.valve[0], psi: T.valve[1] } });
+}
+// nothing fits under the tower itself
+const clear = (x) => { const at = land().at, v = clamp(x, 0, 800); return Math.abs(v - at) < 35 ? at + (v < at && at > 45 ? -35 : 35) : v; };
+function moveHills(ease) { const to = knobs(); V.hill ??= to; for (const k in to) V.hill[k] = lerp(V.hill[k], to[k], ease); }
 
 // ---------- Colors ----------
 
@@ -835,8 +931,9 @@ let g = main, dpr = 1, vw = 0, vh = 0, K = 1, ox = 0, oy = 0;
 const view = { z: 1, x: 0, y: 0 }, goal = { z: 1, x: 0, y: 0 }, ZOOM_MAX = 5;
 let fitK = 1;
 const ZK = 1.2247;
-const PX = (x, y) => ox + (x - y) * K;
-const PY = (x, y, z = 0) => oy + (x + y) * 0.5 * K - z * ZK * K;
+// the hills are seen square from the side, so there only x and height count
+const PX = (x, y) => (isHills() ? ox + x * K : ox + (x - y) * K);
+const PY = (x, y, z = 0) => (isHills() ? oy - z * K : oy + (x + y) * 0.5 * K - z * ZK * K);
 function trace(list) {
   g.beginPath();
   list.forEach(([x, y, z], i) => (i ? g.lineTo(PX(x, y), PY(x, y, z)) : g.moveTo(PX(x, y), PY(x, y, z))));
@@ -1576,10 +1673,10 @@ function drawBubbles() {
 function paintKey() {
   const n = { good: 0, weak: 0, low: 0, dry: 0, high: 0 };
   if (isTall()) TALL.heads.forEach((_, i) => n[grade(floorPsi(i))]++);
-  else for (const b of BUILDINGS) if (!isFire() || b.i !== FIRES[FIRE.at].b) n[grade(psiAt(reachSet(b), b.topTap, wet()))]++;
+  else for (const b of houses()) if (!isFire() || b.i !== FIRES[FIRE.at].b) n[grade(psiAt(reachSet(b), b.topTap, wet()))]++;
   $("key").hidden = !(n.weak + n.low + n.dry + n.high);
-  $("key-h").textContent = isTall() ? "Floors outside 40 to 80 psi" : "Buildings below 40 psi";
-  $("key").querySelector("[data-st=high]").hidden = !isTall();
+  $("key-h").textContent = isTall() ? "Floors outside 40 to 80 psi" : isHills() ? "Houses outside 40 to 80 psi" : "Buildings below 40 psi";
+  $("key").querySelector("[data-st=high]").hidden = !isTall() && !isHills();
   for (const p of $("key").querySelectorAll("p")) {
     const st = p.dataset.st, b = p.querySelector("b"), was = b.textContent;
     if (was !== String(n[st])) b.textContent = n[st];
@@ -1605,6 +1702,170 @@ function drawLamps() {
     g.beginPath(); g.arc(X, Y, 1.3 * K, 0, 7); g.fillStyle = "#FFF1C4"; g.fill();
   }
   g.globalAlpha = 1;
+}
+
+// ---------- The hills ----------
+
+const at = (x, z) => [x, 0, z];
+const block = (x0, x1, z0, z1, fill) => poly([at(x0, z0), at(x1, z0), at(x1, z1), at(x0, z1)], fill);
+function drawHillHouse(b) {
+  const wall = C.walls[b.c], roof = C.roofs[b.c], H = b.floors * 10, z = b.z, a = b.x - b.w / 2, c = b.x + b.w / 2;
+  block(b.x + 7, b.x + 11, z + H + 3, z + H + 13, night ? "#5B4152" : "#A65B45");
+  block(a, c, z - 3, z + H, wall);
+  block(c - 5, c, z, z + H, shade(wall, 0.12));
+  for (let f = 0; f < b.floors; f++) for (const u of [-9, 0, 9]) {
+    const door = !f && !u, w = door ? 2.4 : 2.7, lo = z + f * 10 + (door ? 0 : 3.4), hi = z + f * 10 + 8;
+    if (!door) block(b.x + u - w - 0.7, b.x + u + w + 0.7, lo - 0.7, hi + 0.7, night ? "#A4ABC6" : "#FFFFFF");
+    block(b.x + u - w, b.x + u + w, lo, hi, door ? C.door : lit(b.i * 31 + f * 5 + u) ? C.lit : C.glass);
+  }
+  poly([at(a - 3, z + H - 1), at(c + 3, z + H - 1), at(c - 5, z + H + 10), at(a + 5, z + H + 10)], roof);
+  for (const t of [0.3, 0.6]) line([at(a - 3 + 8 * t, z + H - 1 + 11 * t), at(c + 3 - 8 * t, z + H - 1 + 11 * t)], shade(roof, 0.16), 0.5 * K);
+  line([at(a - 3, z + H - 1), at(c + 3, z + H - 1)], night ? "#9299B8" : "#FFFFFF", 0.9 * K);
+}
+function drawHillTree(x, z, s, pointed) {
+  const X = PX(x, 0), Y = (h) => PY(x, 0, z + h * s), k = s * K;
+  line([at(x, z - 1), at(x, z + 10 * s)], C.trunk, 2.4 * k);
+  if (pointed) {
+    for (const [h, w, up] of [[4, 8, 13], [11, 6.4, 11], [18, 4.5, 10]]) for (const [side, c] of [[1, C.fir[0]], [-1, C.fir[1]]]) {
+      g.beginPath(); g.moveTo(X, Y(h + up)); g.lineTo(X + side * w * k, Y(h)); g.lineTo(X, Y(h)); g.closePath(); g.fillStyle = c; g.fill();
+    }
+    return;
+  }
+  for (const [dx, h, r, c] of [[4.5, 13, 7, 0], [-4.5, 13.5, 7, 0], [0, 19, 8, 0], [-5.5, 15, 4.6, 1], [-2, 21, 5.4, 1], [2.5, 15.5, 3.6, 1]]) { g.beginPath(); g.arc(X + dx * k, Y(h), r * k, 0, 7); g.fillStyle = C.leaf[c]; g.fill(); }
+}
+function drawHillTower() {
+  const T = land(), x = T.at, z = T.base, top = z + V.hill.tower, low = top - TANK_DEPTH, R = R_CLASSIC;
+  const shine = (r) => { const gr = g.createLinearGradient(PX(x - r, 0), 0, PX(x + r, 0), 0); [[0, 0.24], [0.22, 0], [0.5, 0.16], [1, 0.8]].forEach(([p, v]) => gr.addColorStop(p, mix(C.steel[0], C.steel[2], v))); return gr; };
+  const legs = [-1, -0.42, 0.42, 1], foot = (u) => u * R * 1.05, neck = (u) => u * R * 0.93, rungs = Math.max(1, Math.round((low - z) / 34));
+  const up = (u, t) => at(x + lerp(foot(u), neck(u), t), lerp(z, low + 10, t));
+  for (let i = 0; i < rungs; i++) for (let j = 0; j < 3; j++) {
+    const t0 = i / rungs, t1 = (i + 1) / rungs;
+    line([up(legs[j], t0), up(legs[j + 1], t1)], C.leg[1], 0.6 * K); line([up(legs[j + 1], t0), up(legs[j], t1)], C.leg[1], 0.6 * K);
+    if (i) line([up(legs[j], t0), up(legs[j + 1], t0)], C.leg[1], 1 * K);
+  }
+  for (const u of legs) { line([up(u, 0), up(u, 1)], C.leg[1], 3.2 * K); line([up(u, 0), up(u, 1)], C.leg[0], 2 * K); }
+  // the central pipe, full of water
+  block(x - 4, x + 4, z, low + 2, C.leg[1]);
+  block(x - 2.4, x + 2.4, z - 10, low + 2, C.water);
+  const X = PX(x, 0), Y = (h) => PY(x, 0, h), a = R * K, seam = low + 12;
+  g.beginPath(); g.moveTo(X - a, Y(seam)); g.ellipse(X, Y(seam), a, 12.6 * K, 0, Math.PI, 0, true); g.lineTo(X + a, Y(top)); g.ellipse(X, Y(top), a, 14 * K, 0, 0, Math.PI, true); g.closePath(); g.fillStyle = shine(R); g.fill();
+  block(x - R - 3, x + R + 3, seam - 1, seam + 1, C.leg[1]);
+  for (let d = -R - 3; d <= R + 3.1; d += (R + 3) / 6) line([at(x + d, seam + 1), at(x + d, seam + 4.5)], C.leg[1], 0.6 * K);
+  line([at(x - R - 3, seam + 4.5), at(x + R + 3, seam + 4.5)], C.leg[1], 0.7 * K);
+  g.fillStyle = C.sign; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${10.5 * K}px Overpass, "Helvetica Neue", Arial, sans-serif`; g.fillText(NAME, X, Y(top - 9));
+}
+const HILL_TREES = [[8, 1, 1], [128, .9, 0], [268, 1, 1], [332, .8, 0], [396, .95, 0], [524, .9, 1], [590, 1, 0], [654, .85, 1], [718, .9, 0], [784, 1.1, 1]];
+// the level line as straight runs, broken wherever a pump or valve steps it
+function runs() {
+  const k = V.hill, x0 = -ox / K - 5, x1 = (vw - ox) / K + 5, cuts = [x0, ...[k.px, k.vx].filter((x, i) => (i ? k.held : k.lift) > 0.01).sort((a, b) => a - b), x1];
+  return cuts.slice(1).map((b, i) => ({ a: cuts[i], b, h: headAt((cuts[i] + b) / 2, k) })).filter((q) => q.b > q.a);
+}
+// where the pump and the valve sit on the pipe, and where they step the line
+const PIECES = ["pump", "valve"];
+const pieceAt = (what) => ({ x: V.hill[what === "pump" ? "px" : "vx"], get way() { return Math.sign(this.x - land().at); }, get line() { return headAt(this.x + this.way * 0.01, V.hill); } });
+function drawPiece(what, x, z, r, grip) {
+  const X = PX(x, 0), Y = PY(x, 0, z), pump = what === "pump";
+  g.beginPath(); g.arc(X, Y, r, 0, 7); g.fillStyle = pump ? (uiNight ? "#7FDB92" : "#2F8A48") : (uiNight ? "#FF9C7A" : "#C6452F"); g.fill();
+  g.strokeStyle = UI.panel; g.lineWidth = 2.5; g.stroke();
+  g.fillStyle = uiNight ? "#0B1430" : "#FFFFFF";
+  g.beginPath();
+  if (grip) { for (const s of [-1, 1]) { g.moveTo(X, Y + s * r * 0.68); g.lineTo(X + r * 0.4, Y + s * r * 0.18); g.lineTo(X - r * 0.4, Y + s * r * 0.18); g.closePath(); } }
+  else if (pump) { g.moveTo(X, Y - r * 0.58); g.lineTo(X + r * 0.52, Y + r * 0.38); g.lineTo(X - r * 0.52, Y + r * 0.38); g.closePath(); }
+  else { g.moveTo(X - r * 0.55, Y - r * 0.48); g.lineTo(X, Y); g.lineTo(X - r * 0.55, Y + r * 0.48); g.closePath(); g.moveTo(X + r * 0.55, Y - r * 0.48); g.lineTo(X, Y); g.lineTo(X + r * 0.55, Y + r * 0.48); g.closePath(); }
+  g.fill();
+}
+function drawHills() {
+  const T = land(), x0 = -ox / K - 5, x1 = (vw - ox) / K + 5, deep = (vh - oy) / -K - 5, line40 = 40 * FT_PER_PSI, line80 = 80 * FT_PER_PSI, segs = runs();
+  // far hills, and a few clouds
+  for (const [i, tint] of [[0, 0.62], [1, 0.42]]) {
+    const pts = [];
+    for (let x = x0; x <= x1 + 12; x += 12) pts.push(at(x, 120 - i * 46 + 34 * Math.sin(x / (150 - i * 40) + i * 2) + 15 * Math.sin(x / 61 + i)));
+    g.globalAlpha = 1 - tint; poly([...pts, at(x1, deep), at(x0, deep)], night ? "#2A3564" : "#9DB9CC"); g.globalAlpha = 1;
+  }
+  g.fillStyle = night ? "rgba(150,165,210,.12)" : "rgba(255,255,255,.65)";
+  for (const [cx, cz, s] of [[120, 342, 1], [430, 352, 1.2], [700, 330, 0.9]]) {
+    const x = ((cx + clock * 3 + 200) % 1200) - 200;
+    g.beginPath(); for (const [dx, dz, q] of [[-20, 0, 11], [-6, 5, 15], [11, 3, 13], [25, -1, 9]]) { const X = PX(x + dx * s, 0), Y = PY(0, 0, cz + dz * s); g.moveTo(X, Y); g.arc(X, Y, q * s * K, 0, 7); } g.fill();
+  }
+  // the ribbon where a shower gets 40 to 80 psi
+  for (const q of segs) { g.globalAlpha = night ? 0.26 : 0.34; block(q.a, q.b, q.h - line80, q.h - line40, night ? "#4FA870" : "#5DBB72"); g.globalAlpha = 0.8; g.setLineDash([6, 5]); for (const h of [q.h - line80, q.h - line40]) line([at(q.a, h), at(q.b, h)], C.good, 1.2); g.setLineDash([]); g.globalAlpha = 1; }
+  // the ground, cut open
+  const top = [at(x0, T.ground[0])];
+  for (let i = 0; i <= 400; i++) if (i * 2 > x0 && i * 2 < x1) top.push(at(i * 2, T.ground[i]));
+  top.push(at(x1, T.ground[400]));
+  if (x0 > 0) top[0] = at(x0, groundAt(x0));
+  if (x1 < 800) top[top.length - 1] = at(x1, groundAt(x1));
+  const under = (by) => [...top.map((p) => at(p[0], p[2] - by)), at(x1, deep - 40), at(x0, deep - 40)];
+  poly(under(0), C.grass); poly(under(3.5), C.soil[0]); poly(under(24), C.soil2[0]);
+  g.fillStyle = mix(C.soil[0], "#FFFFFF", 0.16);
+  for (let i = 0; i < 70; i++) { const x = -200 + (i * 0.618 % 1) * 1200; g.beginPath(); g.ellipse(PX(x, 0), PY(0, 0, groundAt(x) - 16 - (i * 13.7) % 90), (1.4 + i % 3) * K, (0.9 + i % 2 * 0.6) * K, 0, 0, 7); g.fill(); }
+  for (const [x, s, kind] of HILL_TREES) if (Math.abs(x - T.at) > 34 && T.houses.every((b) => Math.abs(b.x - x) > 20)) drawHillTree(x, groundAt(x), s, kind);
+  // the main follows the ground, and a line goes up into each house
+  const main = [];
+  for (let x = Math.min(T.at, T.houses[0].x); x <= T.houses.at(-1).x; x += 4) main.push(at(x, groundAt(x) - 12));
+  main.push(at(T.houses.at(-1).x, T.houses.at(-1).z - 12));
+  const edge = night ? "#0B1026" : "#23333C";
+  g.lineCap = g.lineJoin = "round";
+  for (const [w, c] of [[2, edge], [0, C.water]]) {
+    line(main, c, (6 + w) * K);
+    for (const b of T.houses) line([at(b.x, b.z - 12), at(b.x, b.z + 1)], c, (2.4 + w) * K);
+  }
+  const right = main.filter((p) => p[0] >= T.at), left = main.filter((p) => p[0] <= T.at).reverse();
+  for (const way of [right, left]) if (way.length > 1) chevrons(way, flows.town, false, 6 * K);
+  drawHillTower();
+  for (const b of T.houses) drawHillHouse(b);
+  // a post from each house's shower up to the line: the longer it is, the more pressure
+  for (const b of T.houses) {
+    const reach = reachNow(b), p = psiAt(reach, b.topTap), c = C[grade(p)];
+    if (p > 0) line([at(b.x, b.z + b.topTap), at(b.x, b.z + reach)], c, clamp(1.6 * K, 1.5, 4));
+    g.beginPath(); g.arc(PX(b.x, 0), PY(0, 0, b.z + b.topTap), clamp(2.4 * K, 2.5, 6), 0, 7); g.fillStyle = c; g.fill(); g.strokeStyle = UI.panel; g.lineWidth = 1.2; g.stroke();
+  }
+  const path = segs.flatMap((q) => [at(q.a, q.h), at(q.b, q.h)]);
+  line(path, `rgba(${C.sheet},.95)`, 3.5);
+  for (const what of PIECES) if (HILL[what].on) {
+    const p = pieceAt(what), z = groundAt(p.x) - 12;
+    g.setLineDash([3, 5]); line([at(p.x, z), at(p.x, p.line)], UI.ink, 1.3); g.setLineDash([]);
+    drawPiece(what, p.x, z, clamp(8 * K, 11, 18));
+    drawPiece(what, p.x, p.line, clamp(8 * K, 11, 16), true);
+  }
+  // each house's pressure, with a warning over any that's off
+  const size = clamp(11 * K, 12, 17);
+  for (const b of T.houses) {
+    const p = psiAt(reachNow(b), b.topTap), st = grade(p), x = PX(b.x, 0), y = PY(0, 0, b.z + b.h) - size * 0.75, r = clamp(8 * K, 7.5, 13);
+    g.font = `800 ${size}px Overpass, "Helvetica Neue", Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    const text = p <= 0 ? "dry" : p < 1 ? "<1" : `${Math.round(p)}`;
+    g.strokeStyle = UI.panel; g.lineWidth = 5; g.strokeText(text, x, y); g.fillStyle = UI[st]; g.fillText(text, x, y);
+    const Y = y - size * 0.6 - r * 1.7;
+    if (st !== "good") { if (b.i === HILL.house) { g.beginPath(); g.arc(x, Y, r + 4, 0, 7); g.fillStyle = UI.ink; g.fill(); } drawWarning(g, x, Y, r, st, true); }
+    else if (b.i === HILL.house) { const q = y - size * 0.7; g.beginPath(); g.moveTo(x, q); g.lineTo(x - 7, q - 11); g.lineTo(x + 7, q - 11); g.closePath(); g.fillStyle = UI.ink; g.strokeStyle = UI.panel; g.lineWidth = 2; g.stroke(); g.fill(); }
+  }
+  if (vw >= 640) {
+    // only while the spot each one names is on the screen
+    const seen = (x) => PX(x, 0) > 0 && PX(x, 0) < vw;
+    if (seen(T.at + 36)) tag(PX(T.at + 36, 0), PY(0, 0, headAt(T.at, V.hill)) - 16, "how high the water reaches", UI.ink, true);
+    if (seen(T.note)) tag(PX(T.note, 0), PY(0, 0, headAt(T.note, V.hill) - line40) + 16, "40 to 80 psi", UI.good);
+  }
+}
+// what's under a finger here: the tank, or a pump or valve on the pipe or on the line
+function gripAt(x, y) {
+  const near = (px, py, r) => Math.hypot(x - px, y - py) < r, T = land();
+  for (const what of PIECES) if (HILL[what].on) {
+    const p = pieceAt(what), X = PX(p.x, 0);
+    if (near(X, PY(0, 0, p.line), 24)) return { what, both: true };
+    if (near(X, PY(0, 0, groundAt(p.x) - 12), 24)) return { what };
+  }
+  if (Math.abs(x - PX(T.at, 0)) < 30 * K && Math.abs(y - PY(0, 0, T.base + HILL.tower - 14)) < 26 * K) return { what: "tower", from: HILL.tower - (oy - y) / K };
+  return null;
+}
+function dragGrip(grip, x, y) {
+  const X = (x - ox) / K, z = (oy - y) / K, by5 = (v, lo, hi) => clamp(Math.round(v / 5) * 5, lo, hi);
+  if (grip.what === "tower") return setHill({ tower: by5(grip.from + z, 60, 200) });
+  const p = { ...HILL[grip.what], x: clear(Math.round(X / 5) * 5) };
+  if (grip.both) {
+    const k = knobs(), into = headAt(p.x, { ...k, px: grip.what === "pump" ? p.x : k.px, vx: grip.what === "valve" ? p.x : k.vx }, grip.what);
+    p.psi = grip.what === "pump" ? by5((z - into) / FT_PER_PSI, 5, 100) : by5((z - groundAt(p.x)) / FT_PER_PSI, 20, 100);
+  }
+  setHill({ [grip.what]: p });
 }
 
 // ---------- The fire ----------
@@ -1721,6 +1982,7 @@ function draw() {
   g.clearRect(0, 0, vw, vh);
   g.lineJoin = "round"; g.lineCap = "butt";
   C = light(V.dark); night = V.dark > 0.5;
+  if (isHills()) return drawHills();
   if (isDay()) drawSun();
   if (isFire() && !V.heads) moveHeads(1);
   const x = V.flow;
@@ -1784,7 +2046,7 @@ function size() {
   cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
   // the sheet's far corner sits 133 above the slab's, and the slab's near corner 450 below
   const was = fitK;
-  fitK = Math.min((vh - 12) / 590, (vw - 8) / (vw < 640 ? 640 : 860));
+  fitK = isHills() ? Math.min((vh - 60) / 400, vw / 830) : Math.min((vh - 12) / 590, (vw - 8) / (vw < 640 ? 640 : 860));
   for (const v of [view, goal]) { v.x *= fitK / was; v.y *= fitK / was; }
   hold(goal);
   hold(view);
@@ -1799,6 +2061,12 @@ function look() {
   K = fitK * view.z;
   ox = vw / 2 - (W - D) / 2 * K + view.x;
   oy = vh / 2 - 159 * K + view.y;
+  if (isHills()) { ox = vw / 2 - 400 * K + view.x; oy = vh / 2 + 170 * K + view.y; }
+}
+// what shows the whole town
+function home() {
+  if (isHills()) { const spare = Math.max(0, vh - 56 - 400 * fitK); return { z: 1, x: 0, y: vh - 56 - spare * 0.4 - (vh / 2 + 170 * fitK) }; }
+  return { z: farthest(), x: 0, y: isTall() ? 18 * fitK : 0 };
 }
 // the tall building needs the whole town drawn a little smaller to fit
 const farthest = () => (isTall() ? 0.88 : 1);
@@ -1808,7 +2076,7 @@ function aim(now) {
     const z = Math.min(1.34, (vw - 8) / (fitK * 430)), k = fitK * z;
     Object.assign(goal, { z, x: -((vw < 640 ? 165 : 130) - 20) * k, y: -(28 - 159) * k });
     hold(goal);
-  } else Object.assign(goal, { z: 1, x: 0, y: 0 });
+  } else Object.assign(goal, home());
   if (now) { Object.assign(view, goal); look(); }
   zoomButtons();
 }
@@ -1837,11 +2105,12 @@ function panBy(dx, dy, now) {
   zoomButtons();
   wake();
 }
-function wholeTown() { Object.assign(goal, { z: farthest(), x: 0, y: isTall() ? 18 * fitK : 0 }); zoomButtons(); wake(); }
+function wholeTown() { Object.assign(goal, home()); zoomButtons(); wake(); }
 function zoomButtons() {
   $("zin").disabled = goal.z >= ZOOM_MAX;
   $("zout").disabled = goal.z <= farthest();
-  $("zall").disabled = goal.z === 1 && !goal.x && !goal.y;
+  const h = home();
+  $("zall").disabled = Math.abs(goal.z - h.z) < 0.001 && Math.abs(goal.x - h.x) < 1 && Math.abs(goal.y - h.y) < 1;
 }
 let drawnAt = 1;
 function moveView(ease) {
@@ -1856,7 +2125,7 @@ function moveView(ease) {
 
 const rc = $("room"), rg = rc.getContext("2d");
 function drawRoom() {
-  const w = rc.clientWidth, h = rc.clientHeight, tall = isTall(), b = BUILDINGS[tall ? FLATS : S.house], n = tall ? 2 : b.floors;
+  const w = rc.clientWidth, h = rc.clientHeight, tall = isTall(), b = isHills() ? land().houses[HILL.house] : BUILDINGS[tall ? FLATS : S.house], n = tall ? 2 : b.floors;
   if (!w || !h) return;
   C = UI; night = uiNight; late = false;
   const m = (minute() + (b.i * 37) % 50) % 1440, bed = isDay() && asleep(m) > 0.5, fled = isFire() && b.i === FIRES[FIRE.at].b;
@@ -2100,6 +2369,45 @@ function setTall(o) {
   plumb();
   paint();
 }
+function hillWords() {
+  const T = land(), st = T.houses.map((b) => grade(housePsi(b))), high = st.filter((x) => x === "high").length, low = st.filter((x) => x !== "high" && x !== "good").length, { pump, valve } = HILL;
+  const some = (n) => (n === 1 ? "1 house" : `${n} houses`), any = pump.on || valve.on;
+  const a = !any ? `${T.where}. The blue line is how high its water reaches, and a house's pressure is the gap up to it.`
+    : pump.on && valve.on ? "The pump lifts the line for every house beyond it, and the valve holds the line down for every house beyond it."
+    : pump.on ? "The pump lifts the line for every house beyond it." : "The valve holds the line down for every house beyond it.";
+  if (!high && !low) {
+    const ps = T.houses.map((b) => Math.round(housePsi(b)));
+    return [a, `Every house gets between ${Math.min(...ps)} and ${Math.max(...ps)} psi. This town is done${HILL.done.size === Object.keys(TOWNS).length ? ", and so are the other two" : ""}.`];
+  }
+  const says = [];
+  if (low) says.push(`${some(low)} ${low === 1 ? "is" : "are"} too high up to get 40 psi`);
+  if (high) says.push(`${low ? high : some(high)} ${high === 1 ? "is so low it gets" : "are so low they get"} over 80${low ? "" : " psi"}`);
+  const k = knobs(), idle = valve.on && groundAt(valve.x) + valve.psi * FT_PER_PSI >= headAt(valve.x, k, "valve") - 0.5;
+  return [a, `${says.join(", and ")}. ${idle ? "The valve is set higher than the water reaches there, so it does nothing. Turn it down." : any ? "Drag a piece along the pipe, or its handle on the line up and down." : T.tip}`];
+}
+function paintHills() {
+  if (land().houses.every((b) => grade(housePsi(b)) === "good")) HILL.done.add(HILL.town);
+  for (const e of $("land").children) {
+    e.setAttribute("aria-pressed", e.dataset.v === HILL.town);
+    const name = { slope: "long slope", hilltop: "hilltop", two: "two hills" }[e.dataset.v], done = HILL.done.has(e.dataset.v);
+    e.textContent = done ? `✓ ${name}` : name;
+    done ? e.setAttribute("aria-label", `${name}, done`) : e.removeAttribute("aria-label");
+  }
+  const { pump, valve } = HILL;
+  $("lifter").setAttribute("aria-pressed", pump.on); $("holder").setAttribute("aria-pressed", valve.on);
+  $("tall-by").value = HILL.tower; $("tall-by").setAttribute("aria-valuetext", `${HILL.tower} feet`); $("tallOut").textContent = `${HILL.tower} ft`;
+  for (const [what, p, text] of [["pump", pump, `adds ${pump.psi} psi`], ["valve", valve, `holds ${valve.psi} psi`]]) {
+    $(`${what}-x`).disabled = $(`${what}-by`).disabled = !p.on;
+    $(`${what}-x`).value = p.x; $(`${what}-by`).value = p.psi;
+    $(`${what}-x`).setAttribute("aria-valuetext", `${Math.abs(p.x - land().at)} feet ${p.x < land().at ? "left" : "right"} of the tower`);
+    $(`${what}-by`).setAttribute("aria-valuetext", text);
+    $(`${what}By`).textContent = !p.on ? "" : what === "pump" ? `+${p.psi} psi` : `to ${p.psi} psi`;
+  }
+  $("in-h").textContent = land().houses[HILL.house].name;
+  twoLines(...hillWords());
+}
+function setHill(o) { Object.assign(HILL, o); paint(); }
+function setTown(id) { useTown(id); V.hill = knobs(); paint(); }
 // the line about now, then the line about the whole
 function twoLines(a, b) {
   if (said === a + b) return;
@@ -2133,7 +2441,7 @@ function daySettings() {
   dayChart();
 }
 function paint() {
-  const left = wet(), b = BUILDINGS[S.house], L = surface(), k = psiAt(L, KITCHEN, left);
+  const left = wet(), b = isHills() ? land().houses[HILL.house] : BUILDINGS[S.house], L = surface(), k = psiAt(L, KITCHEN, left);
   [...$("pick").children].forEach((e) => e.setAttribute("aria-pressed", e.dataset.t === S.tower));
   for (const t of PICKS) CURVES[t].classList.toggle("on", t === S.tower);
   $("chart").append(CURVES[S.tower], CURVES.now);
@@ -2155,9 +2463,9 @@ function paint() {
     return wake();
   }
   $("house").setAttribute("aria-label", isTall() ? "Look inside the next floor down" : "Look inside the next building");
-  if (isTall() || isFire()) {
+  if (isTall() || isFire() || isHills()) {
     $("say").setAttribute("aria-live", "polite");
-    isTall() ? paintTall() : paintFire();
+    isTall() ? paintTall() : isHills() ? paintHills() : paintFire();
     save();
     return wake();
   }
@@ -2175,7 +2483,7 @@ function setTower(t) {
   S.tower = t;
   paint();
 }
-const STATIONS = ["height", "day", "fire", "tall"];
+const STATIONS = ["height", "day", "fire", "tall", "hills"];
 function show(st, focus) {
   const from = S.station;
   if (st !== S.station) { V.old = kind(); V.swap = 0; S.playing = DAYS.playing = false; }
@@ -2190,7 +2498,15 @@ function show(st, focus) {
   $("say").classList.toggle("long", st !== "height");
   $("say").classList.toggle("fire", st === "fire");
   $("night").hidden = st === "day" || st === "fire"; // these set their own light
-  if (st !== from) {
+  // the inside view would cover half a small screen here, and every house already says its pressure
+  $("stage").classList.toggle("side", st === "hills");
+  document.querySelector(".inside").hidden = st === "hills" && vw < 700;
+  cv.setAttribute("aria-label", `${st === "hills" ? "A hilly town seen from the side, with a line across it as high as the tower's water reaches." : "A small town on a slab of ground, with a water tower standing over it."} Arrow keys move around, plus and minus zoom, and 0 shows the whole town.`);
+  if (st !== from && (st === "hills" || from === "hills")) {
+    size();
+    aim(true);
+    if (!reduceMotion.matches && cv.animate) cv.animate([{ opacity: 0 }, { opacity: 1 }], 350);
+  } else if (st !== from) {
     if (st === "tall") V.floors = BUILDINGS[FLATS].floors; // it grows as you arrive
     if ((st === "tall") !== (from === "tall")) aim(reduceMotion.matches);
   }
@@ -2200,13 +2516,13 @@ function show(st, focus) {
 const SEEN = { height: true };
 // a station's first visit opens with what it's about showing: the pipes, and the sheet that tilts
 function visit(st, focus) {
-  if (!SEEN[st]) { SEEN[st] = true; S.flow = st !== "tall"; S.sheet = S.sheet || st === "tall"; if (st === "fire") { S.sheet = true; S.house = FIRES[FIRE.at].peek; } }
+  if (!SEEN[st]) { SEEN[st] = true; if (st !== "hills") { S.flow = st !== "tall"; S.sheet = S.sheet || st === "tall"; } if (st === "fire") { S.sheet = true; S.house = FIRES[FIRE.at].peek; } }
   show(st, focus);
 }
 const step = (n) => STATIONS[(STATIONS.indexOf(S.station) + n + STATIONS.length) % STATIONS.length];
 $("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) visit(b.id.slice(4)); });
 $("tabs").addEventListener("keydown", (e) => {
-  const to = { ArrowRight: step(1), ArrowLeft: step(-1), Home: "height", End: "tall" }[e.key];
+  const to = { ArrowRight: step(1), ArrowLeft: step(-1), Home: "height", End: "hills" }[e.key];
   if (!to) return;
   e.preventDefault();
   visit(to, true);
@@ -2226,6 +2542,12 @@ function setFire(o) {
 $("at").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setFire({ at: b.dataset.v }); });
 $("size").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setFire({ size: +b.dataset.v }); });
 $("floors").addEventListener("input", () => setTall({ floors: +$("floors").value }));
+$("land").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setTown(b.dataset.v); });
+$("tall-by").addEventListener("input", () => setHill({ tower: +$("tall-by").value }));
+for (const what of ["pump", "valve"]) {
+  $(`${what}-x`).addEventListener("input", () => setHill({ [what]: { ...HILL[what], x: clear(+$(`${what}-x`).value) } }));
+  $(`${what}-by`).addEventListener("input", () => setHill({ [what]: { ...HILL[what], psi: +$(`${what}-by`).value } }));
+}
 $("loop").addEventListener("change", () => setFire({ loop: $("loop").checked }));
 $("hoses").addEventListener("input", () => setFire({ hoses: +$("hoses").value }));
 // drag along the chart to move through the day
@@ -2247,13 +2569,13 @@ $("used").addEventListener("input", () => { S.playing = false; S.used = +$("used
 const ACT = {
   d: () => { if (S.station === "height" && !reduceMotion.matches) play(!S.playing); },
   s: () => { if (isDay()) { goToDay(DAYS.day + 1); paint(); } },
-  r: () => { if (isDay()) { goToDay(1); paint(); return; } if (S.station !== "height") return; S.playing = false; S.used = 0; paint(); },
-  v: () => { if (isTall() && TALL.tank) setTall({ valve: !TALL.valve }); },
-  t: () => { if (isTall()) setTall({ tank: !TALL.tank }); if (S.station === "height") setTower(PICKS[(PICKS.indexOf(S.tower) + 1) % PICKS.length]); },
-  p: () => { if (isTall() && TALL.tank) setTall({ pump: !TALL.pump }); if (!isDay() || reduceMotion.matches) return; DAYS.playing = !DAYS.playing; paint(); },
-  f: () => { S.flow = !S.flow; paint(); },
-  l: () => { S.sheet = !S.sheet; paint(); },
-  h: () => { if (isTall()) { TALL.floor = (TALL.floor + TALL.floors - 1) % TALL.floors; paint(); return; } S.house = (S.house + 1) % BUILDINGS.length; paint(); },
+  r: () => { if (isHills()) return setTown(HILL.town); if (isDay()) { goToDay(1); paint(); return; } if (S.station !== "height") return; S.playing = false; S.used = 0; paint(); },
+  v: () => { if (isHills()) setHill({ valve: { ...HILL.valve, on: !HILL.valve.on } }); if (isTall() && TALL.tank) setTall({ valve: !TALL.valve }); },
+  t: () => { if (isHills()) { const ids = Object.keys(TOWNS); setTown(ids[(ids.indexOf(HILL.town) + 1) % ids.length]); } if (isTall()) setTall({ tank: !TALL.tank }); if (S.station === "height") setTower(PICKS[(PICKS.indexOf(S.tower) + 1) % PICKS.length]); },
+  p: () => { if (isHills()) setHill({ pump: { ...HILL.pump, on: !HILL.pump.on } }); if (isTall() && TALL.tank) setTall({ pump: !TALL.pump }); if (!isDay() || reduceMotion.matches) return; DAYS.playing = !DAYS.playing; paint(); },
+  f: () => { if (isHills()) return; S.flow = !S.flow; paint(); },
+  l: () => { if (isHills()) return; S.sheet = !S.sheet; paint(); },
+  h: () => { if (isHills()) { HILL.house = (HILL.house + 1) % land().houses.length; paint(); return; } if (isTall()) { TALL.floor = (TALL.floor + TALL.floors - 1) % TALL.floors; paint(); return; } S.house = (S.house + 1) % BUILDINGS.length; paint(); },
   m: () => { if (isDay() || isFire()) return; document.documentElement.dataset.theme = uiNight ? "light" : "dark"; theme(); },
   n: () => visit(step(1)),
   b: () => visit(step(-1)),
@@ -2264,7 +2586,7 @@ const ACT = {
   "-": () => zoomAt(1 / 1.5),
   0: wholeTown,
 };
-for (const [id, k] of [["play", "d"], ["refill", "r"], ["swap", "t"], ["run", "p"], ["skip", "s"], ["open", "o"], ["again", "r"], ["house", "h"], ["roof", "t"], ["boost", "p"], ["valve", "v"], ["night", "m"], ["about", "a"]]) $(id).addEventListener("click", ACT[k]);
+for (const [id, k] of [["play", "d"], ["refill", "r"], ["swap", "t"], ["run", "p"], ["skip", "s"], ["open", "o"], ["again", "r"], ["house", "h"], ["lifter", "p"], ["holder", "v"], ["undo", "r"], ["roof", "t"], ["boost", "p"], ["valve", "v"], ["night", "m"], ["about", "a"]]) $(id).addEventListener("click", ACT[k]);
 document.querySelectorAll(".btn.flow").forEach((b) => b.addEventListener("click", ACT.f));
 document.querySelectorAll(".btn.sheet").forEach((b) => b.addEventListener("click", ACT.l));
 $("info").addEventListener("click", (e) => { if (e.target === $("info")) $("info").close(); });
@@ -2288,18 +2610,22 @@ cv.addEventListener("pointerdown", (e) => {
   if (e.button) return;
   cv.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, spot(e));
-  down = fingers.size === 1 ? { at: spot(e), moved: false } : null;
+  down = fingers.size === 1 ? { at: spot(e), moved: false, grip: isHills() ? gripAt(...spot(e)) : null } : null;
   pinch = fingers.size === 2 ? spread() : null;
 });
 cv.addEventListener("pointermove", (e) => {
   const was = fingers.get(e.pointerId);
-  if (!was) return;
+  if (!was) {
+    cv.style.cursor = isHills() && gripAt(...spot(e)) ? "move" : "";
+    return;
+  }
   const at = spot(e);
   if (down && !down.moved) {
     if (Math.hypot(at[0] - down.at[0], at[1] - down.at[1]) < 6) return;
     down.moved = true;
   }
   fingers.set(e.pointerId, at);
+  if (down && down.grip) return dragGrip(down.grip, ...at);
   if (pinch && fingers.size === 2) {
     const now = spread();
     panBy(now.x - pinch.x, now.y - pinch.y, true);
@@ -2313,6 +2639,12 @@ function lift(e) {
   pinch = null;
   if (e.type === "pointerup" && down && !down.moved) {
     const [x, y] = down.at;
+    if (isHills()) {
+      const b = land().houses.find((b) => Math.abs(x - PX(b.x, 0)) < Math.max(18 * K, 14) && y < PY(0, 0, b.z - 6) && y > PY(0, 0, b.z + b.h) - 50);
+      if (b && !down.grip) { HILL.house = b.i; paint(); }
+      down = null;
+      return wake();
+    }
     if (isTall()) {
       // which floor, on whichever side was tapped
       const { a, c, e, f } = cut(), u = (x - ox) / K, left = u < c - f, bx = left ? u + f : c, by = left ? f : c - u;
@@ -2374,6 +2706,14 @@ function save() {
     if (TALL.valve) p.set("valve", 1);
     if (TALL.floor !== TALL.floors - 1) p.set("floor", TALL.floor + 1);
   }
+  if (isHills()) {
+    p.set("station", "hills");
+    p.set("town", HILL.town);
+    p.set("height", HILL.tower);
+    if (HILL.pump.on) p.set("lift", `${HILL.pump.x},${HILL.pump.psi}`);
+    if (HILL.valve.on) p.set("hold", `${HILL.valve.x},${HILL.valve.psi}`);
+    if (HILL.house) p.set("home", HILL.house);
+  }
   if (S.tower !== "classic") p.set("tower", S.tower);
   if (S.used) p.set("used", Math.round(S.used));
   if (S.flow) p.set("flow", 1);
@@ -2395,6 +2735,13 @@ function load() {
   FIRE.hoses = num("hoses", 0, 2000, 50, 0);
   if ([6, 8, 12].includes(+p.get("main"))) FIRE.size = +p.get("main");
   FIRE.loop = p.get("loop") === "1";
+  useTown(Object.hasOwn(TOWNS, p.get("town") || "") ? p.get("town") : "slope");
+  HILL.tower = num("height", 60, 200, 5, HILL.tower);
+  HILL.house = num("home", 0, land().houses.length - 1, 1, 0);
+  for (const [what, key, lo] of [["pump", "lift", 5], ["valve", "hold", 20]]) {
+    const [x, psi] = (p.get(key) || "").split(",").map(Number);
+    if (isFinite(x) && isFinite(psi)) HILL[what] = { on: true, x: clear(Math.round(x / 5) * 5), psi: clamp(Math.round(psi / 5) * 5, lo, 100) };
+  }
   TALL.floors = num("floors", 2, 24, 1, TALL.floors);
   TALL.tank = p.get("roof") === "1"; TALL.pump = p.get("boost") === "1"; TALL.valve = p.get("valve") === "1";
   TALL.floor = num("floor", 1, TALL.floors, 1, TALL.floors) - 1;
@@ -2444,6 +2791,7 @@ function frame(now) {
   moveView(still ? 1 : 1 - Math.exp(-dt * 14));
   setLight(ease);
   if (isTall()) moveTall(ease, dt);
+  if (isHills()) moveHills(ease);
   if (isFire()) {
     moveHeads(ease);
     const slow = still ? 1 : 1 - Math.exp(-dt * 2.2), left = clamp(1 - FIRE.got / FIRES[FIRE.at].need, 0, 1);
@@ -2474,7 +2822,7 @@ function wake() { if (!raf) raf = requestAnimationFrame(frame); }
 function motion() { $("play").hidden = $("run").hidden = reduceMotion.matches; if (reduceMotion.matches) S.playing = DAYS.playing = false; last = 0; wake(); }
 reduceMotion.addEventListener("change", motion);
 document.addEventListener("visibilitychange", () => { last = 0; });
-new ResizeObserver(() => { size(); wake(); }).observe($("stage"));
+new ResizeObserver(() => { const whole = $("zall").disabled; size(); if (whole) aim(true); document.querySelector(".inside").hidden = isHills() && vw < 700; wake(); }).observe($("stage"));
 // the lettering on the tank waits for its font
 if (document.fonts) document.fonts.load("900 20px Overpass").then(() => { sprites.clear(); wake(); }, () => {});
 
@@ -2490,6 +2838,7 @@ hydrate();
 moveHeads(1);
 plumb();
 moveTall(1, 0);
+moveHills(1);
 V.hose = FIRE.got;
 V.burn = FIRE.got >= FIRES[FIRE.at].need ? 0 : 1;
 V.dark = isDay() ? darkness(minute()) : isFire() ? darkness(EVENING) : +uiNight;
