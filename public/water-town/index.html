@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Water Town — The Cabinet of Curios</title>
-<meta name="description" content="A little town and its water tower. Swap the tower for a tall column or a squat tank, then run the town through a day and watch water climb back up into the tank at night.">
+<meta name="description" content="A little town and its water tower. Drain the tank, run the town through a day, put out a fire, build higher than the tower, and keep a hilly town's showers strong.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚰</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -170,7 +170,14 @@ h1 { margin: 0; color: var(--ink); font: 900 1.35rem/1 var(--text); padding-top:
 
 dialog { width: min(36rem, 100vw - 1.5rem); max-height: 86dvh; color: var(--ink); background: var(--panel); border: 1px solid var(--edge); border-radius: 14px; padding: 1.2rem 1.3rem; }
 dialog::backdrop { background: rgba(5, 12, 26, .5); }
-dialog h2 { margin: 0 0 .5rem; font: 900 1.3rem/1.2 var(--text); }
+dialog { padding-top: 0; }
+dialog header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.3rem .6rem; padding: .8rem 1.3rem .5rem; background: var(--panel); border-bottom: 1px solid var(--edge); }
+dialog h2 { margin: 0; font: 900 1.3rem/1.2 var(--text); }
+dialog h3 { margin: 1.2rem 0 .4rem; font: 700 1.1rem/1.25 var(--text); }
+dialog ul { margin: 0 0 .8rem; padding-left: 1.2rem; }
+dialog li { margin: 0 0 .55rem; }
+dialog a { color: var(--accent); }
+dialog .sources { font-size: .93rem; overflow-wrap: anywhere; }
 dialog p { margin: 0 0 .8rem; }
 
 @media (max-width: 1080px) {
@@ -215,7 +222,7 @@ dialog p { margin: 0 0 .8rem; }
   .pick button { min-width: 0; grid-template-columns: auto auto; align-items: center; justify-content: center; }
   .pick svg { width: 26px; height: 26px; }
   .back .long, #swap { display: none; }
-  .back .short { display: inline; }
+  .back .short { display: inline; font-size: 1.3rem; padding: 0 .4rem 0 0; }
   .acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
   .btn { padding: .2rem .3rem; font-size: .88rem; }
   .drain svg { height: 34px; }
@@ -237,7 +244,7 @@ dialog p { margin: 0 0 .8rem; }
   #swap, .drain .key { display: none; }
   .tabs button { min-height: 36px; padding: .2rem .6rem 0; }
   .back .long { display: none; }
-  .back .short { display: inline; }
+  .back .short { display: inline; font-size: 1.3rem; padding: 0 .4rem 0 0; }
   .choose { grid-template-columns: minmax(0, 1fr); }
   .choose .lbl, #p-fire .long-way { display: none; }
   .seg button { padding: .15rem .3rem 0; font-size: .84rem; }
@@ -259,6 +266,8 @@ dialog p { margin: 0 0 .8rem; }
   .inside canvas { height: 90px; }
   kbd { display: none; }
 }
+/* small screens drop the key hints from buttons, but About's sentences need theirs */
+dialog kbd { display: inline-block; margin: 0 .1em; line-height: 1.3; }
 </style>
 <script>
   // Count the page once someone moves a pointer, touches, wheels, or types.
@@ -286,7 +295,7 @@ dialog p { margin: 0 0 .8rem; }
 <body>
 <div class="app">
   <header class="bar">
-    <a class="back" href="/"><span class="long">The Cabinet of Curios</span><span class="short">Cabinet</span></a>
+    <a class="back" href="/" aria-label="The Cabinet of Curios"><span class="long">The Cabinet of Curios</span><span class="short" aria-hidden="true">←</span></a>
     <h1>Water Town</h1>
     <span class="gap"></span>
     <div class="tabs" id="tabs" role="tablist" aria-label="Stations">
@@ -297,6 +306,7 @@ dialog p { margin: 0 0 .8rem; }
       <button type="button" role="tab" id="tab-hills" aria-controls="p-hills">5. Hills</button>
     </div>
     <span class="gap"></span>
+    <button class="btn small" id="units" type="button" aria-keyshortcuts="U"><span id="unitsOut"></span><kbd>U</kbd></button>
     <button class="btn small" id="night" type="button" aria-pressed="false" aria-label="Moonlight" aria-keyshortcuts="M">Moon<kbd>M</kbd></button>
     <button class="btn small" id="about" type="button" aria-keyshortcuts="A">About<kbd>A</kbd></button>
   </header>
@@ -305,10 +315,10 @@ dialog p { margin: 0 0 .8rem; }
     <canvas id="town" tabindex="0" role="application" aria-roledescription="map" aria-label="A small town on a slab of ground, with a water tower standing over it. Arrow keys move around, plus and minus zoom, and 0 shows the whole town."></canvas>
     <p class="clock" id="clock" hidden><b id="clockOut"></b><span id="tankOut2"></span></p>
     <section class="key-box" id="key" aria-labelledby="key-h" hidden>
-      <h2 id="key-h">Buildings below 40 psi</h2>
-      <p data-st="high" hidden><canvas width="66" height="66" aria-hidden="true"></canvas><span>too strong<span class="range">, over 80</span></span><b></b></p>
-      <p data-st="weak"><canvas width="66" height="66" aria-hidden="true"></canvas><span>weak<span class="range">, 20 to 39 psi</span></span><b></b></p>
-      <p data-st="low"><canvas width="66" height="66" aria-hidden="true"></canvas><span>very weak<span class="range">, under 20</span></span><b></b></p>
+      <h2 id="key-h"></h2>
+      <p data-st="high" hidden><canvas width="66" height="66" aria-hidden="true"></canvas><span>too strong<span class="range">, over <span class="q" data-q="v:80">80</span></span></span><b></b></p>
+      <p data-st="weak"><canvas width="66" height="66" aria-hidden="true"></canvas><span>weak<span class="range">, <span class="q" data-q="range:20,39">20 to 39 psi</span></span></span><b></b></p>
+      <p data-st="low"><canvas width="66" height="66" aria-hidden="true"></canvas><span>very weak<span class="range">, under <span class="q" data-q="v:20">20</span></span></span><b></b></p>
       <p data-st="dry"><canvas width="66" height="66" aria-hidden="true"></canvas><span>dry</span><b></b></p>
     </section>
     <div class="zoom" role="group" aria-label="Zoom">
@@ -331,7 +341,7 @@ dialog p { margin: 0 0 .8rem; }
       <button type="button" data-t="squat"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="f" d="M3 30Q20 24 37 30V38H3Z"/></svg>Squat</button>
     </div>
     <div class="drain">
-      <div class="top"><label for="used">Drain the tank <span class="key">(dashed line: 40 psi)</span></label><span>kitchen tap <b id="psiOut"></b>, <b id="leftOut"></b> left</span></div>
+      <div class="top"><label for="used">Drain the tank <span class="key">(dashed line: <span class="q" data-q="p:40">40 psi</span>)</span></label><span>kitchen tap <b id="psiOut"></b>, <b id="leftOut"></b> left</span></div>
       <svg id="chart" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"></svg>
       <input id="used" type="range" min="0" max="500000" step="5000" value="0">
     </div>
@@ -371,12 +381,12 @@ dialog p { margin: 0 0 .8rem; }
       </div>
       <span class="lbl" id="size-l">Mains</span>
       <div class="seg" id="size" role="group" aria-labelledby="size-l">
-        <button type="button" data-v="6">6 inch</button><button type="button" data-v="8">8 inch</button><button type="button" data-v="12">12 inch</button>
+        <button type="button" data-v="6"><span class="q" data-q="pipe:6">6 inch</span></button><button type="button" data-v="8"><span class="q" data-q="pipe:8">8 inch</span></button><button type="button" data-v="12"><span class="q" data-q="pipe:12">12 inch</span></button>
       </div>
       <label class="check"><input id="loop" type="checkbox"> Join the dead ends into loops</label>
     </div>
     <div class="drain">
-      <div class="top"><span>pressure<span class="long-way"> from the</span> tower to<span class="long-way"> the</span> hydrant</span><span class="key">(dashed red: 20 psi)</span><span>at the hydrant <b id="hydOut"></b></span></div>
+      <div class="top"><span>pressure<span class="long-way"> from the</span> tower to<span class="long-way"> the</span> hydrant</span><span class="key">(dashed red: <span class="q" data-q="p:20">20 psi</span>)</span><span>at the hydrant <b id="hydOut"></b></span></div>
       <svg id="line" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"></svg>
       <input id="hoses" type="range" min="0" max="2000" step="50" aria-label="Water for the hoses">
       <div class="top"><span>hoses <b id="hoseOut"></b></span><span>this fire takes <b id="needOut"></b></span></div>
@@ -394,7 +404,7 @@ dialog p { margin: 0 0 .8rem; }
       <button class="btn" id="valve" type="button" aria-pressed="false" aria-keyshortcuts="V"><span>Valve<span class="long-way"> for the low floors</span></span><kbd>V</kbd></button>
     </div>
     <div class="drain">
-      <div class="top"><span>shower pressure, floor by floor</span><span class="key">(green band: 40 to 80 psi)</span><span><b id="spanOut"></b></span></div>
+      <div class="top"><span>shower pressure, floor by floor</span><span class="key">(green band: <span class="q" data-q="range:40,80">40 to 80 psi</span>)</span><span><b id="spanOut"></b></span></div>
       <svg id="floor-chart" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"></svg>
       <input id="floors" type="range" min="2" max="24" step="1" aria-label="Floors">
       <div class="top"><span>drag to build it taller</span><span><b id="floorsOut"></b></span></div>
@@ -428,16 +438,78 @@ dialog p { margin: 0 0 .8rem; }
 </div>
 
 <dialog id="info" aria-labelledby="info-h">
-  <h2 id="info-h">About this town</h2>
-  <p><b>Pressure at a tap depends only on how far the water's surface is above it.</b> Every 2.31 feet adds 1 pound per square inch, or psi. A shower feels weak below about 40 psi.</p>
-  <p><b>1. Height.</b> Three tanks hold the same 500,000 gallons. What differs is how high the water sits. Drain them and watch the showers and sprinklers. The dashed line on the chart marks 40 psi.</p>
-  <p><b>2. A day.</b> Pumps work best at a steady rate, and a town never uses water at a steady rate. The tower sits between the two. When the pumps send more than the town uses, the extra climbs the central pipe into the tank. In the morning rush the water turns around and comes back down. Set how hard the pumps run and how much the tank holds, then play the day. If the tank runs out, the pumps still push, but the pressure sags until the taps draw only what the pumps send, and the highest taps lose theirs first. The chart marks those hours in red. Day 1 starts at midnight with a full tank, and changing the pumps or the tank starts over. If the pumps fall short of a day's water, a big tank can hide it for a while. <b>Skip a day</b> to see how long it lasts.</p>
-  <p><b>3. Fire.</b> Water loses pressure to friction as it moves through a pipe, and doubling the flow costs nearly four times as much. With the hydrant shut the level sheet lies almost flat. Open it, and the sheet tilts down toward the fire. A town tries to keep at least 20 psi in its mains even then. Wider mains lose far less. Joining the dead ends lets water reach the hydrant from more than one side.</p>
-  <p><b>4. Tall.</b> Water from the street climbs only as high as the water in the town's tower. Above that, a building needs its own tower: a pump lifts water to a tank on the roof, and gravity feeds the floors below. Now the floors just under the tank are too close to it, and the lowest floors are too far below. A small pump helps the top floors. A valve holds the pressure down for the low ones. Plumbing codes call for one where pressure is over 80 psi. Tap a floor to look inside it. Many real buildings let the street serve their lowest floors and pump only for the rest.</p>
-  <p><b>5. Hills.</b> Here the town is seen from the side. The blue line is how high the tower's water reaches, and a house's pressure is the gap from its shower up to the line. The green ribbon hangs 40 to 80 psi below the line, so a house standing in it is fine. A house on a hill can stand above it, and a house in a valley can sit below it. Raising or lowering the tower moves the line for everyone. A pump lifts it for every house beyond, and a valve holds it down for every house beyond. Drag them along the pipe, or drag the round handles on the line up and down. You can drag the tank too.</p>
-  <p><b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure. A drop over a building warns that its highest tap is below 40 psi: partly full for weak, nearly empty for very weak, and struck through for dry. Tap a building to look inside it. Drag to move around, and scroll or pinch to zoom, or press <kbd>+</kbd>, <kbd>-</kbd>, and <kbd>0</kbd> for the whole town. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
-  <p>Heights are to scale. The streets are shorter than real ones, and the pumps serve a town of 1,000,000 gallons a day, far more houses than fit here. Only Fire counts friction in the pipes. There, each foot of street stands for 10 feet of pipe, and the buildings you see use 300 gallons a minute.</p>
-  <form method="dialog"><button class="btn">Close</button></form>
+  <header><h2 id="info-h">About this town</h2><form method="dialog"><button class="btn small">Close</button></form></header>
+  <!-- md: text.md#intro -->
+  <p><b>Pressure at a tap depends only on how far the water's surface is above it.</b> Every <span class="q" data-q="step">2.31 feet adds 1 pound per square inch, or psi</span>. A shower feels weak below about <span class="q" data-q="p:40">40 psi</span>.</p>
+  <!-- /md -->
+  <section data-for="height">
+    <h3>1. Height</h3>
+    <!-- md: text.md#station-1 -->
+    <p>Three tanks hold the same <span class="q" data-q="gallons:500000">500,000 gallons</span>. What differs is how high the water sits. Drain them and watch the showers and sprinklers. The dashed line on the chart marks <span class="q" data-q="p:40">40 psi</span>.</p>
+    <!-- /md -->
+  </section>
+  <section data-for="day">
+    <h3>2. A day</h3>
+    <!-- md: text.md#station-2 -->
+    <p>Pumps work best at a steady rate, and a town never uses water at a steady rate. <b>The tower sits between the two.</b> When the pumps send more than the town uses, the extra climbs the central pipe into the tank. In the morning rush the water turns around and comes back down.</p>
+    <p>Set how hard the pumps run and how much the tank holds, then play the day. If the tank runs out, the pumps still push, but the pressure sags until the taps draw only what the pumps send, and the highest taps lose theirs first. The chart marks those hours in red.</p>
+    <p>Day 1 starts at midnight with a full tank, and changing the pumps or the tank starts over. If the pumps fall short of a day's water, a big tank can hide it for a while. <b>Skip a day</b> to see how long it lasts.</p>
+    <!-- /md -->
+  </section>
+  <section data-for="fire">
+    <h3>3. Fire</h3>
+    <!-- md: text.md#station-3 -->
+    <p>Water loses pressure to friction as it moves through a pipe, and <b>doubling the flow costs nearly four times as much</b>. With the hydrant shut the level sheet lies almost flat. Open it, and the sheet tilts down toward the fire. A town tries to keep at least <span class="q" data-q="p:20">20 psi</span> in its mains even then.</p>
+    <p>Wider mains lose far less. Joining the dead ends lets water reach the hydrant from more than one side.</p>
+    <!-- /md -->
+  </section>
+  <section data-for="tall">
+    <h3>4. Tall</h3>
+    <!-- md: text.md#station-4 -->
+    <p>Water from the street climbs only as high as the water in the town's tower. Above that, <b>a building needs its own tower</b>: a pump lifts water to a tank on the roof, and gravity feeds the floors below. Now the floors just under the tank are too close to it, and the lowest floors are too far below.</p>
+    <p>A small pump helps the top floors. A valve holds the pressure down for the low ones, and plumbing codes call for one where pressure is over <span class="q" data-q="p:80">80 psi</span>. Tap a floor to look inside it. Many real buildings let the street serve their lowest floors and pump only for the rest.</p>
+    <!-- /md -->
+  </section>
+  <section data-for="hills">
+    <h3>5. Hills</h3>
+    <!-- md: text.md#station-5 -->
+    <p>Here the town is seen from the side. <b>The blue line is how high the tower's water reaches</b>, and a house's pressure is the gap from its shower up to the line. Engineers call it the hydraulic grade line. The green ribbon hangs <span class="q" data-q="range:40,80">40 to 80 psi</span> below it, so a house standing in the ribbon is fine. A house on a hill can stand above it, and a house in a valley can sit below it.</p>
+    <p>Raising or lowering the tower moves the line for everyone. A pump lifts it for every house beyond, and a valve holds it down for every house beyond. Drag them along the pipe, or drag the round handles on the line up and down. You can drag the tank too.</p>
+    <!-- /md -->
+  </section>
+  <!-- md: text.md#controls -->
+  <p><b>Look around.</b> Drag to move, and scroll or pinch to zoom, or press <kbd>+</kbd>, <kbd>-</kbd>, and <kbd>0</kbd> for the whole town. Tap a building to look inside it. <kbd>N</kbd> and <kbd>B</kbd> step through the stations, and <kbd>U</kbd> switches between psi and metric. The link in the address bar keeps your station and its settings.</p>
+  <p class="town-only"><b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure.</p>
+  <p><b>The drops are warnings.</b> A drop is partly full for weak pressure, nearly empty for very weak, struck through for dry, and purple for too strong.</p>
+  <!-- /md -->
+  <section class="notes" aria-labelledby="notice-h">
+    <h3 id="notice-h">Things to notice</h3>
+    <!-- md: text.md#notes -->
+    <ul>
+      <li><b>The shape of a tank doesn't change the pressure.</b> Only the height of the water does. In Height, the tower and the column start at the same pressure because they're filled to the same level. It surprises people often enough to have a name: the hydrostatic paradox.</li>
+      <li><b>The legs are what you pay for.</b> Most of the water in a tall column only holds up the water above it. A tank on legs keeps all of its water high enough to use, so the pressure barely changes as it drains.</li>
+      <li><b>A tower is mostly a timer.</b> It lets the pumps run at the town's average rate while the town draws at its peak. With a big enough tank, the pumps can do their work at night, when electricity often costs less.</li>
+      <li><b>The pressure floor is for firefighters.</b> Most states set <span class="q" data-q="p:20">20 psi</span> as the least a main may hold, so a fire engine hooked to a hydrant still gets water.</li>
+      <li><b>A full tank isn't the goal.</b> Water that sits too long uses up its chlorine, and microbes can start to grow. The EPA's advice for keeping water fresh includes sizing tanks to their towns and managing how they fill and drain.</li>
+      <li><b>Good pressure fits in <span class="q" data-q="feet:92">92 feet</span> of height.</b> That's all the room there is between <span class="q" data-q="range:40,80">40 and 80 psi</span>. A tall building or a steep town covers more than that, so it has to be split into zones, each with a pump, a valve, or a tank of its own.</li>
+      <li><b>A hill is a tower you don't have to build.</b> A reservoir on high ground works the same way. Towers go up where the land is flat.</li>
+      <li><b>Roof tanks are made of wood.</b> A new tank leaks until it's filled, then the wood swells and seals itself. The wood is left unpainted and untreated so it can't taint the water.</li>
+    </ul>
+    <!-- /md -->
+  </section>
+  <section class="sources" aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources</h3>
+    <!-- md: text.md#sources -->
+    <ul>
+      <li>US Environmental Protection Agency, <a href="https://www.epa.gov/system/files/documents/2021-12/ds-toolbox-fact-sheets_pressure-management.pdf"><i>Protecting Water Quality Through Distribution System Pressure Management</i></a>, EPA 815-F-21-005 (October 2021). The 20 psi floor most states set, and why.</li>
+      <li>US Environmental Protection Agency, <a href="https://www.epa.gov/system/files/documents/2022-04/ds-toolbox-fact-sheets_water-age-mgt_final-508_revised.pdf"><i>Protecting Water Quality Through Water Age Management</i></a>, EPA 815-F-22-002 (April 2022). Chlorine lost to stale water, and right-sizing and cycling tanks.</li>
+      <li>International Code Council, <i>International Plumbing Code</i>, section 604.8, <a href="https://up.codes/s/water-pressure-reducing-valve-or-regulator">“Water pressure-reducing valve or regulator”</a>: a valve is required where the static pressure supplied exceeds 80 psi.</li>
+      <li>Sean Joseph, <a href="https://www.amny.com/real-estate/city-living/water-towers-nyc-s-misunderstood-icons-1.6982696">“Water towers: NYC's misunderstood icons”</a>, <i>amNY</i> (April 7, 2009). Roof tanks on buildings over six stories, and wood that swells watertight and is left untreated.</li>
+      <li>Thomas M. Walski and others, <i>Advanced Water Distribution Modeling and Management</i> (Haestad Press, 2003). The Hazen-Williams formula Fire uses for friction in the mains, with a roughness coefficient of 120.</li>
+    </ul>
+    <p><b>What's made up.</b> The town, the shape of its day, the water each fire needs, and the settings of the pumps and valves are made up for this page. The <span class="q" data-q="p:40">40 psi</span> line for a weak shower is a rule of thumb. Heights are to scale, but the streets are shorter than real ones, and the pumps in A day serve a town of <span class="q" data-q="gallons:1000000">1,000,000 gallons</span> a day, far more houses than fit here. Only Fire counts friction. There, each foot of street stands for 10 feet of pipe, and the buildings you see use <span class="q" data-q="rate:300">300 gallons a minute</span>.</p>
+    <!-- /md -->
+  </section>
 </dialog>
 
 <script>
@@ -488,9 +560,28 @@ const psiAt = (level, tapHeight, left = 1) => (left > 0 ? Math.max(0, (level - t
 const KITCHEN = 3;
 const tapHeight = (floor) => (floor === 0 ? KITCHEN : floor * 10 + 5.5);
 const grade = (p) => (p <= 0 ? "dry" : Math.round(p) < 20 ? "low" : Math.round(p) < 40 ? "weak" : Math.round(p) > 80 ? "high" : "good");
-const gallons = (n) => comma(n < 1000 ? n : Math.round(n / 1000) * 1000);
 const comma = (n) => Math.round(n).toLocaleString("en-US");
-const psiText = (p) => (p <= 0 ? "dry" : p < 1 ? "under 1 psi" : `${Math.round(p)} psi`);
+// everything is worked out in feet, psi, and gallons, and turned metric only when it's written.
+// Pressure rounds to a whole psi first, so a tap that counts as 40 psi never reads as less than 40 psi's worth of kilopascals.
+let metric = false;
+const three = (n) => { const u = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 2); return comma(Math.round(n / u) * u); };
+const U = {
+  v: (psi) => (metric ? Math.round(Math.round(psi) * 6.89476) : Math.round(psi)),
+  p: (psi) => `${U.v(psi)} ${metric ? "kPa" : "psi"}`,
+  range: (a, b, and = "to") => `${U.v(a)} ${and} ${U.p(b)}`,
+  n: (ft) => Math.round(metric ? ft * 0.3048 : ft),
+  ft: (ft) => `${U.n(ft)} ${metric ? "m" : "ft"}`,
+  feet: (ft) => `${U.n(ft)} ${metric ? "meters" : "feet"}`,
+  gal: (n) => (metric ? `${three(n * 0.00378541)} m³` : `${comma(n < 1000 ? n : Math.round(n / 1000) * 1000)} gal`),
+  gallons: (n) => (metric ? `${three(n * 0.00378541)} cubic meters` : `${comma(n < 1000 ? n : Math.round(n / 1000) * 1000)} gallons`),
+  flow: (q) => (metric ? comma(q * 0.0630902) : comma(q)),
+  gpm: (q) => (metric ? `${U.flow(q)} L/s` : `${comma(Math.round(q / 10) * 10)} gpm`),
+  rate: (q) => `${U.flow(q)} ${metric ? "liters a second" : "gallons a minute"}`,
+  pipe: (inches) => (metric ? `${{ 6: 150, 8: 200, 12: 300 }[inches]} mm` : `${inches} inch`),
+  step: () => (metric ? "10 meters adds about 98 kilopascals, or kPa" : "2.31 feet adds 1 pound per square inch, or psi"),
+  floor: () => (metric ? "Every floor up is 3 meters closer to the height of the tower's water, and that costs 30 kPa." : "Every floor up is 10 feet closer to the height of the tower's water, and that costs 4 psi."),
+};
+const psiText = (p) => (p <= 0 ? "dry" : p < 1 ? `under ${U.p(1)}` : U.p(p));
 
 const S = { station: "height", tower: "classic", used: 0, playing: false, flow: false, sheet: false, house: 0 };
 
@@ -1262,7 +1353,7 @@ function drawFloorLabels() {
   for (let i = n - 1; i >= 0; i--) {
     if ((n - 1 - i) % every && i !== TALL.floor) continue;
     if (i !== TALL.floor && Math.abs(i - TALL.floor) < every && (n - 1 - TALL.floor) % every) continue;
-    const p = psiAt(V.reach[i] ?? FULL, showerAt(i)), x = PX(a, f) - 6, y = PY(a, f, i * 10 + 4.5), text = p <= 0 ? "dry" : p < 1 ? "<1" : `${Math.round(p)}`;
+    const p = psiAt(V.reach[i] ?? FULL, showerAt(i)), x = PX(a, f) - 6, y = PY(a, f, i * 10 + 4.5), text = p <= 0 ? "dry" : p < 1 ? `<${U.v(1)}` : `${U.v(p)}`;
     g.strokeStyle = UI.panel; g.lineWidth = 4; g.strokeText(text, x, y);
     g.fillStyle = UI[grade(p)]; g.fillText(text, x, y);
   }
@@ -1549,7 +1640,7 @@ function drawPipes(a) {
   }
   g.globalAlpha = 1;
 }
-const gpm = (q) => `${comma(Math.round(q / 10) * 10)} gpm`;
+const gpm = (q) => U.gpm(q);
 // what the pumps and the tank are doing, written beside them
 function drawFlowTags(a) {
   if (!isDay()) return;
@@ -1619,11 +1710,11 @@ function drawSheet(a) {
   if (fire) {
     const F = FIRES[FIRE.at], [x, y] = F.joint.split(",").map(Number), z = Math.max(0, V.heads[F.joint]);
     line([[x, y, 0], [x, y, z]], UI.ink, 2);
-    sheetTag = [PX(x, y), PY(x, y, z) - 14, `water reaches ${Math.round(z)} ft`, UI.ink];
+    sheetTag = [PX(x, y), PY(x, y, z) - 14, `water reaches ${U.ft(z)}`, UI.ink];
   } else if (isTall()) {
     const { c, e } = cut();
-    sheetTag = [PX(c, e) + 10, PY(c, e, L), `town water ${Math.round(L)} ft`, UI.ink, true];
-  } else sheetTag = [PX(X, m + 40), PY(X, m + 40, L), `water level ${Math.round(L)} ft`, UI.ink]; // at the near right corner
+    sheetTag = [PX(c, e) + 10, PY(c, e, L), `town water ${U.ft(L)}`, UI.ink, true];
+  } else sheetTag = [PX(X, m + 40), PY(X, m + 40, L), `water level ${U.ft(L)}`, UI.ink]; // at the near right corner
   g.globalAlpha = 1;
 }
 function tag(x, y, text, color, start) {
@@ -1676,7 +1767,7 @@ function paintKey() {
   if (isTall()) TALL.heads.forEach((_, i) => n[grade(floorPsi(i))]++);
   else for (const b of houses()) if (!isFire() || b.i !== FIRES[FIRE.at].b) n[grade(psiAt(reachSet(b), b.topTap, wet()))]++;
   $("key").hidden = !(n.weak + n.low + n.dry + n.high);
-  $("key-h").textContent = isTall() ? "Floors outside 40 to 80 psi" : isHills() ? "Houses outside 40 to 80 psi" : "Buildings below 40 psi";
+  $("key-h").textContent = isTall() ? `Floors outside ${U.range(40, 80)}` : isHills() ? `Houses outside ${U.range(40, 80)}` : `Buildings below ${U.p(40)}`;
   $("key").querySelector("[data-st=high]").hidden = !isTall() && !isHills();
   for (const p of $("key").querySelectorAll("p")) {
     const st = p.dataset.st, b = p.querySelector("b"), was = b.textContent;
@@ -1834,7 +1925,7 @@ function drawHills() {
   for (const b of T.houses) {
     const p = psiAt(reachNow(b), b.topTap), st = grade(p), x = PX(b.x, 0), y = PY(0, 0, b.z + b.h) - size * 0.75, r = clamp(8 * K, 7.5, 13);
     g.font = `800 ${size}px Overpass, "Helvetica Neue", Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-    const text = p <= 0 ? "dry" : p < 1 ? "<1" : `${Math.round(p)}`;
+    const text = p <= 0 ? "dry" : p < 1 ? `<${U.v(1)}` : `${U.v(p)}`;
     g.strokeStyle = UI.panel; g.lineWidth = 5; g.strokeText(text, x, y); g.fillStyle = UI[st]; g.fillText(text, x, y);
     const Y = y - size * 0.6 - r * 1.7;
     if (st !== "good") { if (b.i === HILL.house) { g.beginPath(); g.arc(x, Y, r + 4, 0, 7); g.fillStyle = UI.ink; g.fill(); } drawWarning(g, x, Y, r, st, true); }
@@ -1844,7 +1935,7 @@ function drawHills() {
     // only while the spot each one names is on the screen
     const seen = (x) => PX(x, 0) > 0 && PX(x, 0) < vw;
     if (seen(T.at + 36)) tag(PX(T.at + 36, 0), PY(0, 0, headAt(T.at, V.hill)) - 16, "how high the water reaches", UI.ink, true);
-    if (seen(T.note)) tag(PX(T.note, 0), PY(0, 0, headAt(T.note, V.hill) - line40) + 16, "40 to 80 psi", UI.good);
+    if (seen(T.note)) tag(PX(T.note, 0), PY(0, 0, headAt(T.note, V.hill) - line40) + 16, U.range(40, 80), UI.good);
   }
 }
 // what's under a finger here: the tank, or a pump or valve on the pipe or on the line
@@ -2025,7 +2116,7 @@ function draw() {
   if (x > 0.01) drawFlowTags(x);
   drawBubbles();
   if (V.sheet > 0.5 && sheetTag) tag(...sheetTag);
-  if (V.sheet > 0.5 && isTall() && V.roof > 0.9) tag(PX(296, 50) + 24 * K, PY(296, 50, roofWater(V.floors)), `tank water ${roofWater()} ft`, UI.ink, true);
+  if (V.sheet > 0.5 && isTall() && V.roof > 0.9) tag(PX(296, 50) + 24 * K, PY(296, 50, roofWater(V.floors)), `tank water ${U.ft(roofWater())}`, UI.ink, true);
 }
 // the sun crosses behind the town by day, and the moon by night
 function drawSun() {
@@ -2199,7 +2290,7 @@ function drawRoom() {
     c.textAlign = "right"; c.textBaseline = "middle"; c.fillStyle = C[st === "weak" && !night ? "weakText" : st] || "#A85B00";
     const big = small ? Math.min(17, fh * 0.42) : Math.min(25, fh * 0.44);
     c.font = `900 ${big}px Overpass, "Helvetica Neue", Arial, sans-serif`;
-    c.fillText(p <= 0 ? "dry" : p < 1 ? "<1 psi" : `${Math.round(p)} psi`, x1 - 7, by - fh * (n > 2 ? 0.5 : 0.56));
+    c.fillText(p <= 0 ? "dry" : p < 1 ? `<${U.p(1)}` : U.p(p), x1 - 7, by - fh * (n > 2 ? 0.5 : 0.56));
     if (n < 3 && !small) { c.font = `400 13px Overpass, "Helvetica Neue", Arial, sans-serif`; c.fillStyle = ink; c.fillText(i ? (tall ? "shower" : "upstairs") : "kitchen", x1 - 7, by - fh * 0.26); }
   }
 }
@@ -2230,7 +2321,7 @@ function verdict() {
   const F = DAYS.fate;
   if (F.missing > 0) {
     const out = DAYS.day > F.outDay || (DAYS.day === F.outDay && minute() >= F.outAt);
-    const lack = DAYS.pump ? `The pumps fall ${gallons(F.missing)} gallons short every day` : "With no pumps, the tank is all the town has";
+    const lack = DAYS.pump ? `The pumps fall ${U.gallons(F.missing)} short every day` : "With no pumps, the tank is all the town has";
     if (out) return `${lack}. ${F.outDay === 1 ? "The tank ran out on the first day" : `The tank covered that until day ${F.outDay}`}, and a bigger one would only put it off.`;
     return `${lack}${DAYS.pump ? ", and the tank makes up the difference" : ""}. It will run out ${F.outDay === DAYS.day ? `today at ${clockText(F.outAt)}` : `on day ${F.outDay}`}.`;
   }
@@ -2239,20 +2330,20 @@ function verdict() {
   return `The pumps keep up over a whole day. The tank gets down to ${Math.round(F.low / DAYS.tank * 100)}% at ${clockText(F.lowAt)}, then fills again.`;
 }
 function words() {
-  const L = levelOf(S.tower, S.used), left = CAP - S.used, k = psiAt(L, KITCHEN, left), fell = Math.round(TOWERS[S.tower].top - L), gal = `${gallons(left)} gallons`;
+  const L = levelOf(S.tower, S.used), left = CAP - S.used, k = psiAt(L, KITCHEN, left), fell = U.feet(TOWERS[S.tower].top - L), gal = U.gallons(left);
   if (left <= 0) return "The tank is empty and every tap in town is dry. Refill it to try again.";
   if (k <= 0) return `There are still ${gal} in the tank, but the surface is lower than the kitchen taps. None of it comes out.`;
   if (S.tower === "classic") {
-    if (!S.used) return `The water's surface is ${Math.round(L)} feet up. All that height presses down on the pipes, so a kitchen tap gets ${psiText(k)}.`;
-    return `The town has used ${gallons(S.used)} gallons, and the surface has dropped only ${fell} feet. A kitchen tap still gets ${psiText(k)}.`;
+    if (!S.used) return `The water's surface is ${U.feet(L)} up. All that height presses down on the pipes, so a kitchen tap gets ${psiText(k)}.`;
+    return `The town has used ${U.gallons(S.used)}, and the surface has dropped only ${fell}. A kitchen tap still gets ${psiText(k)}.`;
   }
   if (S.tower === "column") {
     if (!S.used) return `The same water, just as high, in a column that stands on the ground. It starts with the same ${psiText(k)}. Now drain it.`;
-    if (Math.round(k) >= 40) return `The town has used ${gallons(S.used)} gallons, and the surface has already dropped ${fell} feet. A kitchen tap is down to ${psiText(k)}.`;
-    return `The column still holds ${gal}, but the surface has fallen to ${Math.round(L)} feet and a kitchen tap gets only ${psiText(k)}. The water left is too low to help much.`;
+    if (Math.round(k) >= 40) return `The town has used ${U.gallons(S.used)}, and the surface has already dropped ${fell}. A kitchen tap is down to ${psiText(k)}.`;
+    return `The column still holds ${gal}, but the surface has fallen to ${U.feet(L)} and a kitchen tap gets only ${psiText(k)}. The water left is too low to help much.`;
   }
-  if (!S.used) return `The same ${gal}, only ${Math.round(L)} feet deep. A kitchen tap gets ${psiText(k)}, an upstairs shower dribbles, and the apartments' upper floors are dry.`;
-  return `Plenty of water left, ${gal}, and hardly any push behind it: the surface is ${Math.round(L)} feet up, and a kitchen tap gets ${psiText(k)}.`;
+  if (!S.used) return `The same ${gal}, only ${U.feet(L)} deep. A kitchen tap gets ${psiText(k)}, an upstairs shower dribbles, and the apartments' upper floors are dry.`;
+  return `Plenty of water left, ${gal}, and hardly any push behind it: the surface is ${U.feet(L)} up, and a kitchen tap gets ${psiText(k)}.`;
 }
 // the chart over the slider: a kitchen tap's pressure as each tank drains
 const CURVES = {};
@@ -2292,14 +2383,14 @@ function dayChart() {
 }
 function fireWords() {
   const F = FIRES[FIRE.at], got = Math.round(FIRE.got), p = Math.round(psiAt(FIRE.heads[F.joint], 0)), rest = Math.round(psiAt(FIRE.rest[F.joint], 0)), least = psiAt(Math.min(...Object.values(FIRE.heads)), 0);
-  if (!FIRE.hoses) return [`${F.where}. Putting it out takes ${comma(F.need)} gallons a minute, so open the hydrant.`, `With the hydrant shut the water in the mains barely moves, and nearly all the tower's pressure gets here: ${rest} psi.`];
-  const stuck = got < FIRE.hoses - 5;
-  const a = got >= F.need ? `The hoses get all ${comma(got)} gallons a minute, and the fire is out.`
-    : stuck ? `The hoses want ${comma(FIRE.hoses)} gallons a minute, and these pipes can bring only ${comma(got)}. The fire keeps burning.`
-    : `The hoses are getting ${comma(got)} gallons a minute. This fire takes ${comma(F.need)}, so it keeps burning.`;
+  if (!FIRE.hoses) return [`${F.where}. Putting it out takes ${U.rate(F.need)}, so open the hydrant.`, `With the hydrant shut the water in the mains barely moves, and nearly all the tower's pressure gets here: ${U.p(rest)}.`];
+  const stuck = got < FIRE.hoses - 5, lost = `${U.v(rest) - U.v(p)} ${metric ? "kPa" : "psi"}`;
+  const a = got >= F.need ? `The hoses get all ${U.rate(got)}, and the fire is out.`
+    : stuck ? `The hoses want ${U.rate(FIRE.hoses)}, and these pipes can bring only ${U.flow(got)}. The fire keeps burning.`
+    : `The hoses are getting ${U.rate(got)}. This fire takes ${U.flow(F.need)}, so it keeps burning.`;
   const b = stuck ? "Pushing water through the mains uses up all the tower's pressure on the way."
-    : p < 20 ? `Friction in the mains uses up ${rest - p} psi on the way. Only ${p} is left at the hydrant, under the 20 a town tries to keep.`
-    : `Friction in the mains uses up ${rest - p} psi on the way, and the hydrant still holds ${p}.${got >= F.need && least >= 20 ? " All the mains stay above the 20 a town tries to keep." : ""}`;
+    : p < 20 ? `Friction in the mains uses up ${lost} on the way. Only ${U.v(p)} is left at the hydrant, under the ${U.v(20)} a town tries to keep.`
+    : `Friction in the mains uses up ${lost} on the way, and the hydrant still holds ${U.v(p)}.${got >= F.need && least >= 20 ? ` All the mains stay above the ${U.v(20)} a town tries to keep.` : ""}`;
   const fix = (stuck || p < 20) && got > 0 ? (FIRE.size < 12 ? (FIRE.loop ? " Try wider mains." : " Try wider mains, or join the dead ends.") : "") : "";
   return [a, b + fix];
 }
@@ -2309,7 +2400,7 @@ function paintFire() {
   for (const e of $("size").children) e.setAttribute("aria-pressed", +e.dataset.v === FIRE.size);
   $("loop").checked = FIRE.loop;
   $("hoses").value = FIRE.hoses;
-  $("hoses").setAttribute("aria-valuetext", `${comma(FIRE.got)} gallons a minute, ${psiText(p)} left at the hydrant`);
+  $("hoses").setAttribute("aria-valuetext", `${U.rate(FIRE.got)}, ${psiText(p)} left at the hydrant`);
   $("hoseOut").textContent = FIRE.got < FIRE.hoses - 5 ? `${gpm(FIRE.got)} of ${gpm(FIRE.hoses)}` : gpm(FIRE.got);
   $("needOut").textContent = gpm(F.need);
   $("hydOut").textContent = psiText(p);
@@ -2330,19 +2421,19 @@ function tallWords() {
   const st = ps.map(grade), dry = st.filter((x) => x === "dry").length, weak = st.filter((x) => x === "weak" || x === "low").length, high = st.filter((x) => x === "high").length;
   const least = Math.round(Math.min(...ps)), most = Math.round(Math.max(...ps));
   if (!TALL.tank) {
-    if (dry) return [`Water from the street climbs only as high as the water in the town's tower, ${FULL} feet up. Above that, ${floorsText(dry, "top")} ${dry === 1 ? "is" : "are"} dry.`, `The ${dry === 1 ? "floors" : `${weak} floors`} just below get less than 40 psi. The building needs a tower of its own, so put a tank on the roof.`];
-    if (weak) return [`The town's tower pushes water to every floor, but ${floorsText(weak, "top")} ${weak === 1 ? "gets" : "get"} less than 40 psi.`, "Every floor up is 10 feet closer to the height of the tower's water, and that costs 4 psi. Build higher and the top floors go dry."];
-    return ["The town's tower pushes water to every floor of this building, with plenty to spare.", "Every floor up is 10 feet closer to the height of the tower's water, and that costs 4 psi. Build higher to run out."];
+    if (dry) return [`Water from the street climbs only as high as the water in the town's tower, ${U.feet(FULL)} up. Above that, ${floorsText(dry, "top")} ${dry === 1 ? "is" : "are"} dry.`, `The ${dry === 1 ? "floors" : `${weak} floors`} just below get less than ${U.p(40)}. The building needs a tower of its own, so put a tank on the roof.`];
+    if (weak) return [`The town's tower pushes water to every floor, but ${floorsText(weak, "top")} ${weak === 1 ? "gets" : "get"} less than ${U.p(40)}.`, `${U.floor()} Build higher and the top floors go dry.`];
+    return ["The town's tower pushes water to every floor of this building, with plenty to spare.", `${U.floor()} Build higher to run out.`];
   }
   const a = "A pump in the basement lifts water to the roof tank, and gravity feeds the floors below.";
   const alone = ps.every((_, i) => grade(psiAt(FULL, showerAt(i))) === "good");
   if (alone && !TALL.boosted) return [a, "But this building is short enough for the street alone. Its own tank sits lower than the town's, so it only makes the pressure worse."];
   const says = [];
-  if (weak) says.push(`${floorsText(weak, "top")} ${weak === 1 ? "sits" : "sit"} too close under the tank to get 40 psi${high ? "" : ". Add a pump for them"}`);
-  if (high) says.push(`${floorsText(high, "lowest")} ${high === 1 ? "is" : "are"} so far below the tank that ${high === 1 ? "it gets" : "they get"} over 80 psi, up to ${most}${weak ? "" : ". Add a valve for them"}`);
+  if (weak) says.push(`${floorsText(weak, "top")} ${weak === 1 ? "sits" : "sit"} too close under the tank to get ${U.p(40)}${high ? "" : ". Add a pump for them"}`);
+  if (high) says.push(`${floorsText(high, "lowest")} ${high === 1 ? "is" : "are"} so far below the tank that ${high === 1 ? "it gets" : "they get"} over ${U.p(80)}, up to ${U.v(most)}${weak ? "" : ". Add a valve for them"}`);
   if (says.length) return [a, `${says.map((t) => t[0].toUpperCase() + t.slice(1)).join(". ")}.`];
-  const idle = TALL.valve && !TALL.eased ? " No floor here would go over 80, so the valve has nothing to do yet." : "";
-  return [a, `Every floor gets between ${least} and ${most} psi, inside the 40 to 80 that plumbing is built for.${idle}`];
+  const idle = TALL.valve && !TALL.eased ? ` No floor here would go over ${U.v(80)}, so the valve has nothing to do yet.` : "";
+  return [a, `Every floor gets between ${U.range(least, most, "and")}, inside the ${U.v(40)} to ${U.v(80)} that plumbing is built for.${idle}`];
 }
 function paintTall() {
   const n = TALL.floors, ps = TALL.heads.map((_, i) => floorPsi(i)), here = floorPsi(TALL.floor);
@@ -2378,11 +2469,11 @@ function hillWords() {
     : pump.on ? "The pump lifts the line for every house beyond it." : "The valve holds the line down for every house beyond it.";
   if (!high && !low) {
     const ps = T.houses.map((b) => Math.round(housePsi(b)));
-    return [a, `Every house gets between ${Math.min(...ps)} and ${Math.max(...ps)} psi. This town is done${HILL.done.size === Object.keys(TOWNS).length ? ", and so are the other two" : ""}.`];
+    return [a, `Every house gets between ${U.range(Math.min(...ps), Math.max(...ps), "and")}. This town is done${HILL.done.size === Object.keys(TOWNS).length ? ", and so are the other two" : ""}.`];
   }
   const says = [];
-  if (low) says.push(`${some(low)} ${low === 1 ? "is" : "are"} too high up to get 40 psi`);
-  if (high) says.push(`${low ? high : some(high)} ${high === 1 ? "is so low it gets" : "are so low they get"} over 80${low ? "" : " psi"}`);
+  if (low) says.push(`${some(low)} ${low === 1 ? "is" : "are"} too high up to get ${U.p(40)}`);
+  if (high) says.push(`${low ? high : some(high)} ${high === 1 ? "is so low it gets" : "are so low they get"} over ${low ? U.v(80) : U.p(80)}`);
   const k = knobs(), idle = valve.on && groundAt(valve.x) + valve.psi * FT_PER_PSI >= headAt(valve.x, k, "valve") - 0.5;
   // some heights can't be fixed with what's here, so don't send anyone looking
   const [least, most] = T.works, stuck = HILL.tower > most ? (HILL.town === "slope" ? "The tower is so tall that one valve can't fix the whole slope. A real town would add a second. Here, lower the tower." : "The tower is too tall for one pump and one valve to fix this. Lower it.")
@@ -2399,13 +2490,13 @@ function paintHills() {
   }
   const { pump, valve } = HILL;
   $("lifter").setAttribute("aria-pressed", pump.on); $("holder").setAttribute("aria-pressed", valve.on);
-  $("tall-by").value = HILL.tower; $("tall-by").setAttribute("aria-valuetext", `${HILL.tower} feet`); $("tallOut").textContent = `${HILL.tower} ft`;
-  for (const [what, p, text] of [["pump", pump, `adds ${pump.psi} psi`], ["valve", valve, `holds ${valve.psi} psi`]]) {
+  $("tall-by").value = HILL.tower; $("tall-by").setAttribute("aria-valuetext", U.feet(HILL.tower)); $("tallOut").textContent = U.ft(HILL.tower);
+  for (const [what, p, text] of [["pump", pump, `adds ${U.p(pump.psi)}`], ["valve", valve, `holds ${U.p(valve.psi)}`]]) {
     $(`${what}-x`).disabled = $(`${what}-by`).disabled = !p.on;
     $(`${what}-x`).value = p.x; $(`${what}-by`).value = p.psi;
-    $(`${what}-x`).setAttribute("aria-valuetext", `${Math.abs(p.x - land().at)} feet ${p.x < land().at ? "left" : "right"} of the tower`);
+    $(`${what}-x`).setAttribute("aria-valuetext", `${U.feet(Math.abs(p.x - land().at))} ${p.x < land().at ? "left" : "right"} of the tower`);
     $(`${what}-by`).setAttribute("aria-valuetext", text);
-    $(`${what}By`).textContent = !p.on ? "" : what === "pump" ? `+${p.psi} psi` : `to ${p.psi} psi`;
+    $(`${what}By`).textContent = !p.on ? "" : what === "pump" ? `+${U.p(p.psi)}` : `to ${U.p(p.psi)}`;
   }
   $("in-h").textContent = land().houses[HILL.house].name;
   twoLines(...hillWords());
@@ -2435,10 +2526,29 @@ function paintDay() {
   $("say").setAttribute("aria-live", DAYS.playing ? "off" : "polite");
   twoLines(dayWords(), verdict());
 }
+function dayLabels() {
+  $("pumpOut").textContent = DAYS.pump ? gpm(DAYS.pump) : "off";
+  $("tankOut").textContent = U.gal(DAYS.tank);
+}
+// the page's fixed text holds its amounts in spans, each naming what it is
+function writeUnits() {
+  for (const e of document.querySelectorAll(".q[data-q]")) {
+    const [what, n = ""] = e.dataset.q.split(":");
+    e.textContent = U[what](...n.split(",").map(Number), ...(e.textContent.includes(" and ") ? ["and"] : []));
+  }
+  $("unitsOut").textContent = metric ? "m, kPa" : "ft, psi";
+  $("units").setAttribute("aria-label", `Units: ${metric ? "meters and kilopascals" : "feet and psi"}. Switch to ${metric ? "feet and psi" : "metric"}`);
+  dayLabels();
+}
+function setUnits(m) {
+  metric = m;
+  try { localStorage.setItem("water-towers.units", m ? "metric" : "us"); } catch {}
+  writeUnits();
+  paint();
+}
 function daySettings() {
   $("pump").value = DAYS.pump; $("tank").value = DAYS.tank; $("only").checked = DAYS.only;
-  $("pumpOut").textContent = DAYS.pump ? `${comma(DAYS.pump)} gpm` : "off";
-  $("tankOut").textContent = `${comma(DAYS.tank)} gal`;
+  dayLabels();
   TOWERS.day.R = R_CLASSIC * Math.sqrt(DAYS.tank / CAP);
   for (const k of sprites.keys()) if (/-day\d/.test(k)) sprites.delete(k);
   simulate();
@@ -2451,9 +2561,9 @@ function paint() {
   $("chart").append(CURVES[S.tower], CURVES.now);
   CURVES.now.setAttribute("x1", S.used / CAP * 100); CURVES.now.setAttribute("x2", S.used / CAP * 100);
   $("used").value = S.used;
-  $("used").setAttribute("aria-valuetext", `${gallons(left)} gallons left, kitchen tap ${psiText(k)}`);
+  $("used").setAttribute("aria-valuetext", `${U.gallons(left)} left, kitchen tap ${psiText(k)}`);
   $("psiOut").textContent = psiText(k);
-  $("leftOut").textContent = `${gallons(left)} gal`;
+  $("leftOut").textContent = U.gal(left);
   $("play").setAttribute("aria-pressed", S.playing);
   document.querySelectorAll(".btn.flow").forEach((e) => e.setAttribute("aria-pressed", S.flow));
   document.querySelectorAll(".btn.sheet").forEach((e) => e.setAttribute("aria-pressed", S.sheet));
@@ -2584,13 +2694,20 @@ const ACT = {
   n: () => visit(step(1)),
   b: () => visit(step(-1)),
   o: () => { if (isFire()) setFire({ hoses: FIRE.hoses ? 0 : FIRES[FIRE.at].need }); },
-  a: () => $("info").showModal(),
+  a: () => {
+    // just the station you're on, with the notes and sources under it
+    for (const e of document.querySelectorAll("#info [data-for]")) e.hidden = e.dataset.for !== S.station;
+    document.querySelector("#info .town-only").hidden = isHills();
+    $("info").showModal();
+    $("info").scrollTop = 0;
+  },
+  u: () => setUnits(!metric),
   "+": () => zoomAt(1.5),
   "=": () => zoomAt(1.5),
   "-": () => zoomAt(1 / 1.5),
   0: wholeTown,
 };
-for (const [id, k] of [["play", "d"], ["refill", "r"], ["swap", "t"], ["run", "p"], ["skip", "s"], ["open", "o"], ["again", "r"], ["house", "h"], ["lifter", "p"], ["holder", "v"], ["undo", "r"], ["roof", "t"], ["boost", "p"], ["valve", "v"], ["night", "m"], ["about", "a"]]) $(id).addEventListener("click", ACT[k]);
+for (const [id, k] of [["play", "d"], ["refill", "r"], ["swap", "t"], ["run", "p"], ["skip", "s"], ["open", "o"], ["again", "r"], ["house", "h"], ["lifter", "p"], ["holder", "v"], ["undo", "r"], ["roof", "t"], ["boost", "p"], ["valve", "v"], ["night", "m"], ["about", "a"], ["units", "u"]]) $(id).addEventListener("click", ACT[k]);
 document.querySelectorAll(".btn.flow").forEach((b) => b.addEventListener("click", ACT.f));
 document.querySelectorAll(".btn.sheet").forEach((b) => b.addEventListener("click", ACT.l));
 $("info").addEventListener("click", (e) => { if (e.target === $("info")) $("info").close(); });
@@ -2718,6 +2835,7 @@ function save() {
     if (HILL.valve.on) p.set("hold", `${HILL.valve.x},${HILL.valve.psi}`);
     if (HILL.house) p.set("home", HILL.house);
   }
+  if (metric) p.set("units", "metric");
   if (S.tower !== "classic") p.set("tower", S.tower);
   if (S.used) p.set("used", Math.round(S.used));
   if (S.flow) p.set("flow", 1);
@@ -2729,6 +2847,12 @@ function save() {
 let openOn = 1;
 function load() {
   const p = new URLSearchParams(location.hash.slice(1));
+  // links made before this page was rebuilt number their stations
+  const old = { 1: "height", 2: "day", 3: "height", 4: "hills", 5: "tall" }[p.get("station")];
+  if (old) p.set("station", old);
+  let u = p.get("units");
+  if (!u) try { u = localStorage.getItem("water-towers.units"); } catch {}
+  metric = u === "metric";
   if (STATIONS.includes(p.get("station"))) { S.station = p.get("station"); SEEN[S.station] = true; }
   const num = (k, lo, hi, step, was) => (p.has(k) && isFinite(+p.get(k)) ? Math.round(clamp(+p.get(k), lo, hi) / step) * step : was);
   DAYS.t = num("time", 0, 1439, 1, DAYS.t);
@@ -2833,6 +2957,7 @@ if (document.fonts) document.fonts.load("900 20px Overpass").then(() => { sprite
 // ---------- Start ----------
 
 load();
+writeUnits();
 daySettings();
 goToDay(openOn);
 V.level = surface(); V.flow = +S.flow; V.sheet = +S.sheet;
