@@ -65,8 +65,8 @@ h1 { margin: 0; font: 700 1.4rem/1 var(--display); white-space: nowrap; }
 .grip:active { cursor: grabbing; }
 .grip:focus-visible { outline-color: #FFCB5C; outline-offset: -4px; }
 
-.cab { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: .6rem; }
-.cab .stage { flex: 1; }
+.cab { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: .6rem; overflow: hidden auto; }
+.cab .stage { flex: 1 0 auto; min-height: 7.5rem; } .eq { flex: none; }
 .eq { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: .5rem .7rem; margin: 0 9px; padding: .55rem .9rem .7rem; }
 .term { display: grid; justify-items: center; gap: .1rem; }
 .term small, .term label { font-size: .84rem; line-height: 1.3; min-height: 1.3em; color: var(--cab-muted); white-space: nowrap; }
@@ -128,9 +128,11 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
 @media (max-width: 900px) { .bar { gap: .3rem .4rem; } h1 { font-size: 1.15rem; } .tabs button { padding: 0 .4rem; } .bar .btn { flex: none; padding: .3rem .6rem; } .bar kbd { display: none; } }
 /* upright: the controls go under the screen */
 @media (max-aspect-ratio: 1/1) {
-  .app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); padding-bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); }
+  /* on a short window the screen stops shrinking and the page scrolls */
+  .app { overflow: hidden auto; grid-template: auto minmax(min-content, 1fr) auto / minmax(0, 1fr); padding-bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); }
   .panel { overflow: visible; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: .7rem; }
-  .panel .say-card { grid-row: span 2; } .docks { grid-column: 1 / -1; grid-template-columns: repeat(6, 1fr); }
+  .cab { min-height: auto; overflow: visible; }
+  .panel .say-card { grid-row: span 2; } .acts { align-self: end; align-content: end; } .docks { align-self: start; grid-column: 1 / -1; grid-template-columns: repeat(6, 1fr); }
   .say { min-height: 11em; font-size: 1.02rem; }
 }
 @media (max-width: 640px) {
@@ -138,7 +140,11 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
   .bar { flex-wrap: wrap; gap: 0 .5rem; padding-top: .2rem; margin-bottom: .6rem; } h1 { font-size: 1.15rem; }
   .tabs { order: 5; flex-basis: 100%; } .tabs button { flex: 1; padding: 0 .2rem; font-size: .84rem; }
   .bar .gap + .tabs + .gap { display: none; } .bar { column-gap: .3rem; } .bar .btn { padding: .2rem .5rem; font-size: .88rem; }
-  .panel { grid-template-columns: minmax(0, 1fr); gap: .45rem; padding: 4px 0 0; } .card { padding: .55rem .75rem; }
+  /* the caption takes up any slack, so the buttons under it stay put */
+  .panel { display: flex; gap: .45rem; padding: 4px 0 0; } .panel > * { flex: none; align-self: stretch; } .panel .say-card { flex: 1 0 auto; }
+  /* the working runs on, two steps to a line */
+  .read:has(.work) { display: flex; flex-wrap: wrap; gap: 0 .4em; } .read .work small { display: none; }
+  .card { padding: .55rem .75rem; }
   .say { min-height: 7.6em; font-size: .93rem; line-height: 1.42; } .read .v, .read .work { font-size: .98rem; line-height: 1.35; }
   .docks { display: flex; gap: .3rem; } .docks button { flex: 1 1 44px; } .docks button[aria-current="true"] { flex: 2 0 auto; padding: .2rem .7rem; } .docks button:not([aria-current="true"]) .name { display: none; } .docks button:not([aria-current="true"]) .n { margin: 0; }
   .btn { min-height: 44px; padding: .2rem .7rem; font-size: .94rem; } .pads { grid-template-columns: repeat(4, 1fr); } .pads .btn { min-height: 50px; padding: .2rem; }
@@ -1036,13 +1042,56 @@ function moved(n, done) {
 const DRAW = { twice: drawTwice, algebra: drawAlgebra, docking: drawDocking, flying: drawFlying };
 const SAY = { twice: sayTwice, algebra: sayAlgebra, docking: sayDocking, flying: sayFlying };
 const READ = { twice: readTwice, algebra: readAlgebra, docking: readDocking, flying: readFlying };
-function put(id, html) { const el = $(id); if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } }
+function put(id, html) { const el = $(id); if (el.dataset.html === html) return false; el.innerHTML = html; el.dataset.html = html; return true; }
+
+// upright, the screen gets whatever height the panel leaves, so a caption that wraps onto another
+// line would resize the grid in the middle of a drag. these are states that make the panel tall, and
+// it's held at the tallest of them
+const upright = matchMedia("(max-aspect-ratio: 1/1)");
+const TALL = {
+  twice: () => {
+    const both = new Set(["back", "front"]), out = [{ tried: new Set(), done: false }];
+    for (const m of [[0, 1], [0, -1]]) out.push({ m, done: true, tried: both });
+    for (const x of [-2.25, -1, -0.55, 0, 0.55, 1, 2.25]) for (const tried of [both, new Set(["one"])]) out.push({ m: [x, 0], free: false, done: false, tried });
+    for (const far of [0.55, 1, 1.02, 1.37, 2.28]) for (const d of [4, 87, 93, 128, 176, -128]) out.push({ m: at(far, d), free: true, done: false, tried: both });
+    return out;
+  },
+  algebra: () => {
+    const spots = [[1, 0], [-1.7, 0], [0, 1.7], [0, -1.7], [1.4, 1.4], [-1.4, 1.4], [-1.4, -1.4], [1.4, -1.4], [-0.4, -1.8], [-1.8, -0.4]];
+    return [0, 1, 2, 3, 4].flatMap((n) => spots.map((z) => ({ z, n })));
+  },
+  docking: () => {
+    const { from, to } = DOCKS[S.docking.k], fresh = { run: null, landed: null, done: false, error: "", asked: false };
+    const landed = (end) => ({ ...fresh, w: { turn: 137.5, grow: 1.25, z: at(1.25, 137.5) }, landed: { end, z: [0, 0] } });
+    // not the grid's extra line or a ship off the screen. they're rare, and the room is worth more
+    return [{ ...fresh, grid: false }, landed([from[0] - 137.5, 1.25]), landed([to[0], 1.25]), { ...landed(to), done: true }];
+  },
+  flying: () => [{ begun: false, ride: false, won: false }, { begun: true, ride: false, won: false }, { ride: true, won: false }, { won: true, turns: 1234 }],
+};
+let held = 0, heldFor = "", lettered = false;
+function hold() {
+  const key = [S.at, S.at === "docking" && S.docking.k, innerWidth, upright.matches, lettered].join();
+  if (key === heldFor) return;
+  heldFor = key; held = 0; $("panel").style.minHeight = "";
+  if (!upright.matches) return;
+  // measured on a copy, so nothing is read out
+  const copy = $("panel").cloneNode(true), say = copy.querySelector("#say"), read = copy.querySelector("#read"), state = S.at === "flying" ? F : S[S.at], was = { ...state };
+  Object.assign(copy.style, { position: "absolute", visibility: "hidden", left: 0, top: 0, width: `${$("panel").offsetWidth}px` });
+  $("panel").after(copy);
+  for (const s of TALL[S.at]()) {
+    Object.assign(state, was, s); say.innerHTML = SAY[S.at](); read.innerHTML = READ[S.at]();
+    held = Math.max(held, copy.getBoundingClientRect().height);
+  }
+  Object.assign(state, was); copy.remove();
+  $("panel").style.minHeight = `${held}px`;
+}
 function paint() {
-  if (!W) return;
+  if (!W || H < 20) return; // with no height, the grid's lines would never end
   g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   g.clearRect(0, 0, W, H);
   DRAW[S.at]();
-  put("say", SAY[S.at]()); put("read", READ[S.at]());
+  hold();
+  const said = put("say", SAY[S.at]()), wrote = put("read", READ[S.at]());
   const grip = $("grip"), hand = { twice: S.twice.m, algebra: S.algebra.z }[S.at];
   grip.hidden = !hand;
   if (hand) {
@@ -1068,6 +1117,11 @@ function paint() {
     docking: `A ship at ${polar(whereabouts())}, and a space station at ${polar(DOCKS[S.docking.k].to)}.`,
     flying: `A ship among ${F.rocks.length} rocks.`,
   }[S.at]);
+  // anything taller than expected stays held too, so it moves the screen once and not back
+  if (upright.matches && (said || wrote)) {
+    const h = $("panel").getBoundingClientRect().height;
+    if (h > held + 0.5) { held = h; $("panel").style.minHeight = `${h}px`; }
+  }
 }
 let queued = false, last = 0, owed = 0;
 function dirty() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
@@ -1213,9 +1267,10 @@ new ResizeObserver(() => {
   const r = $("stage").getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), first = !W;
   W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); U = Math.min(W, H) / 2 / 2.35;
   if (first || !F.begun) newGame();
-  dirty();
+  // sizing a canvas clears it, so draw now. waiting for the next frame would show it blank
+  paint();
 }).observe($("stage"));
-document.fonts?.ready.then(dirty);
+document.fonts?.ready.then(() => { lettered = true; dirty(); });
 // the page here before this one numbered its stations. its links open whichever is closest now
 const OLD = { 1: "twice", 2: "twice", 3: "algebra", 4: "algebra", 5: "docking", 6: "flying", 7: "flying", notes: "twice" };
 function fromHash() {
@@ -1228,6 +1283,9 @@ function fromHash() {
 }
 addEventListener("hashchange", fromHash);
 fromHash();
+// settle the panel before the screen is measured
+hold();
+addEventListener("resize", hold);
 </script>
 </body>
 </html>
