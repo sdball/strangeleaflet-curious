@@ -76,6 +76,13 @@ h1 { margin: 0; color: var(--ink); font: 900 1.35rem/1 var(--text); padding-top:
 .clock b { display: block; font: 900 1.7rem/1.1 var(--text); font-variant-numeric: tabular-nums; min-width: 8.2ch; }
 .clock span { font-size: .9rem; color: var(--muted); }
 
+.key-box { position: absolute; right: .9rem; top: .3rem; margin: 0; padding: .45rem .75rem .4rem; background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; font-size: .9rem; pointer-events: none; }
+.key-box h2 { margin: 0 0 .2rem; font: 700 .9rem/1.2 var(--text); }
+.key-box p { display: grid; grid-template-columns: 22px 1fr auto; gap: .5rem; align-items: center; margin: 0; line-height: 1.6; }
+.key-box p.none { opacity: .45; }
+.key-box b { font-variant-numeric: tabular-nums; }
+.key-box canvas { width: 22px; height: 22px; display: block; }
+
 .panel { display: contents; }
 .set > div { display: contents; }
 .set { display: grid; grid-template-columns: auto 9.5rem auto; gap: 0 .6rem; align-items: center; font-size: .9rem; }
@@ -140,6 +147,10 @@ dialog p { margin: 0 0 .8rem; }
   .bar { padding: .2rem .7rem; gap: .2rem .5rem; flex-wrap: wrap; }
   .tabs { order: 5; flex-basis: 100%; }
   .tabs button { flex: 1; }
+  .key-box { right: auto; left: .4rem; top: .3rem; padding: .25rem .5rem .2rem; font-size: .8rem; }
+  .key-box h2, .key-box .range { display: none; }
+  .key-box p { grid-template-columns: 18px auto auto; gap: .35rem; line-height: 1.4; }
+  .key-box canvas { width: 18px; height: 18px; }
   .clock { left: auto; right: .4rem; top: .3rem; padding: .25rem .55rem .2rem; }
   .clock b { font-size: 1.15rem; }
   .clock span { font-size: .8rem; }
@@ -151,7 +162,7 @@ dialog p { margin: 0 0 .8rem; }
   h1 { font-size: 1.1rem; }
   .dock { grid-template-columns: minmax(0, 1fr); padding: .5rem .7rem .6rem; gap: .45rem; }
   .say { font-size: .95rem; min-height: 4.05em; }
-  .say.long { font-size: .9rem; min-height: 6.75em; }
+  .say.long { font-size: .9rem; min-height: 8.1em; }
   .pick { display: grid; grid-template-columns: repeat(3, 1fr); }
   .pick button { min-width: 0; grid-template-columns: auto auto; align-items: center; justify-content: center; }
   .pick svg { width: 26px; height: 26px; }
@@ -178,6 +189,9 @@ dialog p { margin: 0 0 .8rem; }
   .tabs button { min-height: 36px; }
   .set { grid-template-columns: auto minmax(0, 1fr) auto; }
   .set output { min-width: 0; }
+  .key-box { right: .4rem; top: .2rem; padding: .2rem .5rem; font-size: .78rem; }
+  .key-box h2, .key-box .range { display: none; }
+  .key-box p { gap: .35rem; line-height: 1.4; }
   .clock { top: .2rem; left: .6rem; padding: .2rem .5rem .1rem; }
   .clock b { font-size: 1.1rem; }
   .clock span { font-size: .78rem; }
@@ -231,6 +245,12 @@ dialog p { margin: 0 0 .8rem; }
   <main class="stage" id="stage">
     <canvas id="town" role="img" aria-label="A small town on a slab of ground, with a water tower standing over it."></canvas>
     <p class="clock" id="clock" hidden><b id="clockOut"></b><span id="tankOut2"></span></p>
+    <section class="key-box" id="key" aria-labelledby="key-h" hidden>
+      <h2 id="key-h">Buildings below 40 psi</h2>
+      <p data-st="weak"><canvas width="66" height="66" aria-hidden="true"></canvas><span>weak<span class="range">, 20 to 39 psi</span></span><b></b></p>
+      <p data-st="low"><canvas width="66" height="66" aria-hidden="true"></canvas><span>very weak<span class="range">, under 20</span></span><b></b></p>
+      <p data-st="dry"><canvas width="66" height="66" aria-hidden="true"></canvas><span>dry</span><b></b></p>
+    </section>
     <section class="inside" aria-labelledby="in-h">
       <header><h2 id="in-h"></h2><button class="btn small" id="house" type="button" aria-label="Look inside the next building" aria-keyshortcuts="H">Next<kbd>H</kbd></button></header>
       <canvas id="room" role="img" aria-label=""></canvas>
@@ -286,7 +306,7 @@ dialog p { margin: 0 0 .8rem; }
   <p><b>Pressure at a tap depends only on how far the water's surface is above it.</b> Every 2.31 feet adds 1 pound per square inch, or psi. A shower feels weak below about 40 psi.</p>
   <p><b>1. Height.</b> Three tanks hold the same 500,000 gallons. What differs is how high the water sits. Drain them and watch the showers and sprinklers. The dashed line on the chart marks 40 psi.</p>
   <p><b>2. A day.</b> Pumps work best at a steady rate, and a town never uses water at a steady rate. The tower sits between the two. When the pumps send more than the town uses, the extra climbs the central pipe into the tank. In the morning rush the water turns around and comes back down. Set how hard the pumps run and how much the tank holds, then play the day. If the tank runs out, the pumps still push, but the pressure sags until the taps draw only what the pumps send, and the highest taps lose theirs first. The chart marks those hours in red. Day 1 starts at midnight with a full tank, and changing the pumps or the tank starts over. If the pumps fall short of a day's water, a big tank can hide it for a while. <b>Skip a day</b> to see how long it lasts.</p>
-  <p><b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure. Tap a building to look inside it. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
+  <p><b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure. A drop over a building warns that its highest tap is below 40 psi: partly full for weak, nearly empty for very weak, and struck through for dry. Tap a building to look inside it. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
   <p>Heights are to scale. The streets are shorter than real ones, and the pumps serve a town of 1,000,000 gallons a day, far more houses than fit here. The numbers leave out the pressure lost to friction in the pipes.</p>
   <form method="dialog"><button class="btn">Close</button></form>
 </dialog>
@@ -338,7 +358,7 @@ function levelOf(tower, used) {
 const psiAt = (level, tapHeight, left = 1) => (left > 0 ? Math.max(0, (level - tapHeight) / FT_PER_PSI) : 0);
 const KITCHEN = 3;
 const tapHeight = (floor) => (floor === 0 ? KITCHEN : floor * 10 + 5.5);
-const grade = (p) => (p <= 0 ? "dry" : p < 20 ? "low" : Math.round(p) < 40 ? "weak" : "good");
+const grade = (p) => (p <= 0 ? "dry" : Math.round(p) < 20 ? "low" : Math.round(p) < 40 ? "weak" : "good");
 const gallons = (n) => comma(n < 1000 ? n : Math.round(n / 1000) * 1000);
 const comma = (n) => Math.round(n).toLocaleString("en-US");
 const psiText = (p) => (p <= 0 ? "dry" : p < 1 ? "under 1 psi" : `${Math.round(p)} psi`);
@@ -537,7 +557,7 @@ const DAY = {
   walls: ["#F6E7C8", "#CFE0DC", "#F2F0E8", "#C4694F", "#F3CFA9", "#DCE3C4", "#E9DFC9"], roofs: ["#B5533C", "#5F7F8C", "#7A5C4A", "#8B4636", "#4F6B57", "#A8643C", "#B7AFA0"],
   glass: "#5E8CA3", lit: "#5E8CA3", door: "#7C3F2C", trunk: "#7A5638", leaf: ["#5F9A45", "#78B455"], fir: ["#3F7A4B", "#5A9760"],
   steel: ["#FFFFFF", "#F1F4F4", "#9FB1BD"], leg: ["#F4F6F6", "#AEBDC6"], sign: "#17607F", inside: "#3B4C57", shadow: "rgba(30,50,30,.2)", drop: "#FFFFFF", dropEdge: "#4AA3E8",
-  water: "#2F93E6", waterTop: "#8CCBFA", sheet: "28,126,214", good: "#23783A", weak: "#D98200", low: "#C02B2B", dry: "#6B6F73", ink: "#22333B", panel: "#FFFDF6",
+  water: "#2F93E6", waterTop: "#8CCBFA", sheet: "28,126,214", good: "#23783A", weak: "#B86A00", low: "#C02B2B", dry: "#6B6F73", ink: "#22333B", panel: "#FFFDF6",
 };
 const NIGHT = {
   grass: "#27433F", lawn: "#2D4D45", park: "#31544A", road: "#2A3146", dash: "#8E8A6B", walk: "#4A5268", drive: "#41495F",
@@ -1099,27 +1119,58 @@ function tag(x, y, text, color, start) {
   g.beginPath(); g.roundRect(x0, y - 12, w, 23, 7); g.fillStyle = UI.panel; g.fill();
   g.fillStyle = color; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(text, x0 + 7, y + 1);
 }
-// a bubble over any building whose top floor is in trouble, and a pin on the one shown inside
+// a warning: a drop partly full when pressure is weak, nearly empty when it's very weak, and struck through when dry
+const FILL = { weak: 0.58, low: 0.22, dry: 0 };
+function drawWarning(c, x, y, r, st, tail) {
+  const color = UI[st], d = r * 0.68;
+  c.lineJoin = c.lineCap = "round";
+  c.beginPath();
+  if (tail) { c.arc(x, y, r, Math.PI * 0.68, Math.PI * 2.32); c.lineTo(x, y + r * 1.6); c.closePath(); } else c.arc(x, y, r, 0, 7);
+  c.fillStyle = UI.panel; c.fill();
+  c.strokeStyle = color; c.lineWidth = Math.max(1.5, r * 0.17); c.stroke();
+  const drop = () => {
+    c.beginPath(); c.moveTo(x, y - d); c.bezierCurveTo(x + d * 0.4, y - d * 0.4, x + d * 0.7, y, x + d * 0.7, y + d * 0.3);
+    c.arc(x, y + d * 0.3, d * 0.7, 0, Math.PI); c.bezierCurveTo(x - d * 0.7, y, x - d * 0.4, y - d * 0.4, x, y - d); c.closePath();
+  };
+  if (FILL[st]) {
+    c.save(); drop(); c.clip();
+    c.fillStyle = color; c.fillRect(x - d, y + d - 2 * d * FILL[st], 2 * d, 2 * d * FILL[st] + 1);
+    c.restore();
+  }
+  drop(); c.lineWidth = Math.max(1.2, r * 0.13); c.stroke();
+  if (st === "dry") { c.beginPath(); c.moveTo(x - r * 0.55, y - r * 0.55); c.lineTo(x + r * 0.55, y + r * 0.55); c.strokeStyle = UI.low; c.lineWidth = Math.max(2, r * 0.22); c.stroke(); }
+}
+// one over any building whose highest tap is below 40 psi, and a pin on the building shown inside
 function drawBubbles() {
-  const left = wet();
   for (const b of BUILDINGS) {
-    const p = psiAt(V.level, b.topTap, left), st = grade(p), x = PX(b.x, b.y), roof = PY(b.x, b.y, b.h + 4), sel = b.i === S.house;
-    if (st === "low" || st === "dry") {
-      const bob = reduceMotion.matches ? 0 : Math.sin(clock * 3 + b.i) * 1.5, r = clamp(8.5 * K, 7, 13), y = roof - r - 5 + bob;
-      g.beginPath(); g.arc(x, y, r, 0, 7); g.moveTo(x - r * 0.4, y + r * 0.8); g.lineTo(x, y + r * 1.55); g.lineTo(x + r * 0.4, y + r * 0.8);
-      g.fillStyle = UI.panel; g.fill();
-      // a drop, struck through when nothing comes out
-      const d = r * 0.6;
-      g.beginPath(); g.moveTo(x, y - d); g.bezierCurveTo(x + d * 0.4, y - d * 0.4, x + d * 0.75, y, x + d * 0.7, y + d * 0.35);
-      g.arc(x, y + d * 0.3, d * 0.7, 0, Math.PI); g.bezierCurveTo(x - d * 0.75, y, x - d * 0.4, y - d * 0.4, x, y - d);
-      g.fillStyle = st === "dry" ? UI.dry : UI.water; g.fill();
-      if (st === "dry") { g.beginPath(); g.moveTo(x - r * 0.62, y - r * 0.62); g.lineTo(x + r * 0.62, y + r * 0.62); g.strokeStyle = UI.low; g.lineWidth = Math.max(2, r * 0.24); g.stroke(); }
-      if (sel) { g.beginPath(); g.arc(x, y, r + 1.5, 0, 7); g.strokeStyle = UI.ink; g.lineWidth = 2; g.stroke(); }
+    const st = grade(psiAt(V.level, b.topTap, wet())), x = PX(b.x, b.y), roof = PY(b.x, b.y, b.h + 4), sel = b.i === S.house;
+    if (st !== "good") {
+      const bob = reduceMotion.matches || st === "weak" ? 0 : Math.sin(clock * 3 + b.i) * 1.5, r = clamp(9 * K, 7.5, 13), y = roof - r - 5 + bob;
+      if (sel) { g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fillStyle = UI.ink; g.fill(); }
+      drawWarning(g, x, y, r, st, true);
     } else if (sel) {
       const y = roof - 4;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x - 8, y - 13); g.lineTo(x + 8, y - 13); g.closePath();
       g.fillStyle = UI.ink; g.strokeStyle = UI.panel; g.lineWidth = 2; g.stroke(); g.fill();
     }
+  }
+}
+// the key to the warnings, with how many buildings have each
+function paintKey() {
+  const n = { good: 0, weak: 0, low: 0, dry: 0 };
+  for (const b of BUILDINGS) n[grade(psiAt(surface(), b.topTap, wet()))]++;
+  $("key").hidden = n.good === BUILDINGS.length;
+  for (const p of $("key").querySelectorAll("p")) {
+    const st = p.dataset.st, b = p.querySelector("b"), was = b.textContent;
+    if (was !== String(n[st])) b.textContent = n[st];
+    p.classList.toggle("none", !n[st]);
+  }
+}
+function drawKeyIcons() {
+  for (const p of $("key").querySelectorAll("p")) {
+    const c = p.querySelector("canvas").getContext("2d");
+    c.clearRect(0, 0, 66, 66);
+    drawWarning(c, 33, 33, 28, p.dataset.st, false);
   }
 }
 function drawLamps() {
@@ -1311,7 +1362,7 @@ function dayWords() {
       : reach < tapHeight(2) ? "Kitchens get a weak stream, upstairs gets a trickle, and the apartments' top floors get nothing."
       : reach < tapHeight(3) ? "Kitchens get a weak stream, upstairs gets less, and the apartments' top floor gets nothing."
       : "Every tap gets something, and the higher the tap, the less it gets.";
-    return `The tank is empty and the pumps can't keep up, so the pressure has sagged. ${who}`;
+    return `The tank is empty and the pumps can't keep up. ${who}`;
   }
   if (net > 0) return "The pumps send more than the town is using. The extra climbs the central pipe and fills the tank.";
   if (net < 0 && !DAYS.pump) return "The pumps are off. Everything the town uses comes down out of the tank.";
@@ -1427,6 +1478,7 @@ function paint() {
   document.querySelectorAll(".btn.flow").forEach((e) => e.setAttribute("aria-pressed", S.flow));
   document.querySelectorAll(".btn.sheet").forEach((e) => e.setAttribute("aria-pressed", S.sheet));
   $("in-h").textContent = b.name;
+  paintKey();
   $("room").setAttribute("aria-label", `Inside: ${Array.from({ length: b.floors }, (_, i) => `floor ${i + 1}, ${psiText(psiAt(L, tapHeight(i), left))}`).join("; ")}.`);
   clearTimeout(sayTimer);
   if (isDay()) {
@@ -1579,6 +1631,7 @@ function theme() {
   UI = uiNight ? NIGHT : DAY;
   document.querySelector(".app").style.setProperty("--panel-ink", UI.ink);
   $("night").setAttribute("aria-pressed", uiNight);
+  drawKeyIcons();
   wake();
 }
 darkScheme.addEventListener("change", theme);
