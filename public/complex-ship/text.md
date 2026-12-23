@@ -20,7 +20,7 @@ Fill in the blanks and press **Go**. The ship turns first and then stretches, so
 
 Written as <i>a</i> + <i>bi</i>, the same number says how far along and how far up it is. To get from there to the angle and distance, find that spot on the screen and look at it from 0.
 
-**Grid** shows the whole plane multiplied by your <i>w</i> once. Everything makes the same move, pinned at 0.
+**Grid** lays a pink grid over the screen that moves with the ship. Multiplying moves every number on the plane the same way, all pinned at 0, and the ship is only one of them.
 
 When you multiply by the same <i>w</i> three times, you're looking for a cube root. There are always three, spread evenly around the circle.
 

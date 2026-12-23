@@ -247,7 +247,7 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
   <p>Any number <i>w</i> is an angle and a distance: how far round it is from 1, and how far out it is from 0. Multiplying by <i>w</i> turns the ship around 0 by that angle, and multiplies how far out it is by that distance. So <b>the angles add and the distances multiply</b>.</p>
   <p>Fill in the blanks and press <b>Go</b>. The ship turns first and then stretches, so you can see each part. Doing them the other way round would end in the same place. Every try leaves from the start, and the trails of your earlier tries stay on the screen.</p>
   <p>Written as <i>a</i> + <i>bi</i>, the same number says how far along and how far up it is. To get from there to the angle and distance, find that spot on the screen and look at it from 0.</p>
-  <p><b>Grid</b> shows the whole plane multiplied by your <i>w</i> once. Everything makes the same move, pinned at 0.</p>
+  <p><b>Grid</b> lays a pink grid over the screen that moves with the ship. Multiplying moves every number on the plane the same way, all pinned at 0, and the ship is only one of them.</p>
   <p>When you multiply by the same <i>w</i> three times, you're looking for a cube root. There are always three, spread evenly around the circle.</p>
   <!-- /md -->
   </section>
@@ -333,7 +333,7 @@ const DOCKS = [
   { from: [150, 0.6], to: [150, 1.8], n: 1 },
   { from: [40, 1.2], to: [130, 1.8], n: 1 },
   { from: [60, 2], to: [0, 1], n: 1 },
-  { from: [0, 0.25], to: [90, 2], n: 3 },
+  { from: [0, 0.2], to: [90, 1.6], n: 3 },
   { from: [30, 0.9], to: [120, 1.8], n: 1, ab: true },
 ];
 
@@ -378,7 +378,25 @@ function ship(z, color, { size = 22, ...opts } = {}) {
   beam(HULL.map(put), color, { ...opts, close: true });
   if (!opts.dash) beam(GUN.map(put), color, opts);
 }
-const berth = (z, done) => ship(z, INK.amber, { size: 40, dash: [5, 7], width: done ? 3 : 2 });
+// a space station around the number z, open on the side facing 0 so the ship can fly in.
+// drawn nothing like the ship, so it can't be read as a bigger or closer one
+function berth(z, done) {
+  const [x, y] = px(z), turn = at(1, deg(z)), put = (c) => { const q = mul(c, turn); return [x + q[0], y - q[1]]; };
+  const line = (pts, opts) => beam(pts.map(put), INK.amber, { width: 2, ...opts });
+  line([-145, -100, -60, -20, 20, 60, 100, 145].map((d) => at(36, d)), { width: done ? 3 : 2.4 });
+  line([-145, -100, -60, -20, 20, 60, 100, 145].map((d) => at(29, d)), { width: 1.2, alpha: 0.6 });
+  for (const s of [1, -1]) {
+    line([at(29, 145 * s), at(36, 145 * s)]);
+    // a solar panel on a strut
+    line([[0, 35 * s], [0, 42 * s]]);
+    line([[-13, 42 * s], [13, 42 * s], [13, 56 * s], [-13, 56 * s]], { close: true, width: 1.6 });
+    line([[-4.5, 42 * s], [-4.5, 56 * s]], { width: 1, alpha: 0.7 }); line([[4.5, 42 * s], [4.5, 56 * s]], { width: 1, alpha: 0.7 });
+    // clamps close on the ship once it's in
+    if (done) line([[0, 29 * s], [0, 13 * s]], { width: 3 });
+  }
+  line([[35, 0], [44, 0]]); const [lx, ly] = put([46, 0]);
+  g.fillStyle = done ? INK.green : INK.amber; g.beginPath(); g.arc(lx, ly, 3.5, 0, TAU); g.fill();
+}
 // round from z by a turn of d degrees and a stretch, the way multiplying carries it
 function sweep(z, w, color, alpha = 0.8) {
   const pts = [], d = deg(w), r = len(w); if (r < 0.02 || (Math.abs(d) < 0.5 && Math.abs(r - 1) < 0.02)) return;
@@ -420,7 +438,7 @@ function drawTwice() {
   dot([0, 0], 4, INK.glow); dot([1, 0], 6, INK.glow);
   handle(s.m, "m", two);
   ship(two, INK.green, { width: 2.8 });
-  if (gap(two, s.m) * U > 50) label("m × m", two, 0, two[1] < -0.05 ? 42 : -42, INK.green, { math: true, size: 16 });
+  if (gap(two, s.m) * U > 50) label("m × m", two, 0, (two[1] < -0.05 ? 1 : -1) * (gap(two, BACK) * U < 70 ? 72 : 42), INK.green, { math: true, size: 16 });
 }
 // the round handle, opened out into a ring when the ship is sitting in it
 function handle(z, name, vessel) {
@@ -449,7 +467,7 @@ function sayTwice() {
   if (s.done) return s.m[1] > 0
     ? `<p><b>That's it.</b> Two quarter turns take the ship from 1 to −1. The number that does it is one step straight up from 0, and it's called <b>${I}</b>.</p><p><b>${I} × ${I} = −1.</b></p><p>Next, check that the algebra agrees.</p>`
     : `<p><b>That's it,</b> going round the other way. Two quarter turns to the right reach −1 too. This number is <b>−${I}</b>, and (−${I}) × (−${I}) = −1.</p><p>The quarter turn to the left is the one called <b>${I}</b>. Try it.</p>`;
-  if (!s.tried.size) return `<p>The ship starts at 1. Multiply by a number ${M} and it moves to <span class="m"><i>m</i></span>. Multiply by ${M} again and it moves to <span class="g"><i>m</i> × <i>m</i></span>.</p><p><b>Find an ${M} that gets the ship from 1 to −1 in two moves</b>, into the <span class="d">dashed dock</span>. Drag the pink handle.</p>`;
+  if (!s.tried.size) return `<p>The ship starts at 1. Multiply by a number ${M} and it moves to <span class="m"><i>m</i></span>. Multiply by ${M} again and it moves to <span class="g"><i>m</i> × <i>m</i></span>.</p><p><b>Find an ${M} that gets the ship from 1 to −1 in two moves</b>, to the <span class="d">space station</span>. Drag the pink handle.</p>`;
   if (!s.free) {
     const what = Math.abs(x) < 0.03 ? "Multiplying by 0 takes the ship straight to 0, and it can't leave." : x > 0
       ? `Multiplying by ${num(x)} ${x > 1.01 ? "moves the ship farther out" : x < 0.99 ? "moves the ship closer in" : "leaves the ship where it is"}. Do it twice and it's still on the right side of 0.`
@@ -608,7 +626,11 @@ function trail(parts, color, alpha, upto = parts.length, t = 1) {
 function drawDocking() {
   const s = S.docking, d = DOCKS[s.k], here = whereabouts(), z = spotOf(here), goal = spotOf(d.to), start = spotOf(d.from), away = s.run || s.landed;
   plane();
-  if (s.grid && s.w) for (let k = -5; k <= 5; k++) for (const [p, q] of [[[k, -5], [k, 5]], [[-5, k], [5, k]]]) beam([px(mul(p, s.w.z)), px(mul(q, s.w.z))], INK.pink, { width: k ? 1 : 1.8, alpha: k ? 0.24 : 0.5 });
+  // the whole plane, making the same move the ship has made since the start
+  if (s.grid) {
+    const move = at(here[1] / d.from[1], here[0] - d.from[0]);
+    for (let k = -8; k <= 8; k++) for (const [p, q] of [[[k, -8], [k, 8]], [[-8, k], [8, k]]]) beam([px(mul(p, move)), px(mul(q, move))], INK.pink, { width: k ? 1.2 : 2, alpha: k ? 0.38 : 0.65 });
+  }
   for (const q of s.tries) { trail(q.parts, INK.green, 0.28); dot(spotOf(q.end), 5, INK.green, 0.4); }
   if (s.run) trail(s.run.parts, INK.green, 0.85, s.run.i + 1, ease(clamp((performance.now() - s.run.from) / s.run.parts[s.run.i].ms, 0, 1)));
   if (s.landed) trail(s.landed.parts, INK.green, 0.85);
@@ -617,8 +639,8 @@ function drawDocking() {
   arrow(z, INK.green, { short: 20 });
   dot([0, 0], 4, INK.glow); ship(z, INK.green, { width: 2.8 });
   // where the dock and the ship are, on opposite sides so they stay apart as the ship closes in
-  if (!s.done) { bearing(goal, 34, INK.amber); place(goal, 45, 46, INK.amber, d.to[0]); }
-  bearing(z, 24, INK.green); if (here[1] > 0.12) place(z, -45, 38, INK.green, here[0]);
+  if (!s.done) { bearing(goal, 34, INK.amber); place(goal, 45, 60, INK.amber, d.to[0]); }
+  bearing(z, 24, INK.green); if (here[1] > 0.12) place(z, -45, gap(z, goal) * U < 60 ? 60 : 38, INK.green, here[0]);
 }
 // the angle from the line to z, as an arc round 0
 function bearing(z, radius, color) {
@@ -669,11 +691,11 @@ function sayDocking() {
     const what = lost ? `The ship went <b>off the screen</b>. ${okA ? "The angle is right, but" : `For the angle, ${A}. For the distance,`} ${D}.` : far < 0.02 ? "Stretching by 0 takes the ship to 0." : okA ? `<b>The angle is right.</b> Now the distance: ${D}.` : okD ? `<b>The distance is right.</b> Now the angle: ${A}.` : `For the angle, ${A}. For the distance, ${D}.`;
     return `<p>${what}</p><p>Change ${w} and press <b>Go</b>. The ship leaves from the start again.</p>`;
   }
-  return [
-    `<p>In Station 1 you dragged your number into place. Now you write it, and it's called ${w}: how far to <b>turn</b> the ship around 0, and how many times farther out to <b>stretch</b> it.</p><p>This <span class="d">dock</span> is as far out as the ship is. <b>What turn gets it there?</b></p>`,
-    `<p>This time the <span class="d">dock</span> is in the same direction as the ship, only farther out.</p><p><b>What do you multiply ${num(d.from[1])} by to get ${num(d.to[1])}?</b></p>`,
+  return (s.grid ? "<p>The <span class=\"m\">pink grid</span> will make the same move as the ship.</p>" : "") + [
+    `<p>In Station 1 you dragged your number into place. Now you write it, and it's called ${w}: how far to <b>turn</b> the ship around 0, and how many times farther out to <b>stretch</b> it.</p><p>The <span class="d">space station</span> is as far out as the ship is. <b>What turn gets it there?</b></p>`,
+    `<p>This time the <span class="d">space station</span> is in the same direction as the ship, only farther out.</p><p><b>What do you multiply ${num(d.from[1])} by to get ${num(d.to[1])}?</b></p>`,
     `<p>Now it needs both. <b>How much more does the ship have to turn, and how many times farther out does it have to be?</b></p>`,
-    `<p>This ship has drifted off, and its <span class="d">dock</span> is home, at the number 1.</p><p><b>Undo the turn and the stretch.</b> The blanks take negative numbers, and fractions like 1/2.</p>`,
+    `<p>This ship has drifted off, and its <span class="d">space station</span> is back home, at the number 1.</p><p><b>Undo the turn and the stretch.</b> The blanks take negative numbers, and fractions like 1/2.</p>`,
     `<p>This time the ship is multiplied by the same ${w} <b>three times in a row</b>.</p><p><b>What turn, done three times, makes 90°? What stretch, done three times, takes ${num(d.from[1])} to ${num(d.to[1])}?</b></p>`,
     `<p>Any ${w} can also be written <i>a</i> + <i>bi</i>: <i>a</i> steps along, and <i>b</i> steps up. That says where ${w} is on the screen, and leaves you to work out what it does.</p><p>The ship needs to turn 90° and stretch by 2. <b>Which spot is at 90° and 2 out?</b></p>`,
   ][s.k];
@@ -997,9 +1019,9 @@ function paint() {
   $("ride").setAttribute("aria-pressed", F.ride);
   for (const b of $("pads").children) b.classList.toggle("held", keys[b.dataset.k]);
   if (!F.on) cv.setAttribute("aria-label", {
-    twice: `A number line${S.twice.free ? " crossed by an upright one" : ""} with arrows to m and to m times m. A ship is at m times m, and a dashed dock is at −1.`,
+    twice: `A number line${S.twice.free ? " crossed by an upright one" : ""} with arrows to m and to m times m. A ship is at m times m, and a space station is at −1.`,
     algebra: `An arrow to z, multiplied by i ${S.algebra.n} times.`,
-    docking: `A ship at ${polar(whereabouts())}, and a dashed dock at ${polar(DOCKS[S.docking.k].to)}.`,
+    docking: `A ship at ${polar(whereabouts())}, and a space station at ${polar(DOCKS[S.docking.k].to)}.`,
     flying: `A ship among ${F.rocks.length} rocks.`,
   }[S.at]);
 }
