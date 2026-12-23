@@ -63,7 +63,13 @@ h1 { margin: 0; color: var(--ink); font: 900 1.35rem/1 var(--text); padding-top:
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 
 .stage { position: relative; min-height: 0; overflow: hidden; }
-#town { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: pointer; }
+#town { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#town:active { cursor: grabbing; }
+#town:focus-visible { outline-offset: -4px; }
+.zoom { position: absolute; right: .9rem; bottom: .7rem; display: grid; gap: .35rem; }
+.zoom .btn { width: 44px; padding: 0; font-size: 1.35rem; line-height: 1; }
+.zoom svg { width: 20px; height: 20px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.zoom .btn:disabled { opacity: .45; cursor: default; }
 .inside {
   position: absolute; left: .9rem; bottom: .7rem; width: 236px;
   background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: .5rem .6rem .55rem;
@@ -195,6 +201,7 @@ dialog p { margin: 0 0 .8rem; }
   .drain svg { height: 34px; }
   .drain .key { display: none; }
   kbd { display: none; }
+  .zoom { right: .4rem; bottom: .4rem; }
   .inside { left: .4rem; bottom: .4rem; width: 156px; padding: .35rem .4rem; }
   .inside canvas { height: 108px; }
   .inside h2 { font-size: .82rem; }
@@ -269,7 +276,7 @@ dialog p { margin: 0 0 .8rem; }
   </header>
 
   <main class="stage" id="stage">
-    <canvas id="town" role="img" aria-label="A small town on a slab of ground, with a water tower standing over it."></canvas>
+    <canvas id="town" tabindex="0" role="application" aria-roledescription="map" aria-label="A small town on a slab of ground, with a water tower standing over it. Arrow keys move around, plus and minus zoom, and 0 shows the whole town."></canvas>
     <p class="clock" id="clock" hidden><b id="clockOut"></b><span id="tankOut2"></span></p>
     <section class="key-box" id="key" aria-labelledby="key-h" hidden>
       <h2 id="key-h">Buildings below 40 psi</h2>
@@ -277,6 +284,11 @@ dialog p { margin: 0 0 .8rem; }
       <p data-st="low"><canvas width="66" height="66" aria-hidden="true"></canvas><span>very weak<span class="range">, under 20</span></span><b></b></p>
       <p data-st="dry"><canvas width="66" height="66" aria-hidden="true"></canvas><span>dry</span><b></b></p>
     </section>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button class="btn" id="zin" type="button" aria-label="Zoom in" aria-keyshortcuts="+"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3V17M3 10H17"/></svg></button>
+      <button class="btn" id="zout" type="button" aria-label="Zoom out" aria-keyshortcuts="-"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17"/></svg></button>
+      <button class="btn" id="zall" type="button" aria-label="Show the whole town" aria-keyshortcuts="0"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3H7M13 3H17V7M17 13V17H13M7 17H3V13"/></svg></button>
+    </div>
     <section class="inside" aria-labelledby="in-h">
       <header><h2 id="in-h"></h2><button class="btn small" id="house" type="button" aria-label="Look inside the next building" aria-keyshortcuts="H">Next<kbd>H</kbd></button></header>
       <canvas id="room" role="img" aria-label=""></canvas>
@@ -357,7 +369,7 @@ dialog p { margin: 0 0 .8rem; }
   <p><b>1. Height.</b> Three tanks hold the same 500,000 gallons. What differs is how high the water sits. Drain them and watch the showers and sprinklers. The dashed line on the chart marks 40 psi.</p>
   <p><b>2. A day.</b> Pumps work best at a steady rate, and a town never uses water at a steady rate. The tower sits between the two. When the pumps send more than the town uses, the extra climbs the central pipe into the tank. In the morning rush the water turns around and comes back down. Set how hard the pumps run and how much the tank holds, then play the day. If the tank runs out, the pumps still push, but the pressure sags until the taps draw only what the pumps send, and the highest taps lose theirs first. The chart marks those hours in red. Day 1 starts at midnight with a full tank, and changing the pumps or the tank starts over. If the pumps fall short of a day's water, a big tank can hide it for a while. <b>Skip a day</b> to see how long it lasts.</p>
   <p><b>3. Fire.</b> Water loses pressure to friction as it moves through a pipe, and doubling the flow costs nearly four times as much. With the hydrant shut the level sheet lies almost flat. Open it, and the sheet tilts down toward the fire. A town tries to keep at least 20 psi in its mains even then. Wider mains lose far less. Joining the dead ends lets water reach the hydrant from more than one side.</p>
-  <p><b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure. A drop over a building warns that its highest tap is below 40 psi: partly full for weak, nearly empty for very weak, and struck through for dry. Tap a building to look inside it. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
+  <p><b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure. A drop over a building warns that its highest tap is below 40 psi: partly full for weak, nearly empty for very weak, and struck through for dry. Tap a building to look inside it. Drag to move around, and scroll or pinch to zoom, or press <kbd>+</kbd>, <kbd>-</kbd>, and <kbd>0</kbd> for the whole town. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
   <p>Heights are to scale. The streets are shorter than real ones, and the pumps serve a town of 1,000,000 gallons a day, far more houses than fit here. The first two stations leave out friction in the pipes. In Fire, each foot of street stands for 10 feet of pipe, and the buildings you see use 300 gallons a minute.</p>
   <form method="dialog"><button class="btn">Close</button></form>
 </dialog>
@@ -751,7 +763,10 @@ const shade = (c, t) => mix(c, night ? "#070B1E" : "#33413F", t);
 
 // two units across for one down, and heights drawn to the same scale as the ground
 const cv = $("town"), main = cv.getContext("2d");
-let g = main, dpr = 1, vw = 0, vh = 0, K = 1, ox = 0, oy = 0, pan = 0, panMax = 0;
+let g = main, dpr = 1, vw = 0, vh = 0, K = 1, ox = 0, oy = 0;
+// where we're looking: the zoom, and how far the town's middle is from the screen's. It glides to the goal.
+const view = { z: 1, x: 0, y: 0 }, goal = { z: 1, x: 0, y: 0 }, ZOOM_MAX = 5;
+let fitK = 1;
 const ZK = 1.2247;
 const PX = (x, y) => ox + (x - y) * K;
 const PY = (x, y, z = 0) => oy + (x + y) * 0.5 * K - z * ZK * K;
@@ -787,26 +802,58 @@ function stamp(key, x, y, halfW, up, down, draw, alpha = 1, sleeps = false) {
 }
 function press(key, x, y, halfW, up, down, draw, alpha) {
   let s = sprites.get(key);
+  // nothing to do for what's off the screen
+  const cx = PX(x, y), cy = PY(x, y), M = 8;
+  if (alpha <= 0 || cx + halfW * K + M < 0 || cx - halfW * K - M > vw || cy + down * K + M < 0 || cy - up * K - M > vh) return;
   if (!s) {
+    // the finest detail worth keeping, so a close look on a sharp screen doesn't use up memory
+    const dots = Math.min(dpr, 8 / K);
     const c = document.createElement("canvas");
     const L = Math.ceil(halfW * K) + 4, U = Math.ceil(up * K) + 4, B = Math.ceil(down * K) + 4;
-    c.width = 2 * L * dpr;
-    c.height = (U + B) * dpr;
+    c.width = Math.ceil(2 * L * dots);
+    c.height = Math.ceil((U + B) * dots);
     const keep = [g, ox, oy];
     g = c.getContext("2d");
-    g.scale(dpr, dpr);
+    g.scale(dots, dots);
     g.lineJoin = g.lineCap = "round";
     ox = L - (x - y) * K;
     oy = U - (x + y) * 0.5 * K;
     draw();
     [g, ox, oy] = keep;
-    s = { c, L, U, w: 2 * L, h: U + B };
+    s = { c, L, U, w: c.width / dots, h: c.height / dots, K };
     sprites.set(key, s);
   }
-  if (alpha <= 0) return;
+  // mid-zoom, stretch the last drawing until the view settles
+  const f = K / s.K;
   g.globalAlpha = Math.min(1, alpha);
-  g.drawImage(s.c, PX(x, y) - s.L, PY(x, y) - s.U, s.w, s.h);
+  g.drawImage(s.c, cx - s.L * f, cy - s.U * f, s.w * f, s.h * f);
   g.globalAlpha = 1;
+}
+
+// the ground is too big to stamp when zoomed in, so it's drawn at the size of the screen and kept until the view moves
+const layers = new Map();
+function layer(name, draw, alpha) {
+  const keep = [g, C, night], sig = [ox, oy, K, vw, vh, dpr].join(), n = V.dark;
+  for (const [dark, a] of [[false, n < 0.995 ? (alpha === 1 ? 1 : alpha * (1 - n)) : 0], [true, n > 0.005 ? alpha * n : 0]]) {
+    if (a <= 0) continue;
+    const key = name + dark;
+    let l = layers.get(key);
+    if (!l) layers.set(key, (l = { c: document.createElement("canvas") }));
+    if (l.sig !== sig) {
+      l.sig = sig;
+      l.c.width = Math.round(vw * dpr);
+      l.c.height = Math.round(vh * dpr);
+      g = l.c.getContext("2d");
+      g.scale(dpr, dpr);
+      g.lineJoin = "round"; g.lineCap = "round";
+      C = dark ? NIGHT : DAY; night = dark;
+      draw();
+      [g, C, night] = keep;
+    }
+    g.globalAlpha = a;
+    g.drawImage(l.c, 0, 0, vw, vh);
+    g.globalAlpha = 1;
+  }
 }
 
 // ---------- Ground ----------
@@ -1485,10 +1532,9 @@ function draw() {
   C = light(V.dark); night = V.dark > 0.5;
   if (isDay()) drawSun();
   if (isFire() && !V.heads) moveHeads(1);
-  ox = vw / 2 - (W - D) / 2 * K + pan;
   const x = V.flow;
-  stamp("slab", W / 2, D / 2, (W + D) / 2, (W + D) / 4, (W + D) / 4 + 30, drawSlab);
-  stamp("ground", W / 2, D / 2, (W + D) / 2, (W + D) / 4, (W + D) / 4 + 30, drawGround, 1 - 0.42 * x);
+  layer("slab", drawSlab, 1);
+  layer("ground", drawGround, 1 - 0.42 * x);
   drawCloudShadows();
   if (x > 0.01) drawPipes(x);
   const F = FIRES[FIRE.at], fire = isFire() ? [
@@ -1532,12 +1578,61 @@ function size() {
   dpr = Math.min(3, devicePixelRatio || 1);
   cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
   // the sheet's far corner sits 133 above the slab's, and the slab's near corner 450 below
-  const need = 590, was = K;
-  K = Math.min((vh - 12) / need, (vw - 8) / (vw < 640 ? 640 : 860));
-  if (K !== was) sprites.clear();
-  oy = (vh - need * K) / 2 + 136 * K;
-  panMax = Math.max(0, ((W + D) * K - vw) / 2 + 10);
-  pan = clamp(pan, -panMax, panMax);
+  const was = fitK;
+  fitK = Math.min((vh - 12) / 590, (vw - 8) / (vw < 640 ? 640 : 860));
+  for (const v of [view, goal]) { v.x *= fitK / was; v.y *= fitK / was; }
+  hold(goal);
+  hold(view);
+  sprites.clear();
+  look();
+}
+
+// ---------- Zoom and pan ----------
+
+// turn the view into the scale and origin everything draws from
+function look() {
+  K = fitK * view.z;
+  ox = vw / 2 - (W - D) / 2 * K + view.x;
+  oy = vh / 2 - 159 * K + view.y;
+}
+// some of the town always stays on the screen
+function hold(v) {
+  v.z = clamp(v.z, 1, ZOOM_MAX);
+  const k = fitK * v.z, mx = Math.max(0, 430 * k - vw * 0.25), my = Math.max(0, 300 * k - vh * 0.25);
+  v.x = clamp(v.x, -mx, mx);
+  v.y = clamp(v.y, -my, my);
+}
+// zoom while keeping whatever is under this point of the screen where it is
+function zoomAt(f, x = vw / 2, y = vh / 2) {
+  const z = clamp(goal.z * f, 1, ZOOM_MAX), t = z / goal.z, cx = x - vw / 2, cy = y - vh / 2;
+  goal.z = z;
+  goal.x = cx - (cx - goal.x) * t;
+  goal.y = cy - (cy - goal.y) * t;
+  hold(goal);
+  zoomButtons();
+  wake();
+}
+function panBy(dx, dy, now) {
+  goal.x += dx;
+  goal.y += dy;
+  hold(goal);
+  if (now) Object.assign(view, goal);
+  zoomButtons();
+  wake();
+}
+function wholeTown() { Object.assign(goal, { z: 1, x: 0, y: 0 }); zoomButtons(); wake(); }
+function zoomButtons() {
+  $("zin").disabled = goal.z >= ZOOM_MAX;
+  $("zout").disabled = goal.z <= 1;
+  $("zall").disabled = goal.z === 1 && !goal.x && !goal.y;
+}
+let drawnAt = 1;
+function moveView(ease) {
+  const near = Math.abs(goal.z - view.z) < 0.002 * goal.z && Math.abs(goal.x - view.x) < 0.3 && Math.abs(goal.y - view.y) < 0.3;
+  for (const k of ["z", "x", "y"]) view[k] = near ? goal[k] : lerp(view[k], goal[k], ease);
+  look();
+  // once it settles, draw everything again at the new size so it's sharp
+  if (near && !fingers.size && drawnAt !== view.z) { drawnAt = view.z; sprites.clear(); }
 }
 
 // ---------- Inside a building ----------
@@ -1892,6 +1987,10 @@ const ACT = {
   b: () => visit(step(-1)),
   o: () => { if (isFire()) setFire({ hoses: FIRE.hoses ? 0 : FIRES[FIRE.at].need }); },
   a: () => $("info").showModal(),
+  "+": () => zoomAt(1.5),
+  "=": () => zoomAt(1.5),
+  "-": () => zoomAt(1 / 1.5),
+  0: wholeTown,
 };
 for (const [id, k] of [["play", "d"], ["refill", "r"], ["swap", "t"], ["run", "p"], ["skip", "s"], ["open", "o"], ["again", "r"], ["house", "h"], ["night", "m"], ["about", "a"]]) $(id).addEventListener("click", ACT[k]);
 document.querySelectorAll(".btn.flow").forEach((b) => b.addEventListener("click", ACT.f));
@@ -1905,18 +2004,43 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   f();
 });
-// tap a building to look inside; drag sideways when the town is wider than the screen
-let down = null;
-cv.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, pan, moved: false }; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener("pointermove", (e) => {
-  if (!down) return;
-  if (Math.abs(e.clientX - down.x) > 6) down.moved = true;
-  if (down.moved && panMax) { pan = clamp(down.pan + e.clientX - down.x, -panMax, panMax); wake(); }
+// tap a building to look inside, drag to move around, and pinch or scroll to zoom
+const fingers = new Map();
+let down = null, pinch = null;
+const spot = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function spread() {
+  const [a, b] = [...fingers.values()];
+  return { d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+}
+cv.addEventListener("pointerdown", (e) => {
+  if (e.button) return;
+  cv.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId, spot(e));
+  down = fingers.size === 1 ? { at: spot(e), moved: false } : null;
+  pinch = fingers.size === 2 ? spread() : null;
 });
-cv.addEventListener("pointercancel", () => (down = null));
-cv.addEventListener("pointerup", (e) => {
+cv.addEventListener("pointermove", (e) => {
+  const was = fingers.get(e.pointerId);
+  if (!was) return;
+  const at = spot(e);
   if (down && !down.moved) {
-    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (Math.hypot(at[0] - down.at[0], at[1] - down.at[1]) < 6) return;
+    down.moved = true;
+  }
+  fingers.set(e.pointerId, at);
+  if (pinch && fingers.size === 2) {
+    const now = spread();
+    panBy(now.x - pinch.x, now.y - pinch.y, true);
+    zoomAt(now.d / pinch.d, now.x, now.y);
+    Object.assign(view, goal);
+    pinch = now;
+  } else if (fingers.size === 1) panBy(at[0] - was[0], at[1] - was[1], true);
+});
+function lift(e) {
+  fingers.delete(e.pointerId);
+  pinch = null;
+  if (e.type === "pointerup" && down && !down.moved) {
+    const [x, y] = down.at;
     const hit = BUILDINGS.filter((b) => {
       const dx = Math.abs(x - PX(b.x, b.y)), half = (b.w + b.d) / 2 * K;
       return dx < half && y > PY(b.x, b.y, b.h) - half * 0.3 && y < PY(b.x, b.y) + half / 2;
@@ -1924,7 +2048,27 @@ cv.addEventListener("pointerup", (e) => {
     if (hit) { S.house = hit.i; paint(); }
   }
   down = null;
+  wake();
+}
+cv.addEventListener("pointerup", lift);
+cv.addEventListener("pointercancel", lift);
+cv.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  // a trackpad pinch arrives as a wheel with ctrl held, in much smaller steps
+  const step = e.deltaY * (e.deltaMode === 1 ? 16 : 1) * (e.ctrlKey ? 0.01 : 0.002);
+  zoomAt(Math.exp(-clamp(step, -0.4, 0.4)), ...spot(e));
+}, { passive: false });
+cv.addEventListener("dblclick", (e) => zoomAt(1.8, ...spot(e)));
+cv.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key], n = e.shiftKey ? 180 : 60;
+  if (!d) return;
+  e.preventDefault();
+  panBy(d[0] * n, d[1] * n);
 });
+$("zin").addEventListener("click", () => zoomAt(1.5));
+$("zout").addEventListener("click", () => zoomAt(1 / 1.5));
+$("zall").addEventListener("click", wholeTown);
 function save() {
   const p = new URLSearchParams();
   if (isDay()) {
@@ -2006,6 +2150,7 @@ function frame(now) {
   V.flow = lerp(V.flow, +S.flow, ease); if (Math.abs(V.flow - S.flow) < 0.01) V.flow = +S.flow;
   V.sheet = lerp(V.sheet, +S.sheet, ease); if (Math.abs(V.sheet - S.sheet) < 0.01) V.sheet = +S.sheet;
   V.swap = still ? 1 : Math.min(1, V.swap + dt * 2.6);
+  moveView(still ? 1 : 1 - Math.exp(-dt * 14));
   setLight(ease);
   if (isFire()) {
     moveHeads(ease);
@@ -2055,6 +2200,7 @@ V.hose = FIRE.got;
 V.burn = FIRE.got >= FIRES[FIRE.at].need ? 0 : 1;
 V.dark = isDay() ? darkness(minute()) : isFire() ? darkness(EVENING) : +uiNight;
 size();
+zoomButtons();
 motion();
 show(S.station);
 </script>
