@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Water Town — The Cabinet of Curios</title>
-<meta name="description" content="A little town and its water tower. Swap the tower for a tall column or a squat tank, drain it, and watch the showers and sprinklers.">
+<meta name="description" content="A little town and its water tower. Swap the tower for a tall column or a squat tank, then run the town through a day and watch water climb back up into the tank at night.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚰</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,8 +51,16 @@ kbd { font: 600 .74em var(--text); border: 1px solid currentColor; border-radius
 .back { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-size: .92rem; text-decoration: none; }
 .back .short { display: none; }
 .back:hover { color: var(--ink); text-decoration: underline; }
-h1 { margin: 0; font: 900 1.35rem/1 var(--text); padding-top: .15em; white-space: nowrap; }
+h1 { margin: 0; color: var(--ink); font: 900 1.35rem/1 var(--text); padding-top: .15em; white-space: nowrap; }
 .bar .gap { flex: 1; }
+
+.bar.over-dark { --ink: #E9EDF7; --muted: #C3CCE4; }
+.bar.over-light { --ink: #22333B; --muted: #44555B; }
+.bar.over-light .btn, .bar.over-light .tabs, .bar.over-dark .btn, .bar.over-dark .tabs { --ink: var(--panel-ink); --muted: var(--panel-ink); }
+.app { --panel-ink: #22333B; }
+.tabs { display: flex; gap: .25rem; padding: .2rem; background: var(--panel); border: 1px solid var(--edge); border-radius: 11px; }
+.tabs button { font: 600 .95rem/1 var(--text); color: var(--ink); background: none; border: 0; border-radius: 8px; min-height: 40px; min-width: 44px; padding: .2rem .85rem 0; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 
 .stage { position: relative; min-height: 0; overflow: hidden; }
 #town { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: pointer; }
@@ -64,11 +72,37 @@ h1 { margin: 0; font: 900 1.35rem/1 var(--text); padding-top: .15em; white-space
 .inside h2 { margin: 0; font: 700 .98rem/1.15 var(--text); }
 .inside canvas { display: block; width: 100%; height: 172px; }
 
+.clock { position: absolute; left: 1rem; top: .3rem; margin: 0; padding: .4rem .75rem .35rem; background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; pointer-events: none; }
+.clock b { display: block; font: 900 1.7rem/1.1 var(--text); font-variant-numeric: tabular-nums; min-width: 8.2ch; }
+.clock span { font-size: .9rem; color: var(--muted); }
+
+.panel { display: contents; }
+.set > div { display: contents; }
+.set { display: grid; grid-template-columns: auto 9.5rem auto; gap: 0 .6rem; align-items: center; font-size: .9rem; }
+.set label { color: var(--muted); }
+.set input[type=range] { width: 100%; margin: 0; height: 32px; accent-color: var(--accent); }
+.set output { font-weight: 700; white-space: nowrap; min-width: 5.6rem; }
+.set .check { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: .5rem; min-height: 36px; color: var(--ink); cursor: pointer; }
+.set .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+#day-chart { height: 84px; cursor: ew-resize; touch-action: pan-y; }
+#day-chart .use { fill: var(--water); fill-opacity: .3; }
+#day-chart .fill { fill: var(--good); fill-opacity: .5; }
+#day-chart .sent { fill: none; stroke: var(--ink); stroke-width: 2; }
+#day-chart .tank { fill: var(--water); fill-opacity: .75; }
+#day-chart .tankbox { fill: var(--edge); fill-opacity: .35; }
+#day-chart .dry { fill: var(--low); }
+#day-chart .dark { fill: var(--ink); fill-opacity: .08; }
+.drain .hours { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); line-height: 1.1; }
+.sw { display: inline-block; width: .75em; height: .75em; border-radius: 3px; margin-right: .3em; }
+.sw.use { background: var(--water); opacity: .5; } .sw.sent { background: var(--ink); height: .2em; vertical-align: .22em; } .sw.fill { background: var(--good); opacity: .65; }
+.say .day { display: block; color: var(--muted); }
+
 .dock {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .55rem 1.3rem; align-items: center;
   background: var(--panel); border-top: 1px solid var(--edge); padding: .6rem .9rem .7rem;
 }
-.say { grid-column: 1 / -1; margin: 0; font-size: 1.05rem; line-height: 1.35; min-height: 1.35em; max-width: 110ch; }
+.say { grid-column: 1 / -1; margin: 0; font-size: 1.05rem; line-height: 1.35; min-height: 1.35em; }
+.say.long { min-height: 2.7em; }
 .btn, .pick button {
   font: 600 .95rem/1.1 var(--text); color: var(--ink); background: var(--panel);
   border: 1px solid var(--edge); border-radius: 9px; min-height: 44px; min-width: 44px; padding: .25rem .8rem; cursor: pointer;
@@ -100,12 +134,24 @@ dialog p { margin: 0 0 .8rem; }
 @media (max-width: 1080px) {
   .dock { grid-template-columns: auto minmax(0, 1fr); }
   .acts { grid-column: 1 / -1; }
+  .say.long { min-height: 4.05em; }
 }
 @media (max-width: 640px) {
-  .bar { padding: .2rem .7rem; gap: .5rem; }
+  .bar { padding: .2rem .7rem; gap: .2rem .5rem; flex-wrap: wrap; }
+  .tabs { order: 5; flex-basis: 100%; }
+  .tabs button { flex: 1; }
+  .clock { left: auto; right: .4rem; top: .3rem; padding: .25rem .55rem .2rem; }
+  .clock b { font-size: 1.15rem; }
+  .clock span { font-size: .8rem; }
+  .set { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 .8rem; font-size: .85rem; }
+  .set > div { display: grid; grid-template-columns: 1fr auto; }
+  .set > div input { grid-column: 1 / -1; grid-row: 2; }
+  .set output { min-width: 0; }
+  #day-chart { height: 60px; }
   h1 { font-size: 1.1rem; }
   .dock { grid-template-columns: minmax(0, 1fr); padding: .5rem .7rem .6rem; gap: .45rem; }
   .say { font-size: .95rem; min-height: 4.05em; }
+  .say.long { font-size: .9rem; min-height: 6.75em; }
   .pick { display: grid; grid-template-columns: repeat(3, 1fr); }
   .pick button { min-width: 0; grid-template-columns: auto auto; align-items: center; justify-content: center; }
   .pick svg { width: 26px; height: 26px; }
@@ -129,6 +175,13 @@ dialog p { margin: 0 0 .8rem; }
   .pick svg { width: 26px; height: 26px; }
   .say { font-size: .9rem; }
   #swap, .drain .key { display: none; }
+  .tabs button { min-height: 36px; }
+  .set { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .set output { min-width: 0; }
+  .clock { top: .2rem; left: .6rem; padding: .2rem .5rem .1rem; }
+  .clock b { font-size: 1.1rem; }
+  .clock span { font-size: .78rem; }
+  #day-chart { height: 54px; }
   .drain .top { font-size: .8rem; }
   .drain svg { height: 34px; }
   .btn { padding: .2rem .6rem; }
@@ -166,12 +219,18 @@ dialog p { margin: 0 0 .8rem; }
     <a class="back" href="/"><span class="long">The Cabinet of Curios</span><span class="short">Cabinet</span></a>
     <h1>Water Town</h1>
     <span class="gap"></span>
-    <button class="btn small" id="night" type="button" aria-pressed="false" aria-keyshortcuts="N">Night<kbd>N</kbd></button>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Stations">
+      <button type="button" role="tab" id="tab-height" aria-controls="p-height">1. Height</button>
+      <button type="button" role="tab" id="tab-day" aria-controls="p-day">2. A day</button>
+    </div>
+    <span class="gap"></span>
+    <button class="btn small" id="night" type="button" aria-pressed="false" aria-label="Moonlight" aria-keyshortcuts="M">Moon<kbd>M</kbd></button>
     <button class="btn small" id="about" type="button" aria-keyshortcuts="A">About<kbd>A</kbd></button>
   </header>
 
   <main class="stage" id="stage">
     <canvas id="town" role="img" aria-label="A small town on a slab of ground, with a water tower standing over it."></canvas>
+    <p class="clock" id="clock" hidden><b id="clockOut"></b><span id="tankOut2"></span></p>
     <section class="inside" aria-labelledby="in-h">
       <header><h2 id="in-h"></h2><button class="btn small" id="house" type="button" aria-label="Look inside the next building" aria-keyshortcuts="H">Next<kbd>H</kbd></button></header>
       <canvas id="room" role="img" aria-label=""></canvas>
@@ -180,6 +239,7 @@ dialog p { margin: 0 0 .8rem; }
 
   <section class="dock" aria-label="Controls">
     <p class="say" id="say" aria-live="polite"></p>
+    <div class="panel" id="p-height" role="tabpanel" aria-labelledby="tab-height">
     <div class="pick" id="pick" role="group" aria-label="Tower" aria-keyshortcuts="T">
       <button type="button" data-t="classic"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="f" d="M9 8Q20 1 31 8V14Q31 20 20 20Q9 20 9 14Z"/><path d="M20 20V38M11 18L8 38M29 18L32 38M10 28H30"/></svg>On legs</button>
       <button type="button" data-t="column"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="f" d="M14 5Q20 2 26 5V38H14Z"/></svg>Column</button>
@@ -194,18 +254,38 @@ dialog p { margin: 0 0 .8rem; }
       <button class="btn" id="play" type="button" aria-pressed="false" aria-keyshortcuts="D">Drain<kbd>D</kbd></button>
       <button class="btn" id="refill" type="button" aria-keyshortcuts="R">Refill<kbd>R</kbd></button>
       <button class="btn" id="swap" type="button" aria-keyshortcuts="T">Swap tower<kbd>T</kbd></button>
-      <button class="btn" id="flow" type="button" aria-pressed="false" aria-keyshortcuts="F">Flow<kbd>F</kbd></button>
-      <button class="btn" id="sheet" type="button" aria-pressed="false" aria-keyshortcuts="L">Level<kbd>L</kbd></button>
+      <button class="btn flow" type="button" aria-pressed="false" aria-keyshortcuts="F">Flow<kbd>F</kbd></button>
+      <button class="btn sheet" type="button" aria-pressed="false" aria-keyshortcuts="L">Level<kbd>L</kbd></button>
+    </div>
+    </div>
+    <div class="panel" id="p-day" role="tabpanel" aria-labelledby="tab-day" hidden>
+    <div class="set">
+      <div><label for="pump">Pumps</label><input id="pump" type="range" min="0" max="2500" step="50"><output id="pumpOut" for="pump"></output></div>
+      <div><label for="tank">Tank</label><input id="tank" type="range" min="100000" max="1000000" step="50000"><output id="tankOut" for="tank"></output></div>
+      <label class="check"><input id="only" type="checkbox"> Pump only at night</label>
+    </div>
+    <div class="drain">
+      <div class="top"><span><i class="sw use"></i>town uses <b id="useOut"></b></span><span><i class="sw sent"></i>pumps send <b id="sentOut"></b></span><span class="key"><i class="sw fill"></i>filling the tank</span></div>
+      <svg id="day-chart" viewBox="0 0 1440 84" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <input id="time" type="range" min="0" max="1439" step="5" aria-label="Time of day">
+      <div class="hours" aria-hidden="true"><span>midnight</span><span>6 am</span><span>noon</span><span>6 pm</span><span>midnight</span></div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="run" type="button" aria-pressed="false" aria-keyshortcuts="P">Play<kbd>P</kbd></button>
+      <button class="btn flow" type="button" aria-pressed="false" aria-keyshortcuts="F">Flow<kbd>F</kbd></button>
+      <button class="btn sheet" type="button" aria-pressed="false" aria-keyshortcuts="L">Level<kbd>L</kbd></button>
+    </div>
     </div>
   </section>
 </div>
 
 <dialog id="info" aria-labelledby="info-h">
   <h2 id="info-h">About this town</h2>
-  <p>All three tanks hold the same 500,000 gallons. What differs is how high the water sits. Pressure at a tap depends only on how far the water's surface is above it: every 2.31 feet adds 1 pound per square inch, or psi.</p>
-  <p>Press <b>Drain</b> to let the town use up the water with the pumps off. <b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure.</p>
-  <p>Tap a building to look inside it. The dashed line on the chart marks 40 psi. A shower feels weak below that.</p>
-  <p>Heights are to scale. The streets are shorter than real ones, and the numbers leave out the pressure lost to friction in the pipes.</p>
+  <p><b>Pressure at a tap depends only on how far the water's surface is above it.</b> Every 2.31 feet adds 1 pound per square inch, or psi. A shower feels weak below about 40 psi.</p>
+  <p><b>1. Height.</b> Three tanks hold the same 500,000 gallons. What differs is how high the water sits. Drain them and watch the showers and sprinklers. The dashed line on the chart marks 40 psi.</p>
+  <p><b>2. A day.</b> Pumps work best at a steady rate, and a town never uses water at a steady rate. The tower sits between the two. When the pumps send more than the town uses, the extra climbs the central pipe into the tank. In the morning rush the water turns around and comes back down. Set how hard the pumps run and how much the tank holds, then play the day. If the tank runs out, the pumps still push, but the pressure sags until the taps draw only what the pumps send, and the highest taps lose theirs first. The chart marks those hours in red. It shows the seventh day after starting with a full tank, once the tank has settled into its rhythm.</p>
+  <p><b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure. Tap a building to look inside it. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
+  <p>Heights are to scale. The streets are shorter than real ones, and the pumps serve a town of 1,000,000 gallons a day, far more houses than fit here. The numbers leave out the pressure lost to friction in the pipes.</p>
   <form method="dialog"><button class="btn">Close</button></form>
 </dialog>
 
@@ -221,6 +301,7 @@ const darkScheme = matchMedia("(prefers-color-scheme: dark)");
 // feet, psi, and gallons throughout
 const FT_PER_PSI = 2.307, CAP = 500000, FT3 = CAP / 7.48052;
 const FULL = 136; // the classic tower and the column are full to the same height
+const TANK_DEPTH = FULL - 100;
 // each tank is a radius at every height, from the bottom of its water to the top
 const R_CLASSIC = Math.sqrt(FT3 / (Math.PI * 32));
 const TOWERS = {
@@ -229,7 +310,12 @@ const TOWERS = {
     r: (z) => (z < 112 ? R_CLASSIC * Math.sqrt(Math.max(0, 1 - ((112 - z) / 12) ** 2)) : R_CLASSIC) },
   column: { bottom: 0, top: FULL, R: Math.sqrt(FT3 / (Math.PI * FULL)) },
   squat: { bottom: 0, top: 20, R: Math.sqrt(FT3 / (Math.PI * 20)) },
+  // the day's tower: the classic one, made wider or narrower to hold more or less
+  day: { bottom: 100, top: FULL, R: R_CLASSIC, legs: true },
 };
+TOWERS.classic.legs = true;
+TOWERS.day.r = (z) => TOWERS.classic.r(z) * TOWERS.day.R / R_CLASSIC;
+const PICKS = ["classic", "column", "squat"];
 for (const T of Object.values(TOWERS)) {
   if (!T.r) T.r = () => T.R;
   // cubic feet held up to each height, so a volume can be turned back into a level
@@ -255,9 +341,72 @@ const gallons = (n) => comma(n < 1000 ? n : Math.round(n / 1000) * 1000);
 const comma = (n) => Math.round(n).toLocaleString("en-US");
 const psiText = (p) => (p <= 0 ? "dry" : p < 1 ? "under 1 psi" : `${Math.round(p)} psi`);
 
-const S = { tower: "classic", used: 0, playing: false, flow: false, sheet: false, house: 0 };
+const S = { station: "height", tower: "classic", used: 0, playing: false, flow: false, sheet: false, house: 0 };
+
+// ---------- A day of water ----------
+
+// the town's use at each hour, as a share of its average: quiet at night, a morning peak, an evening one
+const DAY_SHAPE = [0.45, 0.38, 0.35, 0.35, 0.42, 0.65, 1.15, 1.65, 1.6, 1.35, 1.2, 1.12, 1.1, 1.05, 0.98, 0.98, 1.05, 1.25, 1.45, 1.5, 1.35, 1.1, 0.85, 0.6];
+const AVERAGE = 1000000 / 1440; // a million gallons a day, about 700 a minute
+const useShape = (m) => {
+  const i = Math.floor(m / 60) % 24, t = (m % 60) / 60;
+  return lerp(DAY_SHAPE[i], DAY_SHAPE[(i + 1) % 24], (1 - Math.cos(Math.PI * t)) / 2);
+};
+const SHAPES = Array.from({ length: 1440 }, (_, m) => useShape(m));
+const SHAPE_MEAN = SHAPES.reduce((a, b) => a + b, 0) / 1440;
+const USE = SHAPES.map((v) => AVERAGE * v / SHAPE_MEAN);
+const PUMP_ON = (m) => m >= 22 * 60 || m < 6 * 60;
+const DAYS = { t: 390, pump: 750, tank: 200000, only: false, playing: false, run: null };
+// With the tank empty the pumps still push, but the taps want more than they send.
+// Pressure sags until the taps draw only what's coming in. A tap's flow goes with the
+// square root of its pressure, so the higher taps lose theirs first.
+// This finds how high the water can still reach, given the share of the use the pumps cover.
+function sagged(share) {
+  const drawn = (h) => BUILDINGS.reduce((sum, b) => { for (let i = 0; i < b.floors; i++) sum += Math.sqrt(Math.max(0, h - tapHeight(i))); return sum; }, 0);
+  if (share <= 0) return 0;
+  const want = share * drawn(TOWERS.day.bottom);
+  let lo = 0, hi = TOWERS.day.bottom;
+  for (let i = 0; i < 24; i++) { const h = (lo + hi) / 2; drawn(h) < want ? (lo = h) : (hi = h); }
+  return hi;
+}
+// a minute at a time for seven days from a full tank, keeping the last day
+function simulate() {
+  const { pump, tank, only } = DAYS, run = { level: [], sent: [], short: [], reach: [] };
+  let v = tank;
+  for (let i = 0; i < 7 * 1440; i++) {
+    const m = i % 1440, use = USE[m];
+    let sent = !only || PUMP_ON(m) ? pump : 0;
+    // a full tank closes its valve, and the pumps send only what the town is using
+    if (v >= tank && sent > use) sent = use;
+    v = clamp(v + sent - use, 0, tank);
+    if (i >= 6 * 1440) { run.level.push(v); run.sent.push(sent); 
+      const short = v <= 0 && sent < use;
+      run.short.push(short);
+      run.reach.push(short ? sagged(sent / use) : levelOf("day", CAP * (1 - v / tank)));
+    }
+  }
+  DAYS.run = run;
+  run.low = Math.min(...run.level);
+  run.lowAt = run.level.indexOf(run.low);
+  run.shortFor = run.short.filter(Boolean).length;
+  run.firstShort = run.short.indexOf(true);
+}
+const isDay = () => S.station === "day";
+const minute = () => Math.floor(DAYS.t) % 1440;
+const kind = () => (isDay() ? "day" : S.tower);
+// the gallons in the tank now, whether anything is pushing on the pipes, and how high the water reaches
+const stored = () => (isDay() ? DAYS.run.level[minute()] : CAP - S.used);
+const wet = () => (isDay() ? stored() + DAYS.run.sent[minute()] : stored());
+const surface = () => (isDay() ? DAYS.run.reach[minute()] : levelOf(S.tower, S.used));
+const clockText = (m) => `${Math.floor(m / 60) % 12 || 12}:${String(Math.floor(m) % 60).padStart(2, "0")} ${m < 720 ? "am" : "pm"}`;
+// how much runs, by the hour: showers, kitchens, sprinklers, and traffic
+const within = (m, spans) => spans.some(([a, b]) => m >= a * 60 && m < b * 60);
+const showering = (m) => !isDay() || within(m, [[5.75, 9], [18.5, 22]]);
+const cooking = (m) => !isDay() || within(m, [[6.25, 9.5], [11.5, 13.5], [16.75, 20.5]]);
+const watering = (m) => !isDay() || within(m, [[6, 9], [18, 20.5]]);
+const traffic = (m) => (!isDay() || within(m, [[6.5, 21]]) ? 4 : within(m, [[5.5, 23]]) ? 2 : 0);
 // what's drawn glides toward what's set
-const V = { level: FULL, flow: 0, sheet: 0, old: null, swap: 1 };
+const V = { level: FULL, flow: 0, sheet: 0, old: null, swap: 1, dark: 0, late: 0 };
 
 // ---------- The town ----------
 
@@ -313,6 +462,7 @@ const MAINS = {
 };
 const PIPES = []; // { pts: [[x,y,z]…], q: buildings served, wide, phase }
 const DEEP = -9;
+const HUT = [172, 146]; // the pump house
 (function layPipes() {
   const total = {};
   const count = (id) => (total[id] = BUILDINGS.filter((b) => b.main === id).reduce((s, b) => s + b.floors, 0) + MAINS[id].kids.reduce((s, k) => s + count(k), 0));
@@ -356,7 +506,28 @@ const NIGHT = {
   steel: ["#D5DEF2", "#AAB7D6", "#4A5880"], leg: ["#A9B6D4", "#5A688F"], sign: "#26406B", inside: "#141B33", shadow: "rgba(4,8,24,.32)", drop: "#CFEAFF", dropEdge: "#5AB4FF",
   water: "#3E9DF0", waterTop: "#9AD4FF", sheet: "110,190,255", good: "#7FDB92", weak: "#FFBE5C", low: "#FF8585", dry: "#A5ABB8", ink: "#E9EDF7", panel: "#131C36",
 };
-let C = DAY, night = false;
+// C is the light on the town; UI is the page's own light or dark, for tags and the room
+let C = DAY, night = false, late = false, UI = DAY, uiNight = false;
+const BLENDS = [];
+// the town's colors part way from day to night
+function light(t) {
+  const i = Math.round(t * 16);
+  if (!i) return DAY;
+  if (i === 16) return NIGHT;
+  if (BLENDS[i]) return BLENDS[i];
+  const m = (a, b) => (Array.isArray(a) ? a.map((v, k) => m(v, b[k])) : a[0] === "#" ? mixHex(a, b, i / 16) : i < 8 ? a : b), out = {};
+  for (const k in DAY) out[k] = m(DAY[k], NIGHT[k] || DAY[k]);
+  return (BLENDS[i] = out);
+}
+// how dark it is outside, and how many people have gone to bed
+const ramp = (m, a, b) => { const t = clamp((m / 60 - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const darkness = (m) => 1 - ramp(m, 5.25, 6.75) + ramp(m, 19, 20.75);
+const asleep = (m) => 1 - ramp(m, 5, 6) + ramp(m, 22, 23.5);
+const SKY = [[0, "#0B1430", "#243056"], [4.75, "#0B1430", "#2A3560"], [5.9, "#5A6CA0", "#F3AE86"], [7, "#B9DCEA", "#FBE3BC"], [9.5, "#CFE6EE", "#F6EFD9"], [17.5, "#CFE6EE", "#F6EFD9"], [19, "#9DB6D6", "#F8BE78"], [20, "#474C84", "#E0846A"], [21, "#141D42", "#3B3F6B"], [22, "#0B1430", "#243056"], [24, "#0B1430", "#243056"]];
+function skyAt(m) {
+  const h = m / 60, i = SKY.findIndex((k, j) => j && h <= k[0]), a = SKY[i - 1], b = SKY[i], t = (h - a[0]) / (b[0] - a[0]);
+  return [mixHex(a[1], b[1], t), mixHex(a[2], b[2], t)];
+}
 // one color toward another, both #RRGGBB
 function mix(a, b, t) {
   const n = (s, i) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
@@ -391,7 +562,18 @@ function box(x, y, w, d, z0, z1, c, top) {
 
 // things that never change are drawn once and stamped each frame
 let sprites = new Map();
-function stamp(key, x, y, halfW, up, down, draw, alpha = 1) {
+// each is drawn by day and by night, and dusk lays one over the other
+function stamp(key, x, y, halfW, up, down, draw, alpha = 1, sleeps = false) {
+  const keep = [C, night, late], n = V.dark;
+  if (n < 0.995) { C = DAY; night = false; late = false; press(`d-${key}`, x, y, halfW, up, down, draw, alpha === 1 ? 1 : alpha * (1 - n)); }
+  if (n > 0.005) {
+    C = NIGHT; night = true; late = false;
+    if (!sleeps || V.late < 0.995) press(`n-${key}`, x, y, halfW, up, down, draw, alpha * n);
+    if (sleeps && V.late > 0.005) { late = true; press(`l-${key}`, x, y, halfW, up, down, draw, alpha * n * V.late); }
+  }
+  [C, night, late] = keep;
+}
+function press(key, x, y, halfW, up, down, draw, alpha) {
   let s = sprites.get(key);
   if (!s) {
     const c = document.createElement("canvas");
@@ -410,7 +592,7 @@ function stamp(key, x, y, halfW, up, down, draw, alpha = 1) {
     sprites.set(key, s);
   }
   if (alpha <= 0) return;
-  g.globalAlpha = alpha;
+  g.globalAlpha = Math.min(1, alpha);
   g.drawImage(s.c, PX(x, y) - s.L, PY(x, y) - s.U, s.w, s.h);
   g.globalAlpha = 1;
 }
@@ -469,7 +651,7 @@ function drawGround() {
 
 // ---------- Buildings ----------
 
-const lit = (i) => ((i * 7919 + 13) % 10) < 6;
+const lit = (i) => ((i * 7919 + 13) % 10) < (late ? 1 : 6);
 function windows(b, face, floors, n) {
   const a = b.x - b.w / 2, e = b.y - b.d / 2, len = face === "y" ? b.w : b.d;
   for (let f = 0; f < floors; f++) {
@@ -579,8 +761,8 @@ function paintLetter(ch, deg, r, z, size) {
 }
 const NAME = "LEAFLET";
 const LEGS = [155, 245, -25, 65]; // back pair first
-function drawStand() {
-  const R = R_CLASSIC, foot = R + 3, head = R * 0.98, topZ = 113;
+function drawStand(R) {
+  const foot = R + 3, head = R * 0.98, topZ = 113;
   const r = (z) => lerp(foot, head, z / topZ);
   g.beginPath(); ring(TX + 34, TY + 4, 0, R); g.fillStyle = C.shadow; g.fill();
   for (const d of LEGS) disc(...on(d, foot, 0), 3.4, shade(C.walk, 0.2));
@@ -603,7 +785,8 @@ function drawStand() {
 }
 function drawShell(kind) {
   const T = TOWERS[kind], R = T.R;
-  if (kind === "classic") {
+  if (T.legs) {
+    const k = R / R_CLASSIC;
     turned(99.5, 112, (z) => R * Math.sqrt(Math.max(0, 1 - ((112 - z) / 12.6) ** 2)), (z) => 0.12 + (112 - z) * 0.022);
     turned(112, 113.6, () => R + 3.2, () => 0.24);
     turned(113.6, 136, () => R);
@@ -613,7 +796,7 @@ function drawShell(kind) {
     g.strokeStyle = C.leg[1]; g.lineWidth = 0.7 * K;
     for (const z of [115.4, 117.4]) { g.beginPath(); g.ellipse(PX(TX, TY), PY(TX, TY, z), (R + 3) * Math.SQRT2 * K, (R + 3) * Math.SQRT1_2 * K, 0, 0, Math.PI); g.stroke(); }
     for (let d = -45; d <= 135; d += 12) line([on(d, R + 3, 113.6), on(d, R + 3, 117.4)], C.leg[1], 0.6 * K);
-    [...NAME].forEach((ch, i) => paintLetter(ch, 105 - i * 14, R, 126, 10));
+    [...NAME].forEach((ch, i) => paintLetter(ch, 105 - i * 14, R, 125.5, 10 * Math.min(k, 1.35)));
   } else if (kind === "column") {
     turned(0, 136, () => R);
     turned(136, 142, (z) => R * Math.sqrt(Math.max(0, 1 - ((z - 136) / 6) ** 2)), () => -0.05);
@@ -630,8 +813,8 @@ function drawWater(kind, level) {
   if (level <= T.bottom + 0.05) return;
   const step = Math.max(0.35, 1 / (ZK * K));
   g.beginPath();
-  if (kind === "classic") for (let z = T.bottom + 0.2; z < Math.min(level, 112); z += step) { const r = T.r(z) - 0.4; if (r > 0) { g.moveTo(PX(TX, TY) + r * Math.SQRT2 * K, PY(TX, TY, z)); ring(TX, TY, z, r); } }
-  const lo = kind === "classic" ? 112 : 0, r = T.R - 0.4, a = r * Math.SQRT2 * K;
+  if (T.legs) for (let z = T.bottom + 0.2; z < Math.min(level, 112); z += step) { const r = T.r(z) - 0.4; if (r > 0) { g.moveTo(PX(TX, TY) + r * Math.SQRT2 * K, PY(TX, TY, z)); ring(TX, TY, z, r); } }
+  const lo = T.legs ? 112 : 0, r = T.R - 0.4, a = r * Math.SQRT2 * K;
   if (level > lo) {
     const x = PX(TX, TY), y0 = PY(TX, TY, lo), y1 = PY(TX, TY, level);
     g.moveTo(x + a, y0); g.ellipse(x, y0, a, a / 2, 0, 0, Math.PI); g.lineTo(x - a, y1); g.lineTo(x + a, y1); g.closePath();
@@ -642,10 +825,11 @@ function drawWater(kind, level) {
   disc(TX, TY, level, T.r(level) - 0.4, C.waterTop);
 }
 function drawTower(kind, level, alpha) {
-  const T = TOWERS[kind], up = 190, x = V.flow;
+  const T = TOWERS[kind], up = 210, x = V.flow;
   const half = (T.R + 40) * 1.5;
   g.save();
-  if (kind === "classic") stamp("stand", TX, TY, half, up, 50, drawStand, alpha);
+  const id = kind === "day" ? `day${Math.round(T.R * 10)}` : kind;
+  if (T.legs) stamp(`stand-${id}`, TX, TY, half, up, 50, () => drawStand(T.R), alpha);
   else stamp(`shadow-${kind}`, TX, TY, half + 60, up, 50, () => {
     const l = kind === "column" ? 60 : 12;
     g.beginPath(); ring(TX, TY, 0, T.R + 1.5); ring(TX + l, TY + l * 0.1, 0, T.R); g.fillStyle = C.shadow; g.fill();
@@ -654,10 +838,10 @@ function drawTower(kind, level, alpha) {
   g.globalAlpha = alpha;
   // seen through: the water first, then a ghost of the steel over it
   if (x > 0.01) drawWater(kind, level);
-  stamp(`shell-${kind}`, TX, TY, half, up, 50, () => drawShell(kind), alpha * (1 - 0.72 * x));
+  stamp(`shell-${id}`, TX, TY, half, up, 50, () => drawShell(kind), alpha * (1 - 0.72 * x));
   if (x < 0.99) {
     // a window up the side shows the level
-    const z0 = kind === "classic" ? 113.8 : 1, z1 = T.top + (kind === "squat" ? 0 : -0.5), d0 = kind === "column" ? -6 : kind === "squat" ? -14 : -18, d1 = kind === "column" ? 24 : kind === "squat" ? 0 : 3;
+    const z0 = T.legs ? 113.8 : 1, z1 = T.top + (kind === "squat" ? 0 : -0.5), d0 = kind === "column" ? -6 : kind === "squat" ? -14 : -18, d1 = kind === "column" ? 24 : kind === "squat" ? 0 : 3;
     const patch = (za, zb) => { const p = []; for (let i = 0; i <= 6; i++) p.push(on(lerp(d0, d1, i / 6), T.R, za)); for (let i = 6; i >= 0; i--) p.push(on(lerp(d0, d1, i / 6), T.R, zb)); return p; };
     g.globalAlpha = alpha * (1 - x);
     poly(patch(z0, z1), C.inside);
@@ -667,7 +851,7 @@ function drawTower(kind, level, alpha) {
   }
   // a red light at the top, after dark
   if (night && kind !== "squat") {
-    const z = kind === "classic" ? 154 : 143, b = reduceMotion.matches ? 1 : 0.35 + 0.65 * Math.max(0, Math.sin(clock * 2));
+    const z = T.legs ? 154 : 143, b = reduceMotion.matches ? 1 : 0.35 + 0.65 * Math.max(0, Math.sin(clock * 2));
     g.globalAlpha = alpha * b;
     g.beginPath(); g.arc(PX(TX, TY), PY(TX, TY, z), 2 * K, 0, 7); g.fillStyle = "#FF5A4F"; g.fill();
     g.globalAlpha = alpha * b * 0.25;
@@ -680,7 +864,7 @@ function drawTower(kind, level, alpha) {
 
 let clock = 0;
 function drawSprinkler([x, y], i) {
-  const p = psiAt(V.level, 0.5, CAP - S.used);
+  const p = watering(minute() + i * 4) ? psiAt(V.level, 0.5, wet()) : 0;
   disc(x, y, 0.1, 1.1, C.door);
   if (p <= 0) return;
   const range = Math.min(15, 1.2 + p * 0.3), rise = range * 0.42, spin = clock * (0.5 + p / 60) + i;
@@ -713,9 +897,11 @@ function moveCars(dt) {
     // wait at the crossing while someone is going the other way
     const busy = CARS.some((o) => o.axis !== c.axis && Math.abs(o.p - (o.axis === "x" ? 230 : 200)) < 25);
     if (ahead > 24 && ahead < 32 && busy) continue;
+    // a car that has left town comes back only if there's traffic at this hour
+    if ((c.p <= -40 || c.p >= len + 40) && CARS.indexOf(c) >= traffic(minute())) continue;
     c.p += c.dir * c.v * dt;
-    if (c.p > len + 40) c.p = -40;
-    if (c.p < -40) c.p = len + 40;
+    if (c.dir > 0 && c.p > len + 40) c.p = -40;
+    if (c.dir < 0 && c.p < -40) c.p = len + 40;
   }
 }
 function drawCar(c) {
@@ -741,8 +927,9 @@ function mixHex(a, b, t) {
 }
 const CLOUDS = [[40, 80, 60], [260, 260, 75], [420, 20, 50]];
 function drawCloudShadows() {
-  if (night) return;
+  if (V.dark > 0.9) return;
   g.save();
+  g.globalAlpha = 1 - V.dark;
   trace([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]]); g.closePath(); g.clip();
   g.fillStyle = "rgba(30,60,50,.1)";
   for (const [x, y, r] of CLOUDS) {
@@ -754,51 +941,91 @@ function drawCloudShadows() {
 
 // ---------- Overlays ----------
 
-function drawPipes(a) {
-  const kitchen = psiAt(V.level, KITCHEN, CAP - S.used);
-  const T = TOWERS[S.tower], left = S.used < CAP;
-  const list = [{ pts: [[TX, TY, S.tower === "classic" ? 100 : 1], [TX, TY, DEEP]], q: 30, wide: 7, down: true, phase: riserPhase }, ...PIPES];
-  g.lineCap = "round"; g.lineJoin = "round";
-  for (const pass of [0, 1, 2]) {
-    for (const p of list) {
-      const wide = p.wide * K, live = left && (p.tap ? V.level > p.tap || V.level > KITCHEN : kitchen > 0);
-      if (pass === 0) { g.globalAlpha = a; line(p.pts, night ? "#0B1026" : "#23333C", wide + 2 * K); }
-      else if (pass === 1) {
-        g.globalAlpha = a;
-        line(p.pts, live ? C.water : C.dry, wide);
-      } else if (live) {
-        g.globalAlpha = a;
-        // a building's line fills only as high as the tank's water reaches
-        const pts = p.tap && V.level < p.tap ? [...p.pts.slice(0, 2), [p.pts[2][0], p.pts[2][1], Math.max(DEEP, V.level)]] : p.pts;
-        g.setLineDash([p.tap ? 3 * K : 7 * K, p.tap ? 12 * K : 15 * K]);
-        g.lineDashOffset = -p.phase * K;
-        line(pts, C.drop, Math.max(1.4, wide * 0.42));
-        g.setLineDash([]);
-      }
+// arrowheads riding along a pipe, showing which way the water goes and how fast
+function chevrons(pts, phase, back, wide) {
+  const P = pts.map(([x, y, z]) => [PX(x, y), PY(x, y, z)]), gap = 17 * K, h = Math.max(2.2, wide * 0.3);
+  let off = (((phase * K) % gap) + gap) % gap;
+  g.beginPath();
+  for (let i = 1; i < P.length; i++) {
+    const [x0, y0] = P[i - 1], [x1, y1] = P[i], len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len, d = back ? -1 : 1;
+    for (; off < len; off += gap) {
+      const x = x0 + ux * off, y = y0 + uy * off;
+      g.moveTo(x - ux * h * d - uy * h, y - uy * h * d + ux * h);
+      g.lineTo(x + ux * h * d * 0.6, y + uy * h * d * 0.6);
+      g.lineTo(x - ux * h * d + uy * h, y - uy * h * d - ux * h);
     }
+    off -= len;
   }
-  // with motion off, arrowheads show which way the water goes
-  if (reduceMotion.matches && kitchen > 0) {
-    for (const p of PIPES) {
-      if (p.tap) continue;
-      const [[x0, y0], [x1, y1]] = p.pts, X0 = PX(x0, y0), Y0 = PY(x0, y0, DEEP), X1 = PX(x1, y1), Y1 = PY(x1, y1, DEEP), t = Math.atan2(Y1 - Y0, X1 - X0);
-      g.save(); g.translate((X0 + X1) / 2, (Y0 + Y1) / 2); g.rotate(t);
-      g.beginPath(); g.moveTo(8 * K, 0); g.lineTo(-5 * K, -6 * K); g.lineTo(-5 * K, 6 * K); g.closePath(); g.fillStyle = C.drop; g.fill();
-      g.restore();
-    }
+  g.strokeStyle = C.drop; g.lineWidth = Math.max(1.6, wide * 0.26); g.stroke();
+}
+const flows = { tank: 0, town: 0, pump: 0 }; // how far each has run
+// what the pumps send, what reaches the town, and what's left over for the tank (or drawn from it)
+function balance() {
+  if (!isDay()) return { sent: 0, town: AVERAGE, net: -AVERAGE };
+  const m = minute(), sent = DAYS.run.sent[m], short = DAYS.run.short[m];
+  const town = short ? sent : USE[m], net = short ? 0 : sent - town;
+  return { sent, town, net: Math.abs(net) < 5 ? 0 : net };
+}
+function drawPipes(a) {
+  const left = stored(), kitchen = psiAt(V.level, KITCHEN, wet()), { sent, town, net } = balance(), day = isDay();
+  const top = [TX, TY, TOWERS[kind()].legs ? 100 : 1], under = [TX, TY, DEEP], tee = [TX, HUT[1], DEEP];
+  const moving = day ? town > 0 : kitchen > 0;
+  const list = [
+    ...(day
+      ? [{ pts: [top, under, tee], wide: 7, live: net !== 0, phase: flows.tank, back: net > 0, stand: true, full: left > 0 || sent > 0 },
+         { pts: [tee, [TX, 200, DEEP]], wide: 7, live: moving, phase: flows.town },
+         { pts: [[...HUT, 2], [...HUT, DEEP], tee], wide: 6, live: sent > 0, phase: flows.pump }]
+      : [{ pts: [top, under, [TX, 200, DEEP]], wide: 7, live: moving, phase: flows.tank }]),
+    ...PIPES.slice(1).map((p) => ({ ...p, live: p.tap ? kitchen > 0 : moving })),
+  ];
+  g.lineCap = "round"; g.lineJoin = "round";
+  g.globalAlpha = a;
+  for (const p of list) line(p.pts, night ? "#0B1026" : "#23333C", (p.wide + 2) * K);
+  // water fills a standing pipe only as high as it reaches
+  const wetPart = (p) => {
+    if (p.tap && V.level < p.tap) return [...p.pts.slice(0, 2), [p.pts[2][0], p.pts[2][1], Math.max(DEEP, V.level)]];
+    if (p.stand && V.level < p.pts[0][2]) return [[TX, TY, Math.max(DEEP, V.level)], ...p.pts.slice(1)];
+    return p.pts;
+  };
+  for (const p of list) {
+    line(p.pts, C.dry, p.wide * K);
+    if (p.live || p.full) line(wetPart(p), C.water, p.wide * K);
+  }
+  for (const p of list) {
+    if (!p.live) continue;
+    if (!p.tap) { chevrons(p.pts, p.phase, p.back, p.wide * K); continue; }
+    // a building's line fills only as high as the tank's water reaches
+    const pts = wetPart(p);
+    g.setLineDash([3 * K, 12 * K]);
+    g.lineDashOffset = -p.phase * K;
+    line(pts, C.drop, Math.max(1.4, p.wide * K * 0.42));
+    g.setLineDash([]);
   }
   g.globalAlpha = 1;
 }
-let riserPhase = 0;
+const gpm = (q) => `${comma(Math.round(q / 10) * 10)} gpm`;
+// what the pumps and the tank are doing, written beside them
+function drawFlowTags(a) {
+  if (!isDay()) return;
+  const { sent, net } = balance(), left = stored();
+  g.globalAlpha = a;
+  tag(PX(TX, TY) + (TOWERS.day.R + 6) * Math.SQRT2 * K, PY(TX, TY, 62), net > 0 ? `▲ filling ${gpm(net)}` : net < 0 ? `▼ draining ${gpm(-net)}` : left > 0 ? "full" : "empty", net > 0 ? UI.good : net < 0 ? UI.water : UI.ink, true);
+  // on a phone the room covers this one, and the chart has the number anyway
+  if (vw >= 640) tag(PX(...HUT), PY(...HUT, -16), sent > 0 ? `pumps ${gpm(sent)}` : "pumps off", UI.ink);
+  g.globalAlpha = 1;
+}
 function movePipes(dt) {
-  const p = psiAt(V.level, KITCHEN, CAP - S.used), push = Math.sqrt(Math.min(1, p / 57));
+  const { sent, town, net } = balance(), day = isDay();
+  const push = day ? 0.75 * town / AVERAGE : Math.sqrt(Math.min(1, psiAt(V.level, KITCHEN, wet()) / 57));
   // more water through a pipe moves faster
-  riserPhase += dt * push * 60;
+  flows.tank += day ? -dt * 48 * net / AVERAGE : dt * push * 60;
+  flows.town += dt * push * 60;
+  flows.pump += dt * 45 * sent / AVERAGE;
   for (const q of PIPES) q.phase += dt * push * (q.tap ? 34 : 18 + 60 * Math.min(1, q.q / 30));
 }
 function drawSheet(a) {
   const L = V.level, m = 34, rgb = C.sheet;
-  if (S.used >= CAP) return;
+  if (wet() <= 0 || L < 0.5) return;
   // posts from each building's highest tap up to the sheet
   for (const b of BUILDINGS) {
     const p = psiAt(L, b.topTap), c = C[grade(p)];
@@ -816,46 +1043,48 @@ function drawSheet(a) {
   for (let y = m + 55.3; y < D - m - 5; y += 55.3) line([[m, y, L], [W - m, y, L]], g.strokeStyle, 1);
   trace([[m, m, L], [W - m, m, L], [W - m, D - m, L], [m, D - m, L]]); g.closePath(); g.strokeStyle = `rgba(${rgb},.9)`; g.lineWidth = 2; g.stroke();
   // where the sheet meets the tank, and any building tall enough to poke through it
-  const T = TOWERS[S.tower];
-  g.beginPath(); ring(TX, TY, L, T.r(L)); g.strokeStyle = `rgba(${rgb},1)`; g.lineWidth = 2.5; g.stroke();
+  const T = TOWERS[kind()];
+  g.beginPath(); ring(TX, TY, L, T.r(L) || 4); g.strokeStyle = `rgba(${rgb},1)`; g.lineWidth = 2.5; g.stroke();
   for (const b of BUILDINGS) if (b.wallH > L) {
     trace([[b.x - b.w / 2, b.y - b.d / 2, L], [b.x + b.w / 2, b.y - b.d / 2, L], [b.x + b.w / 2, b.y + b.d / 2, L], [b.x - b.w / 2, b.y + b.d / 2, L]]); g.closePath(); g.lineWidth = 1.5; g.stroke();
   }
   // its height, at the near right corner
-  tag(PX(W - m, m + 40), PY(W - m, m + 40, L), `water level ${Math.round(L)} ft`, C.ink);
+  tag(PX(W - m, m + 40), PY(W - m, m + 40, L), `water level ${Math.round(L)} ft`, UI.ink);
   g.globalAlpha = 1;
 }
-function tag(x, y, text, color) {
+function tag(x, y, text, color, start) {
   g.font = `700 13px Overpass, "Helvetica Neue", Arial, sans-serif`;
-  const w = g.measureText(text).width + 14, x0 = clamp(x - w / 2, 4, vw - w - 4);
-  g.beginPath(); g.roundRect(x0, y - 12, w, 23, 7); g.fillStyle = C.panel; g.fill();
+  const w = g.measureText(text).width + 14, x0 = clamp(start ? x : x - w / 2, 4, vw - w - 4);
+  g.beginPath(); g.roundRect(x0, y - 12, w, 23, 7); g.fillStyle = UI.panel; g.fill();
   g.fillStyle = color; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(text, x0 + 7, y + 1);
 }
 // a bubble over any building whose top floor is in trouble, and a pin on the one shown inside
 function drawBubbles() {
-  const left = CAP - S.used;
+  const left = wet();
   for (const b of BUILDINGS) {
     const p = psiAt(V.level, b.topTap, left), st = grade(p), x = PX(b.x, b.y), roof = PY(b.x, b.y, b.h + 4), sel = b.i === S.house;
     if (st === "low" || st === "dry") {
       const bob = reduceMotion.matches ? 0 : Math.sin(clock * 3 + b.i) * 1.5, r = clamp(8.5 * K, 7, 13), y = roof - r - 5 + bob;
       g.beginPath(); g.arc(x, y, r, 0, 7); g.moveTo(x - r * 0.4, y + r * 0.8); g.lineTo(x, y + r * 1.55); g.lineTo(x + r * 0.4, y + r * 0.8);
-      g.fillStyle = C.panel; g.fill();
+      g.fillStyle = UI.panel; g.fill();
       // a drop, struck through when nothing comes out
       const d = r * 0.6;
       g.beginPath(); g.moveTo(x, y - d); g.bezierCurveTo(x + d * 0.4, y - d * 0.4, x + d * 0.75, y, x + d * 0.7, y + d * 0.35);
       g.arc(x, y + d * 0.3, d * 0.7, 0, Math.PI); g.bezierCurveTo(x - d * 0.75, y, x - d * 0.4, y - d * 0.4, x, y - d);
-      g.fillStyle = st === "dry" ? C.dry : C.water; g.fill();
-      if (st === "dry") { g.beginPath(); g.moveTo(x - r * 0.62, y - r * 0.62); g.lineTo(x + r * 0.62, y + r * 0.62); g.strokeStyle = C.low; g.lineWidth = Math.max(2, r * 0.24); g.stroke(); }
-      if (sel) { g.beginPath(); g.arc(x, y, r + 1.5, 0, 7); g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke(); }
+      g.fillStyle = st === "dry" ? UI.dry : UI.water; g.fill();
+      if (st === "dry") { g.beginPath(); g.moveTo(x - r * 0.62, y - r * 0.62); g.lineTo(x + r * 0.62, y + r * 0.62); g.strokeStyle = UI.low; g.lineWidth = Math.max(2, r * 0.24); g.stroke(); }
+      if (sel) { g.beginPath(); g.arc(x, y, r + 1.5, 0, 7); g.strokeStyle = UI.ink; g.lineWidth = 2; g.stroke(); }
     } else if (sel) {
       const y = roof - 4;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x - 8, y - 13); g.lineTo(x + 8, y - 13); g.closePath();
-      g.fillStyle = C.ink; g.strokeStyle = C.panel; g.lineWidth = 2; g.stroke(); g.fill();
+      g.fillStyle = UI.ink; g.strokeStyle = UI.panel; g.lineWidth = 2; g.stroke(); g.fill();
     }
   }
 }
 function drawLamps() {
-  if (!night) return;
+  const a = clamp(V.dark * 2 - 0.7, 0, 1);
+  if (!a) return;
+  g.globalAlpha = a;
   for (const [x, y] of [[214, 184], [246, 216], [60, 184], [150, 216], [330, 184], [390, 216], [214, 330], [246, 60]]) {
     const X = PX(x, y), Y = PY(x, y, 14), r = 26 * K, gr = g.createRadialGradient(X, Y, 0, X, Y, r);
     line([[x, y, 0], [x, y, 14]], "#59648A", 0.9 * K);
@@ -863,20 +1092,31 @@ function drawLamps() {
     g.beginPath(); g.arc(X, Y, r, 0, 7); g.fillStyle = gr; g.fill();
     g.beginPath(); g.arc(X, Y, 1.3 * K, 0, 7); g.fillStyle = "#FFF1C4"; g.fill();
   }
+  g.globalAlpha = 1;
 }
 
 // ---------- The frame ----------
 
 function drawHut() {
-  box(172, 146, 20, 14, 0, 9, night ? "#6E4756" : "#C4694F");
-  box(172, 146, 22, 16, 9, 11, night ? "#545770" : "#B7AFA0");
-  poly([[169, 153.1, 0], [174, 153.1, 0], [174, 153.1, 7], [169, 153.1, 7]], C.door);
+  const [x, y] = HUT;
+  box(x, y, 26, 18, 0, 11, night ? "#6E4756" : "#C4694F");
+  box(x, y, 28.5, 20.5, 11, 13, night ? "#545770" : "#B7AFA0");
+  poly([[x - 9, y + 9.1, 0], [x - 2, y + 9.1, 0], [x - 2, y + 9.1, 8], [x - 9, y + 9.1, 8]], C.door);
+  poly([[x + 3, y + 9.1, 3.5], [x + 9, y + 9.1, 3.5], [x + 9, y + 9.1, 7.5], [x + 3, y + 9.1, 7.5]], C.lit);
+}
+// a lamp on the pump house roof: green while the pumps run
+function drawHutLamp() {
+  if (!isDay()) return;
+  const [x, y] = HUT, on = balance().sent > 0, X = PX(x, y), Y = PY(x, y, 17), beat = reduceMotion.matches ? 1 : 0.6 + 0.4 * Math.sin(clock * 6);
+  line([[x, y, 13], [x, y, 16]], C.leg[1], 1.2 * K);
+  if (on) { g.globalAlpha = 0.35 * beat; g.beginPath(); g.arc(X, Y, 5.5 * K, 0, 7); g.fillStyle = "#4CD964"; g.fill(); g.globalAlpha = 1; }
+  g.beginPath(); g.arc(X, Y, 2.3 * K, 0, 7); g.fillStyle = on ? "#4CD964" : "#8A9097"; g.fill();
 }
 const STILL = [
-  ...BUILDINGS.map((b) => ({ key: b.x + b.y, go: (a) => stamp(`b${b.i}`, b.x, b.y, (b.w + b.d) / 2 + b.wallH + 8, (b.h + 8) * ZK + (b.w + b.d) / 4, (b.w + b.d) / 4 + b.wallH, () => drawBuilding(b), a) })),
+  ...BUILDINGS.map((b) => ({ key: b.x + b.y, go: (a) => stamp(`b${b.i}`, b.x, b.y, (b.w + b.d) / 2 + b.wallH + 8, (b.h + 8) * ZK + (b.w + b.d) / 4, (b.w + b.d) / 4 + b.wallH, () => drawBuilding(b), a, true) })),
   ...TREES.map((t, i) => ({ key: t[0] + t[1], go: (a) => stamp(`t${i}`, t[0], t[1], 22 * t[2], 40 * t[2] * ZK, 14 * t[2], () => drawTree(t), a) })),
   ...SPRINKLERS.map((s, i) => ({ key: s[0] + s[1], go: () => drawSprinkler(s, i) })),
-  { key: 318, go: (a) => stamp("hut", 172, 146, 30, 30, 16, drawHut, a) },
+  { key: 318, go: (a) => { stamp("hut", ...HUT, 32, 34, 20, drawHut, a); drawHutLamp(); } },
   { key: TX + TY, tower: true },
 ];
 function draw() {
@@ -884,6 +1124,8 @@ function draw() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, vw, vh);
   g.lineJoin = "round"; g.lineCap = "butt";
+  C = light(V.dark); night = V.dark > 0.5;
+  if (isDay()) drawSun();
   ox = vw / 2 - (W - D) / 2 * K + pan;
   const x = V.flow;
   stamp("slab", W / 2, D / 2, (W + D) / 2, (W + D) / 4, (W + D) / 4 + 30, drawSlab);
@@ -893,15 +1135,30 @@ function draw() {
   const items = [...STILL, ...CARS.map((c) => ({ key: c.axis === "x" ? c.p + c.lane : c.lane + c.p, go: () => drawCar(c) }))].sort((a, b) => a.key - b.key);
   for (const it of items) {
     if (it.tower) {
-      if (V.swap < 1 && V.old) drawTower(V.old, V.level, 1 - V.swap);
-      drawTower(S.tower, clamp(V.level, TOWERS[S.tower].bottom, TOWERS[S.tower].top) * (S.used >= CAP ? 0 : 1), V.swap);
+      const k = kind();
+      if (V.swap < 1 && V.old) drawTower(V.old, clamp(V.level, TOWERS[V.old].bottom, TOWERS[V.old].top), 1 - V.swap);
+      drawTower(k, clamp(V.level, TOWERS[k].bottom, TOWERS[k].top) * (stored() <= 0 ? 0 : 1), V.swap);
     } else it.go(1 - 0.5 * x);
   }
   drawLamps();
   // pipes again, faintly, so walls don't hide them
   if (x > 0.01) drawPipes(x * 0.5);
   if (V.sheet > 0.01) drawSheet(V.sheet);
+  if (x > 0.01) drawFlowTags(x);
   drawBubbles();
+}
+// the sun crosses behind the town by day, and the moon by night
+function drawSun() {
+  const h = DAYS.t / 60, up = h > 5.5 && h < 20.2, u = up ? (h - 5.5) / 14.7 : ((h + 24 - 20.2) % 24) / 9.3;
+  const x = vw * lerp(0.06, 0.94, u), y = lerp(vh * 0.52, vh * 0.1, Math.sin(Math.PI * u)), r = clamp(vh * 0.035, 12, 26);
+  if (up) {
+    const gr = g.createRadialGradient(x, y, r * 0.5, x, y, r * 3.4);
+    gr.addColorStop(0, "rgba(255,226,130,.6)"); gr.addColorStop(1, "rgba(255,226,130,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3.4, 0, 7); g.fill();
+    g.fillStyle = "#FFD85E"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  } else {
+    g.fillStyle = "#EEF2FF"; g.beginPath(); g.arc(x, y, r * 0.8, 0.45, Math.PI * 2 - 0.9); g.arc(x + r * 0.42, y - r * 0.2, r * 0.68, Math.PI * 2 - 1.2, 0.75, true); g.closePath(); g.fill();
+  }
 }
 function size() {
   vw = $("stage").clientWidth; vh = $("stage").clientHeight;
@@ -923,6 +1180,8 @@ const rc = $("room"), rg = rc.getContext("2d");
 function drawRoom() {
   const w = rc.clientWidth, h = rc.clientHeight, b = BUILDINGS[S.house], n = b.floors;
   if (!w || !h) return;
+  C = UI; night = uiNight; late = false;
+  const m = (minute() + (b.i * 37) % 50) % 1440, bed = isDay() && asleep(m) > 0.5;
   if (rc.width !== Math.round(w * dpr) || rc.height !== Math.round(h * dpr)) { rc.width = Math.round(w * dpr); rc.height = Math.round(h * dpr); }
   const c = rg, small = w < 180;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -937,7 +1196,7 @@ function drawRoom() {
   else { c.moveTo(x0 - 5, top); c.lineTo(w / 2, top - roofH - 2); c.lineTo(x1 + 5, top); }
   c.fill();
   for (let i = 0; i < n; i++) {
-    const by = y1 - i * fh, ty = by - fh, p = psiAt(V.level, tapHeight(i), CAP - S.used), st = grade(p), f = clamp(p / 50, 0, 1);
+    const by = y1 - i * fh, ty = by - fh, p = psiAt(V.level, tapHeight(i), wet()), st = grade(p), f = clamp(p / 50, 0, 1);
     c.fillStyle = night ? shade(wall, 0.35) : mix(wall, "#FFFFFF", 0.72);
     c.fillRect(x0, ty, x1 - x0, fh);
     c.strokeStyle = ink; c.lineWidth = 1.5; c.strokeRect(x0, ty, x1 - x0, fh);
@@ -950,7 +1209,7 @@ function drawRoom() {
       c.fillStyle = night ? "#4B557A" : "#D9C9A8"; c.fillRect(X - 34 * s, sy, 68 * s, 26 * s);
       c.fillStyle = night ? "#C3CCE4" : "#FFFFFF"; c.beginPath(); c.moveTo(X - 20 * s, sy - 1); c.lineTo(X + 20 * s, sy - 1); c.lineTo(X + 14 * s, sy + 9 * s); c.lineTo(X - 14 * s, sy + 9 * s); c.closePath(); c.fill(); c.strokeStyle = steel; c.lineWidth = 1; c.stroke();
       c.strokeStyle = steel; c.lineWidth = 4 * s; c.beginPath(); c.moveTo(X - 17 * s, sy - 1); c.lineTo(X - 17 * s, sy - 20 * s); c.arc(X - 8.5 * s, sy - 20 * s, 8.5 * s, Math.PI, 0); c.stroke();
-      if (p > 0) {
+      if (p > 0 && cooking(m)) {
         c.strokeStyle = blue;
         if (p < 3) { const t = (clock * 1.2) % 1; c.fillStyle = blue; c.beginPath(); c.arc(X, sy - 17 * s + t * 18 * s, 1.8 * s, 0, 7); c.fill(); }
         else {
@@ -964,6 +1223,7 @@ function drawRoom() {
       const hy = by - 62 * s, px = X + 4 * s;
       c.strokeStyle = steel; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(X - 26 * s, by - 8 * s); c.lineTo(X - 26 * s, hy - 4 * s); c.lineTo(X - 8 * s, hy - 4 * s); c.stroke();
       c.fillStyle = steel; c.beginPath(); c.moveTo(X - 14 * s, hy + 1 * s); c.lineTo(X + 2 * s, hy + 1 * s); c.lineTo(X - 3 * s, hy - 6 * s); c.lineTo(X - 9 * s, hy - 6 * s); c.closePath(); c.fill();
+      if (showering(m)) {
       c.fillStyle = night ? "#C08D74" : "#D9A07E";
       c.beginPath(); c.arc(px, by - 40 * s, 8.5 * s, 0, 7); c.fill();
       c.beginPath(); c.roundRect(px - 9 * s, by - 31 * s, 18 * s, 18 * s, 5 * s); c.fill();
@@ -971,7 +1231,8 @@ function drawRoom() {
       for (const e of [-3, 3]) { c.beginPath(); c.arc(px + e * s, by - 38.5 * s, 1.1 * s, 0, 7); c.fill(); }
       const smile = st === "good" ? 1 : st === "weak" ? 0 : -1;
       c.strokeStyle = "#4A3328"; c.lineWidth = 1.2 * s; c.beginPath(); c.moveTo(px - 3 * s, by - 35 * s); c.quadraticCurveTo(px, by - 35 * s + smile * 3.4 * s, px + 3 * s, by - 35 * s); c.stroke();
-      if (p > 0) {
+      }
+      if (p > 0 && showering(m)) {
         const jets = Math.max(1, Math.round(9 * f)), spread = 4 + 20 * f;
         c.strokeStyle = blue; c.lineWidth = (1 + 0.8 * f) * s;
         const y0 = hy + 3 * s, y2 = by - 10 * s;
@@ -986,6 +1247,7 @@ function drawRoom() {
       // the tub hides the rest
       c.fillStyle = night ? "#C3CCE4" : "#FFFFFF"; c.beginPath(); c.roundRect(X - 22 * s, by - 17 * s, 54 * s, 15 * s, [2 * s, 2 * s, 7 * s, 7 * s]); c.fill(); c.strokeStyle = steel; c.lineWidth = 1; c.stroke();
     }
+    if (i && bed) { c.fillStyle = ink; c.globalAlpha = 0.6; c.textAlign = "left"; c.font = `700 ${14 * s + 3}px Overpass, Arial, sans-serif`; c.fillText("z", X + 2 * s, by - 26 * s); c.fillText("z", X + 12 * s, by - 34 * s); c.fillText("z", X + 22 * s, by - 44 * s); c.globalAlpha = 1; }
     c.textAlign = "right"; c.textBaseline = "middle"; c.fillStyle = C[st === "weak" && !night ? "weakText" : st] || "#A85B00";
     const big = small ? Math.min(17, fh * 0.42) : Math.min(25, fh * 0.44);
     c.font = `900 ${big}px Overpass, "Helvetica Neue", Arial, sans-serif`;
@@ -997,6 +1259,31 @@ function drawRoom() {
 // ---------- Words and controls ----------
 
 const NAMES = { classic: "On legs", column: "Column", squat: "Squat" };
+// what the tank is doing this minute, then how the whole day goes
+function dayWords() {
+  const m = minute(), R = DAYS.run, { net } = balance();
+  if (R.short[m]) {
+    if (!R.sent[m]) return "The tank is empty and the pumps are off. Every tap in town is dry.";
+    const reach = R.reach[m];
+    const who = reach < KITCHEN + 2 ? "Hardly anything comes out anywhere."
+      : reach < tapHeight(1) + 2.5 ? "Kitchens get a trickle, and next to nothing reaches upstairs."
+      : reach < tapHeight(2) ? "Kitchens get a weak stream, upstairs gets a trickle, and the apartments' top floors get nothing."
+      : reach < tapHeight(3) ? "Kitchens get a weak stream, upstairs gets less, and the apartments' top floor gets nothing."
+      : "Every tap gets something, and the higher the tap, the less it gets.";
+    return `The tank is empty and the pumps can't keep up, so the pressure has sagged. ${who}`;
+  }
+  if (net > 0) return "The pumps send more than the town is using. The extra climbs the central pipe and fills the tank.";
+  if (net < 0) return DAYS.only && !PUMP_ON(m) ? "The pumps are off until 10 pm. Everything the town uses comes down out of the tank." : "The town is using more than the pumps send. Water comes back down out of the tank to make up the rest.";
+  return "The tank is full, so the pumps have slowed to send just what the town is using.";
+}
+const span = (n) => `${n >= 60 ? `${Math.floor(n / 60)} h ` : ""}${n % 60 ? `${n % 60} min` : ""}`.trim();
+function verdict() {
+  const R = DAYS.run;
+  if (DAYS.pump * (DAYS.only ? 480 : 1440) < AVERAGE * 1440) return `These pumps can't make a day's water, so no tank is big enough. The tank sits empty for ${span(R.shortFor)} a day.`;
+  if (R.shortFor) return `Over a whole day the pumps keep up, but the tank is too small for the busy hours. It runs out at ${clockText(R.firstShort)} and sits empty for ${span(R.shortFor)} in all.`;
+  if (R.low > DAYS.tank * 0.95) return "These pumps cover even the busiest hour by themselves, so the tank barely drops. Most of the day they can do far more than the town needs.";
+  return `The tank gets down to ${Math.round(R.low / DAYS.tank * 100)}% at ${clockText(R.lowAt)} and never runs out.`;
+}
 function words() {
   const L = levelOf(S.tower, S.used), left = CAP - S.used, k = psiAt(L, KITCHEN, left), fell = Math.round(TOWERS[S.tower].top - L), gal = `${gallons(left)} gallons`;
   if (left <= 0) return "The tank is empty and every tap in town is dry. Refill it to try again.";
@@ -1019,18 +1306,70 @@ function chart() {
   const NS = "http://www.w3.org/2000/svg", svg = $("chart");
   const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.append(e); return e; };
   el("line", { class: "forty", x1: 0, x2: 100, y1: 22, y2: 22 });
-  for (const t in TOWERS) {
+  for (const t of PICKS) {
     let d = "";
     for (let i = 0; i <= 100; i++) d += `${i ? "L" : "M"}${i} ${(62 - psiAt(levelOf(t, Math.min(i / 100, 0.9999) * CAP), KITCHEN)).toFixed(2)}`;
     CURVES[t] = el("path", { class: "c", d });
   }
   CURVES.now = el("line", { class: "now", y1: 0, y2: 62 });
 }
-let saidAt = 0, sayTimer = 0;
+// the day's chart: use against pumping on top, the tank underneath
+const DC = {};
+function dayChart() {
+  const svg = $("day-chart"), NS = "http://www.w3.org/2000/svg", R = DAYS.run, top = Math.max(1200, DAYS.pump) * 1.05, y = (q) => (54 - q / top * 54).toFixed(1);
+  svg.replaceChildren();
+  const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.append(e); return e; };
+  el("rect", { class: "dark", x: 0, y: 0, width: 360, height: 84 });
+  el("rect", { class: "dark", x: 1200, y: 0, width: 240, height: 84 });
+  let use = "M0 54", sent = "", fill = "", tank = "M0 84";
+  for (let m = 0; m < 1440; m += 4) {
+    use += `L${m} ${y(USE[m])}`;
+    sent += `${m ? "L" : "M"}${m} ${y(R.sent[m])}`;
+    if (R.sent[m] > USE[m] + 5) fill += `M${m} ${y(USE[m])}V${y(R.sent[m])}H${m + 4.5}V${y(USE[m])}Z`;
+    tank += `L${m} ${(84 - R.level[m] / DAYS.tank * 24).toFixed(1)}`;
+  }
+  el("path", { class: "use", d: use + "L1440 54Z" });
+  el("path", { class: "fill", d: fill });
+  el("path", { class: "sent", d: sent + "H1440" });
+  el("rect", { class: "tankbox", x: 0, y: 60, width: 1440, height: 24 });
+  el("path", { class: "tank", d: tank + `L1440 ${(84 - R.level[1439] / DAYS.tank * 24).toFixed(1)}V84Z` });
+  for (let m = 0; m < 1440; m++) if (R.short[m]) { let e = m; while (e < 1440 && R.short[e]) e++; el("rect", { class: "dry", x: m, y: 60, width: Math.max(6, e - m), height: 24 }); m = e; }
+  DC.now = el("line", { class: "now", y1: 0, y2: 84 });
+}
+let saidAt = 0, sayTimer = 0, said = "";
+function paintDay() {
+  const m = minute(), R = DAYS.run;
+  $("clockOut").textContent = clockText(Math.floor(m / 5) * 5);
+  $("tankOut2").textContent = R.short[m] ? "tank empty" : `tank ${Math.round(R.level[m] / DAYS.tank * 100)}%`;
+  $("useOut").textContent = gpm(USE[m]);
+  $("sentOut").textContent = R.sent[m] ? gpm(R.sent[m]) : "nothing";
+  $("time").value = m;
+  $("time").setAttribute("aria-valuetext", `${clockText(m)}, tank ${Math.round(R.level[m] / DAYS.tank * 100)}% full, kitchen tap ${psiText(psiAt(surface(), KITCHEN, wet()))}`);
+  DC.now.setAttribute("x1", m); DC.now.setAttribute("x2", m);
+  $("run").setAttribute("aria-pressed", DAYS.playing);
+  $("run").firstChild.textContent = DAYS.playing ? "Pause" : "Play";
+  $("say").setAttribute("aria-live", DAYS.playing ? "off" : "polite");
+  const a = dayWords(), b = verdict();
+  if (said !== a + b) {
+    said = a + b;
+    const e = document.createElement("span");
+    e.className = "day"; e.textContent = b;
+    $("say").replaceChildren(a, " ", e);
+  }
+}
+function daySettings() {
+  $("pump").value = DAYS.pump; $("tank").value = DAYS.tank; $("only").checked = DAYS.only;
+  $("pumpOut").textContent = DAYS.pump ? `${comma(DAYS.pump)} gpm` : "off";
+  $("tankOut").textContent = `${comma(DAYS.tank)} gal`;
+  TOWERS.day.R = R_CLASSIC * Math.sqrt(DAYS.tank / CAP);
+  for (const k of sprites.keys()) if (/-day\d/.test(k)) sprites.delete(k);
+  simulate();
+  dayChart();
+}
 function paint() {
-  const left = CAP - S.used, b = BUILDINGS[S.house], L = levelOf(S.tower, S.used), k = psiAt(L, KITCHEN, left);
+  const left = wet(), b = BUILDINGS[S.house], L = surface(), k = psiAt(L, KITCHEN, left);
   [...$("pick").children].forEach((e) => e.setAttribute("aria-pressed", e.dataset.t === S.tower));
-  for (const t in TOWERS) CURVES[t].classList.toggle("on", t === S.tower);
+  for (const t of PICKS) CURVES[t].classList.toggle("on", t === S.tower);
   $("chart").append(CURVES[S.tower], CURVES.now);
   CURVES.now.setAttribute("x1", S.used / CAP * 100); CURVES.now.setAttribute("x2", S.used / CAP * 100);
   $("used").value = S.used;
@@ -1038,13 +1377,20 @@ function paint() {
   $("psiOut").textContent = psiText(k);
   $("leftOut").textContent = `${gallons(left)} gal`;
   $("play").setAttribute("aria-pressed", S.playing);
-  $("flow").setAttribute("aria-pressed", S.flow);
-  $("sheet").setAttribute("aria-pressed", S.sheet);
+  document.querySelectorAll(".btn.flow").forEach((e) => e.setAttribute("aria-pressed", S.flow));
+  document.querySelectorAll(".btn.sheet").forEach((e) => e.setAttribute("aria-pressed", S.sheet));
   $("in-h").textContent = b.name;
   $("room").setAttribute("aria-label", `Inside: ${Array.from({ length: b.floors }, (_, i) => `floor ${i + 1}, ${psiText(psiAt(L, tapHeight(i), left))}`).join("; ")}.`);
-  // while the tank drains the words change a few times a second at most
   clearTimeout(sayTimer);
-  const say = () => { saidAt = performance.now(); if ($("say").textContent !== words()) $("say").textContent = words(); };
+  if (isDay()) {
+    paintDay();
+    if (!DAYS.playing) save();
+    return wake();
+  }
+  said = "";
+  $("say").setAttribute("aria-live", "polite");
+  // while the tank drains the words change a few times a second at most
+    const say = () => { saidAt = performance.now(); if ($("say").textContent !== words()) $("say").textContent = words(); };
   if (S.playing && performance.now() - saidAt < 1500) sayTimer = setTimeout(say, 1500); else say();
   if (!S.playing) save();
   wake();
@@ -1055,6 +1401,43 @@ function setTower(t) {
   S.tower = t;
   paint();
 }
+function show(st, focus) {
+  if (st !== S.station) { V.old = kind(); V.swap = 0; S.playing = DAYS.playing = false; }
+  S.station = st;
+  for (const t of ["height", "day"]) {
+    $(`p-${t}`).hidden = t !== st;
+    $(`tab-${t}`).setAttribute("aria-selected", t === st);
+    $(`tab-${t}`).tabIndex = t === st ? 0 : -1;
+  }
+  if (focus) $(`tab-${st}`).focus();
+  $("clock").hidden = st !== "day";
+  $("say").classList.toggle("long", st === "day");
+  $("night").hidden = st === "day"; // the clock sets the light there
+  paint();
+}
+let seenDay = false;
+// the pipes are what the day is about, so the first visit opens with them showing
+function visit(st, focus) { if (st === "day" && !seenDay) { seenDay = true; S.flow = true; } show(st, focus); }
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) visit(b.id.slice(4)); });
+$("tabs").addEventListener("keydown", (e) => {
+  const to = { ArrowRight: 1, ArrowLeft: 1, Home: "height", End: "day" }[e.key];
+  if (!to) return;
+  e.preventDefault();
+  visit(to === 1 ? (isDay() ? "height" : "day") : to, true);
+});
+$("pump").addEventListener("input", () => { DAYS.pump = +$("pump").value; daySettings(); paint(); });
+$("tank").addEventListener("input", () => { DAYS.tank = +$("tank").value; daySettings(); paint(); });
+$("only").addEventListener("change", () => { DAYS.only = $("only").checked; daySettings(); paint(); });
+const setTime = (m) => { DAYS.playing = false; DAYS.t = clamp(m, 0, 1439); paint(); };
+$("time").addEventListener("input", () => setTime(+$("time").value));
+// drag along the chart to move through the day
+{
+  const c = $("day-chart"), go = (e) => { const r = c.getBoundingClientRect(); setTime((e.clientX - r.left) / r.width * 1440); };
+  let on = false;
+  c.addEventListener("pointerdown", (e) => { on = true; c.setPointerCapture(e.pointerId); go(e); });
+  c.addEventListener("pointermove", (e) => { if (on) go(e); });
+  for (const t of ["pointerup", "pointercancel"]) c.addEventListener(t, () => (on = false));
+}
 function play(on) {
   if (on && S.used >= CAP) S.used = 0;
   if (on && psiAt(levelOf(S.tower, S.used), KITCHEN, CAP - S.used) <= 0) S.used = 0;
@@ -1064,16 +1447,21 @@ function play(on) {
 $("pick").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setTower(b.dataset.t); });
 $("used").addEventListener("input", () => { S.playing = false; S.used = +$("used").value; paint(); });
 const ACT = {
-  d: () => { if (!reduceMotion.matches) play(!S.playing); },
-  r: () => { S.playing = false; S.used = 0; paint(); },
-  t: () => { const k = Object.keys(TOWERS); setTower(k[(k.indexOf(S.tower) + 1) % k.length]); },
+  d: () => { if (!isDay() && !reduceMotion.matches) play(!S.playing); },
+  r: () => { if (isDay()) return; S.playing = false; S.used = 0; paint(); },
+  t: () => { if (!isDay()) setTower(PICKS[(PICKS.indexOf(S.tower) + 1) % PICKS.length]); },
+  p: () => { if (!isDay() || reduceMotion.matches) return; DAYS.playing = !DAYS.playing; paint(); },
   f: () => { S.flow = !S.flow; paint(); },
   l: () => { S.sheet = !S.sheet; paint(); },
   h: () => { S.house = (S.house + 1) % BUILDINGS.length; paint(); },
-  n: () => { document.documentElement.dataset.theme = night ? "light" : "dark"; theme(); },
+  m: () => { if (isDay()) return; document.documentElement.dataset.theme = uiNight ? "light" : "dark"; theme(); },
+  n: () => visit(isDay() ? "height" : "day"),
+  b: () => visit(isDay() ? "height" : "day"),
   a: () => $("info").showModal(),
 };
-for (const [id, k] of [["play", "d"], ["refill", "r"], ["swap", "t"], ["flow", "f"], ["sheet", "l"], ["house", "h"], ["night", "n"], ["about", "a"]]) $(id).addEventListener("click", ACT[k]);
+for (const [id, k] of [["play", "d"], ["refill", "r"], ["swap", "t"], ["run", "p"], ["house", "h"], ["night", "m"], ["about", "a"]]) $(id).addEventListener("click", ACT[k]);
+document.querySelectorAll(".btn.flow").forEach((b) => b.addEventListener("click", ACT.f));
+document.querySelectorAll(".btn.sheet").forEach((b) => b.addEventListener("click", ACT.l));
 $("info").addEventListener("click", (e) => { if (e.target === $("info")) $("info").close(); });
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || $("info").open) return;
@@ -1105,6 +1493,13 @@ cv.addEventListener("pointerup", (e) => {
 });
 function save() {
   const p = new URLSearchParams();
+  if (isDay()) {
+    p.set("station", "day");
+    p.set("time", minute());
+    p.set("pump", DAYS.pump);
+    p.set("tank", DAYS.tank);
+    if (DAYS.only) p.set("night", 1);
+  }
   if (S.tower !== "classic") p.set("tower", S.tower);
   if (S.used) p.set("used", Math.round(S.used));
   if (S.flow) p.set("flow", 1);
@@ -1115,7 +1510,13 @@ function save() {
 }
 function load() {
   const p = new URLSearchParams(location.hash.slice(1));
-  if (Object.hasOwn(TOWERS, p.get("tower") || "")) S.tower = p.get("tower");
+  if (p.get("station") === "day") { S.station = "day"; seenDay = true; }
+  const num = (k, lo, hi, step, was) => (p.has(k) && isFinite(+p.get(k)) ? Math.round(clamp(+p.get(k), lo, hi) / step) * step : was);
+  DAYS.t = num("time", 0, 1439, 1, DAYS.t);
+  DAYS.pump = num("pump", 0, 2500, 50, DAYS.pump);
+  DAYS.tank = num("tank", 100000, 1000000, 50000, DAYS.tank);
+  DAYS.only = p.get("night") === "1";
+  if (PICKS.includes(p.get("tower"))) S.tower = p.get("tower");
   S.used = clamp(+p.get("used") || 0, 0, CAP);
   S.flow = p.get("flow") === "1";
   S.sheet = p.get("level") === "1";
@@ -1123,10 +1524,10 @@ function load() {
 }
 function theme() {
   const t = document.documentElement.dataset.theme;
-  night = t ? t === "dark" : darkScheme.matches;
-  C = night ? NIGHT : DAY;
-  $("night").setAttribute("aria-pressed", night);
-  sprites.clear();
+  uiNight = t ? t === "dark" : darkScheme.matches;
+  UI = uiNight ? NIGHT : DAY;
+  document.querySelector(".app").style.setProperty("--panel-ink", UI.ink);
+  $("night").setAttribute("aria-pressed", uiNight);
   wake();
 }
 darkScheme.addEventListener("change", theme);
@@ -1138,25 +1539,43 @@ function frame(now) {
   raf = 0;
   const still = reduceMotion.matches, dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
   last = now;
-  const target = levelOf(S.tower, S.used), ease = still ? 1 : 1 - Math.exp(-dt * 7);
-  if (S.playing) {
+  const target = surface(), ease = still ? 1 : 1 - Math.exp(-dt * 7);
+  if (S.playing && !isDay()) {
     // a full tank in about 25 seconds, slower when the taps can only trickle
     const p = psiAt(target, KITCHEN, CAP - S.used);
     S.used = Math.min(CAP, S.used + dt * 20000 * Math.max(0.2, Math.sqrt(Math.min(1, p / 40))));
     if (p <= 0 || S.used >= CAP) S.playing = false;
     paint();
   }
+  // an hour a second
+  if (DAYS.playing) { DAYS.t = (DAYS.t + dt * 60) % 1440; paint(); }
   V.level = Math.abs(target - V.level) < 0.02 ? target : lerp(V.level, target, ease);
   V.flow = lerp(V.flow, +S.flow, ease); if (Math.abs(V.flow - S.flow) < 0.01) V.flow = +S.flow;
   V.sheet = lerp(V.sheet, +S.sheet, ease); if (Math.abs(V.sheet - S.sheet) < 0.01) V.sheet = +S.sheet;
   V.swap = still ? 1 : Math.min(1, V.swap + dt * 2.6);
+  setLight(ease);
   if (!still) { clock += dt; moveCars(dt); movePipes(dt); }
   draw();
   drawRoom();
   if (!still) wake();
 }
+let sky = "";
+function setLight(ease) {
+  const day = isDay(), m = minute(), want = day ? darkness(m) : +uiNight;
+  // the clock moves the light by itself; anything else fades
+  V.dark = Math.abs(want - V.dark) < 0.02 ? want : lerp(V.dark, want, ease);
+  V.late = day ? asleep(m) : 0;
+  const s = day ? skyAt(m).join() : "";
+  if (s === sky) return;
+  sky = s;
+  const app = document.querySelector(".app"), [a, b] = s.split(",");
+  if (day) { app.style.setProperty("--sky", a); app.style.setProperty("--sky2", b); } else { app.style.removeProperty("--sky"); app.style.removeProperty("--sky2"); }
+  // the name and the way back sit right on the sky
+  document.querySelector(".bar").classList.toggle("over-dark", day && parseInt(a.slice(3, 5), 16) < 125);
+  document.querySelector(".bar").classList.toggle("over-light", day && parseInt(a.slice(3, 5), 16) >= 125);
+}
 function wake() { if (!raf) raf = requestAnimationFrame(frame); }
-function motion() { $("play").hidden = reduceMotion.matches; if (reduceMotion.matches) S.playing = false; last = 0; wake(); }
+function motion() { $("play").hidden = $("run").hidden = reduceMotion.matches; if (reduceMotion.matches) S.playing = DAYS.playing = false; last = 0; wake(); }
 reduceMotion.addEventListener("change", motion);
 document.addEventListener("visibilitychange", () => { last = 0; });
 new ResizeObserver(() => { size(); wake(); }).observe($("stage"));
@@ -1166,12 +1585,14 @@ if (document.fonts) document.fonts.load("900 20px Overpass").then(() => { sprite
 // ---------- Start ----------
 
 load();
-V.level = levelOf(S.tower, S.used); V.flow = +S.flow; V.sheet = +S.sheet;
+daySettings();
+V.level = surface(); V.flow = +S.flow; V.sheet = +S.sheet;
 chart();
 theme();
+V.dark = isDay() ? darkness(minute()) : +uiNight;
 size();
 motion();
-paint();
+show(S.station);
 </script>
 </body>
 </html>
