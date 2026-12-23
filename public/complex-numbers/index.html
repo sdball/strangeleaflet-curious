@@ -379,6 +379,10 @@ const DOCKS = [
 
 const cv = $("screen"), g = cv.getContext("2d");
 let W = 0, H = 0, U = 100;
+// how far the shorter side reaches from 0. off the line in station 1, a phone moves in to show -i to i
+const reach = () => (S.at === "twice" && S.twice.free && Math.min(W, H) < 420 ? 1.4 : 2.35);
+const scale = (far = reach()) => Math.min(W, H) / 2 / far;
+let zoom = null; // while moving in: { from: time it began, ms: how long }
 const px = ([x, y]) => [W / 2 + x * U, H / 2 - y * U];
 const INK = { glow: "#D9F4FF", pink: "#FF7DB8", green: "#7DFFB0", amber: "#FFCB5C", dim: "#7288A0", axis: "#35506B", grid: "#14243A" };
 
@@ -487,11 +491,17 @@ function handle(z, name, vessel) {
   const [c, s] = at(46, deg(z) + 125);
   label(name, z, shared ? c : 26, shared ? -s : -22, INK.pink, { math: true, size: 19 });
 }
+// as far as the handle can go and still be on the screen
+function inside([x, y]) {
+  const u = scale(), ex = (W / 2 - 18) / u, ey = (H / 2 - 18) / u;
+  return [clamp(x, -ex, ex), clamp(y, -ey, ey)];
+}
 function setM(z, keyed) {
   const s = S.twice, lim = 2.3;
   if (!s.free) z = [Math.round(clamp(z[0], -lim, lim) * 20) / 20, 0];
   else {
     if (len(z) > lim) z = mul(z, [lim / len(z), 0]);
+    z = inside(z);
     for (const q of [[0, 1], [0, -1]]) if (gap(z, q) < 0.07 && !(keyed && gap(s.m, q) < 1e-9)) z = q;
   }
   s.m = z; s.done = gap(mul(z, z), BACK) < 1e-6;
@@ -1089,6 +1099,8 @@ function paint() {
   if (!W || H < 20) return; // with no height, the grid's lines would never end
   g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   g.clearRect(0, 0, W, H);
+  U = scale();
+  if (zoom) { const t = ease(clamp((performance.now() - zoom.from) / zoom.ms, 0, 1)); U = scale(2.35 + (reach() - 2.35) * t); }
   DRAW[S.at]();
   hold();
   const said = put("say", SAY[S.at]()), wrote = put("read", READ[S.at]());
@@ -1136,13 +1148,14 @@ function frame(ms) {
   if (anim && performance.now() - anim.from >= anim.ms) { anim = null; dirty(); }
   const run = S.docking.run;
   if (run && performance.now() - run.from >= run.parts[run.i].ms) { nextPart(); dirty(); }
-  if (F.on || anim || S.docking.run) dirty();
+  if (zoom && performance.now() - zoom.from >= zoom.ms) { zoom = null; dirty(); }
+  if (F.on || anim || zoom || S.docking.run) dirty();
 }
 
 // ---------- Controls ----------
 
 function show(at) {
-  S.at = at; F.on = false; anim = null; let_go();
+  S.at = at; F.on = false; anim = zoom = null; let_go();
   if (S.docking.run) { S.docking.run = null; S.docking.w = null; }
   $("eq").hidden = $("docks").hidden = at !== "docking"; $("panel").classList.toggle("docking", at === "docking");
   for (const b of $("tabs").children) { const on = b.dataset.s === at; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; }
@@ -1165,8 +1178,13 @@ function fly() {
   let_go(); dirty();
 }
 function ride() { F.ride = !F.ride; dirty(); }
-function leave() { S.twice.free = true; dirty(); $("grip").focus({ preventScroll: true }); }
+function leave() {
+  S.twice.free = true; S.twice.m = inside(S.twice.m);
+  zoom = still.matches || reach() === 2.35 ? null : { from: performance.now(), ms: 600 };
+  dirty(); $("grip").focus({ preventScroll: true });
+}
 function reset() {
+  zoom = null;
   if (S.at === "twice") Object.assign(S.twice, { m: [1.4, 0], free: false, tried: new Set(), marks: [], done: false });
   if (S.at === "docking") loadDock();
   if (S.at === "algebra") { Object.assign(S.algebra, { z: [1.5, 0.5], n: 0 }); anim = null; }
@@ -1265,7 +1283,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) rest(
 
 new ResizeObserver(() => {
   const r = $("stage").getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), first = !W;
-  W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); U = Math.min(W, H) / 2 / 2.35;
+  W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  if (S.twice.free) S.twice.m = inside(S.twice.m);
   if (first || !F.begun) newGame();
   // sizing a canvas clears it, so draw now. waiting for the next frame would show it blank
   paint();
