@@ -272,6 +272,8 @@ dialog p { margin: 0 0 .8rem; }
     </div>
     <div class="acts">
       <button class="btn" id="run" type="button" aria-pressed="false" aria-keyshortcuts="P">Play<kbd>P</kbd></button>
+      <button class="btn" id="skip" type="button" aria-keyshortcuts="S">Skip a day<kbd>S</kbd></button>
+      <button class="btn" id="again" type="button" aria-keyshortcuts="R">Refill<kbd>R</kbd></button>
       <button class="btn flow" type="button" aria-pressed="false" aria-keyshortcuts="F">Flow<kbd>F</kbd></button>
       <button class="btn sheet" type="button" aria-pressed="false" aria-keyshortcuts="L">Level<kbd>L</kbd></button>
     </div>
@@ -283,7 +285,7 @@ dialog p { margin: 0 0 .8rem; }
   <h2 id="info-h">About this town</h2>
   <p><b>Pressure at a tap depends only on how far the water's surface is above it.</b> Every 2.31 feet adds 1 pound per square inch, or psi. A shower feels weak below about 40 psi.</p>
   <p><b>1. Height.</b> Three tanks hold the same 500,000 gallons. What differs is how high the water sits. Drain them and watch the showers and sprinklers. The dashed line on the chart marks 40 psi.</p>
-  <p><b>2. A day.</b> Pumps work best at a steady rate, and a town never uses water at a steady rate. The tower sits between the two. When the pumps send more than the town uses, the extra climbs the central pipe into the tank. In the morning rush the water turns around and comes back down. Set how hard the pumps run and how much the tank holds, then play the day. If the tank runs out, the pumps still push, but the pressure sags until the taps draw only what the pumps send, and the highest taps lose theirs first. The chart marks those hours in red. It shows the seventh day after starting with a full tank, once the tank has settled into its rhythm.</p>
+  <p><b>2. A day.</b> Pumps work best at a steady rate, and a town never uses water at a steady rate. The tower sits between the two. When the pumps send more than the town uses, the extra climbs the central pipe into the tank. In the morning rush the water turns around and comes back down. Set how hard the pumps run and how much the tank holds, then play the day. If the tank runs out, the pumps still push, but the pressure sags until the taps draw only what the pumps send, and the highest taps lose theirs first. The chart marks those hours in red. Day 1 starts at midnight with a full tank, and changing the pumps or the tank starts over. If the pumps fall short of a day's water, a big tank can hide it for a while. <b>Skip a day</b> to see how long it lasts.</p>
   <p><b>Flow</b> shows the pipes under the ground. <b>Level</b> spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure. Tap a building to look inside it. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
   <p>Heights are to scale. The streets are shorter than real ones, and the pumps serve a town of 1,000,000 gallons a day, far more houses than fit here. The numbers leave out the pressure lost to friction in the pipes.</p>
   <form method="dialog"><button class="btn">Close</button></form>
@@ -356,7 +358,8 @@ const SHAPES = Array.from({ length: 1440 }, (_, m) => useShape(m));
 const SHAPE_MEAN = SHAPES.reduce((a, b) => a + b, 0) / 1440;
 const USE = SHAPES.map((v) => AVERAGE * v / SHAPE_MEAN);
 const PUMP_ON = (m) => m >= 22 * 60 || m < 6 * 60;
-const DAYS = { t: 390, pump: 750, tank: 200000, only: false, playing: false, run: null };
+const DAYS = { t: 390, pump: 750, tank: 200000, only: false, playing: false, day: 1, run: null, runs: [], sags: [], fate: null };
+const LAST_DAY = 999;
 // With the tank empty the pumps still push, but the taps want more than they send.
 // Pressure sags until the taps draw only what's coming in. A tap's flow goes with the
 // square root of its pressure, so the higher taps lose theirs first.
@@ -369,27 +372,65 @@ function sagged(share) {
   for (let i = 0; i < 24; i++) { const h = (lo + hi) / 2; drawn(h) < want ? (lo = h) : (hi = h); }
   return hi;
 }
-// a minute at a time for seven days from a full tank, keeping the last day
-function simulate() {
-  const { pump, tank, only } = DAYS, run = { level: [], sent: [], short: [], reach: [] };
-  let v = tank;
-  for (let i = 0; i < 7 * 1440; i++) {
-    const m = i % 1440, use = USE[m];
-    let sent = !only || PUMP_ON(m) ? pump : 0;
-    // a full tank closes its valve, and the pumps send only what the town is using
-    if (v >= tank && sent > use) sent = use;
-    v = clamp(v + sent - use, 0, tank);
-    if (i >= 6 * 1440) { run.level.push(v); run.sent.push(sent); 
-      const short = v <= 0 && sent < use;
+// one minute: what the pumps send, and what that leaves in the tank
+function minuteOf(v, m) {
+  const { pump, tank, only } = DAYS, use = USE[m];
+  let sent = !only || PUMP_ON(m) ? pump : 0;
+  // a full tank closes its valve, and the pumps send only what the town is using
+  if (v >= tank && sent > use) sent = use;
+  return [clamp(v + sent - use, 0, tank), sent];
+}
+// a day, a minute at a time, from what the day before left in the tank. Day 1 starts full.
+function runDay(d) {
+  for (let k = DAYS.runs.length; k < d; k++) {
+    let v = k ? DAYS.runs[k - 1].level[1439] : DAYS.tank;
+    const run = { level: [], sent: [], short: [], reach: [] };
+    for (let m = 0; m < 1440; m++) {
+      let sent;
+      [v, sent] = minuteOf(v, m);
+      const short = v <= 0 && sent < USE[m];
+      run.level.push(v);
+      run.sent.push(sent);
       run.short.push(short);
-      run.reach.push(short ? sagged(sent / use) : levelOf("day", CAP * (1 - v / tank)));
+      run.reach.push(short ? (DAYS.sags[m] ??= sagged(sent / USE[m])) : levelOf("day", CAP * (1 - v / DAYS.tank)));
     }
+    DAYS.runs.push(run);
   }
-  DAYS.run = run;
-  run.low = Math.min(...run.level);
-  run.lowAt = run.level.indexOf(run.low);
-  run.shortFor = run.short.filter(Boolean).length;
-  run.firstShort = run.short.indexOf(true);
+  return DAYS.runs[d - 1];
+}
+// how it all turns out: when the tank first runs out, if ever, and what a day looks like once it settles
+function foresee() {
+  const fate = { missing: AVERAGE * 1440 - DAYS.pump * (DAYS.only ? 480 : 1440), outDay: 0, outAt: 0, low: 0, lowAt: 0, shortFor: 0 };
+  let v = DAYS.tank;
+  for (let d = 1; d <= LAST_DAY; d++) {
+    const start = v;
+    let low = Infinity, lowAt = 0, shortFor = 0;
+    for (let m = 0; m < 1440; m++) {
+      let sent;
+      [v, sent] = minuteOf(v, m);
+      if (v < low) { low = v; lowAt = m; }
+      if (v <= 0 && sent < USE[m]) {
+        shortFor++;
+        if (!fate.outDay) { fate.outDay = d; fate.outAt = m; }
+      }
+    }
+    Object.assign(fate, { low, lowAt, shortFor });
+    if (Math.abs(v - start) < 1) break;
+  }
+  DAYS.fate = fate;
+}
+// new pumps or a new tank start over from day 1 with a full tank
+function simulate() {
+  DAYS.runs = [];
+  DAYS.sags = [];
+  DAYS.day = 1;
+  DAYS.run = runDay(1);
+  foresee();
+}
+function goToDay(d) {
+  DAYS.day = clamp(d, 1, LAST_DAY);
+  DAYS.run = runDay(DAYS.day);
+  dayChart();
 }
 const isDay = () => S.station === "day";
 const minute = () => Math.floor(DAYS.t) % 1440;
@@ -1273,16 +1314,22 @@ function dayWords() {
     return `The tank is empty and the pumps can't keep up, so the pressure has sagged. ${who}`;
   }
   if (net > 0) return "The pumps send more than the town is using. The extra climbs the central pipe and fills the tank.";
+  if (net < 0 && !DAYS.pump) return "The pumps are off. Everything the town uses comes down out of the tank.";
   if (net < 0) return DAYS.only && !PUMP_ON(m) ? "The pumps are off until 10 pm. Everything the town uses comes down out of the tank." : "The town is using more than the pumps send. Water comes back down out of the tank to make up the rest.";
   return "The tank is full, so the pumps have slowed to send just what the town is using.";
 }
 const span = (n) => `${n >= 60 ? `${Math.floor(n / 60)} h ` : ""}${n % 60 ? `${n % 60} min` : ""}`.trim();
 function verdict() {
-  const R = DAYS.run;
-  if (DAYS.pump * (DAYS.only ? 480 : 1440) < AVERAGE * 1440) return `These pumps can't make a day's water, so no tank is big enough. The tank sits empty for ${span(R.shortFor)} a day.`;
-  if (R.shortFor) return `Over a whole day the pumps keep up, but the tank is too small for the busy hours. It runs out at ${clockText(R.firstShort)} and sits empty for ${span(R.shortFor)} in all.`;
-  if (R.low > DAYS.tank * 0.95) return "These pumps cover even the busiest hour by themselves, so the tank barely drops. Most of the day they can do far more than the town needs.";
-  return `The tank gets down to ${Math.round(R.low / DAYS.tank * 100)}% at ${clockText(R.lowAt)} and never runs out.`;
+  const F = DAYS.fate;
+  if (F.missing > 0) {
+    const out = DAYS.day > F.outDay || (DAYS.day === F.outDay && minute() >= F.outAt);
+    const lack = DAYS.pump ? `The pumps fall ${gallons(F.missing)} gallons short every day` : "With no pumps, the tank is all the town has";
+    if (out) return `${lack}. ${F.outDay === 1 ? "The tank ran out on the first day" : `The tank covered that until day ${F.outDay}`}, and a bigger one would only put it off.`;
+    return `${lack}${DAYS.pump ? ", and the tank makes up the difference" : ""}. It will run out ${F.outDay === DAYS.day ? `today at ${clockText(F.outAt)}` : `on day ${F.outDay}`}.`;
+  }
+  if (F.shortFor) return `Over a whole day the pumps keep up, but the tank is too small for the busy hours. It sits empty for ${span(F.shortFor)} a day.`;
+  if (F.low > DAYS.tank * 0.95) return "These pumps cover even the busiest hour by themselves, so the tank barely drops. Most of the day they can do far more than the town needs.";
+  return `The pumps keep up over a whole day. The tank gets down to ${Math.round(F.low / DAYS.tank * 100)}% at ${clockText(F.lowAt)}, then fills again.`;
 }
 function words() {
   const L = levelOf(S.tower, S.used), left = CAP - S.used, k = psiAt(L, KITCHEN, left), fell = Math.round(TOWERS[S.tower].top - L), gal = `${gallons(left)} gallons`;
@@ -1340,11 +1387,11 @@ let saidAt = 0, sayTimer = 0, said = "";
 function paintDay() {
   const m = minute(), R = DAYS.run;
   $("clockOut").textContent = clockText(Math.floor(m / 5) * 5);
-  $("tankOut2").textContent = R.short[m] ? "tank empty" : `tank ${Math.round(R.level[m] / DAYS.tank * 100)}%`;
+  $("tankOut2").textContent = R.short[m] ? `day ${DAYS.day}, tank empty` : `day ${DAYS.day}, tank ${Math.round(R.level[m] / DAYS.tank * 100)}%`;
   $("useOut").textContent = gpm(USE[m]);
   $("sentOut").textContent = R.sent[m] ? gpm(R.sent[m]) : "nothing";
   $("time").value = m;
-  $("time").setAttribute("aria-valuetext", `${clockText(m)}, tank ${Math.round(R.level[m] / DAYS.tank * 100)}% full, kitchen tap ${psiText(psiAt(surface(), KITCHEN, wet()))}`);
+  $("time").setAttribute("aria-valuetext", `Day ${DAYS.day}, ${clockText(m)}, tank ${Math.round(R.level[m] / DAYS.tank * 100)}% full, kitchen tap ${psiText(psiAt(surface(), KITCHEN, wet()))}`);
   DC.now.setAttribute("x1", m); DC.now.setAttribute("x2", m);
   $("run").setAttribute("aria-pressed", DAYS.playing);
   $("run").firstChild.textContent = DAYS.playing ? "Pause" : "Play";
@@ -1448,7 +1495,8 @@ $("pick").addEventListener("click", (e) => { const b = e.target.closest("button"
 $("used").addEventListener("input", () => { S.playing = false; S.used = +$("used").value; paint(); });
 const ACT = {
   d: () => { if (!isDay() && !reduceMotion.matches) play(!S.playing); },
-  r: () => { if (isDay()) return; S.playing = false; S.used = 0; paint(); },
+  s: () => { if (isDay()) { goToDay(DAYS.day + 1); paint(); } },
+  r: () => { if (isDay()) { goToDay(1); paint(); return; } S.playing = false; S.used = 0; paint(); },
   t: () => { if (!isDay()) setTower(PICKS[(PICKS.indexOf(S.tower) + 1) % PICKS.length]); },
   p: () => { if (!isDay() || reduceMotion.matches) return; DAYS.playing = !DAYS.playing; paint(); },
   f: () => { S.flow = !S.flow; paint(); },
@@ -1459,7 +1507,7 @@ const ACT = {
   b: () => visit(isDay() ? "height" : "day"),
   a: () => $("info").showModal(),
 };
-for (const [id, k] of [["play", "d"], ["refill", "r"], ["swap", "t"], ["run", "p"], ["house", "h"], ["night", "m"], ["about", "a"]]) $(id).addEventListener("click", ACT[k]);
+for (const [id, k] of [["play", "d"], ["refill", "r"], ["swap", "t"], ["run", "p"], ["skip", "s"], ["again", "r"], ["house", "h"], ["night", "m"], ["about", "a"]]) $(id).addEventListener("click", ACT[k]);
 document.querySelectorAll(".btn.flow").forEach((b) => b.addEventListener("click", ACT.f));
 document.querySelectorAll(".btn.sheet").forEach((b) => b.addEventListener("click", ACT.l));
 $("info").addEventListener("click", (e) => { if (e.target === $("info")) $("info").close(); });
@@ -1496,6 +1544,7 @@ function save() {
   if (isDay()) {
     p.set("station", "day");
     p.set("time", minute());
+    if (DAYS.day > 1) p.set("day", DAYS.day);
     p.set("pump", DAYS.pump);
     p.set("tank", DAYS.tank);
     if (DAYS.only) p.set("night", 1);
@@ -1508,6 +1557,7 @@ function save() {
   const h = p.toString();
   history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
 }
+let openOn = 1;
 function load() {
   const p = new URLSearchParams(location.hash.slice(1));
   if (p.get("station") === "day") { S.station = "day"; seenDay = true; }
@@ -1516,6 +1566,7 @@ function load() {
   DAYS.pump = num("pump", 0, 2500, 50, DAYS.pump);
   DAYS.tank = num("tank", 100000, 1000000, 50000, DAYS.tank);
   DAYS.only = p.get("night") === "1";
+  openOn = num("day", 1, LAST_DAY, 1, 1);
   if (PICKS.includes(p.get("tower"))) S.tower = p.get("tower");
   S.used = clamp(+p.get("used") || 0, 0, CAP);
   S.flow = p.get("flow") === "1";
@@ -1548,7 +1599,11 @@ function frame(now) {
     paint();
   }
   // an hour a second
-  if (DAYS.playing) { DAYS.t = (DAYS.t + dt * 60) % 1440; paint(); }
+  if (DAYS.playing) { 
+    DAYS.t += dt * 60;
+    if (DAYS.t >= 1440) { DAYS.t -= 1440; goToDay(DAYS.day + 1); }
+    paint();
+  }
   V.level = Math.abs(target - V.level) < 0.02 ? target : lerp(V.level, target, ease);
   V.flow = lerp(V.flow, +S.flow, ease); if (Math.abs(V.flow - S.flow) < 0.01) V.flow = +S.flow;
   V.sheet = lerp(V.sheet, +S.sheet, ease); if (Math.abs(V.sheet - S.sheet) < 0.01) V.sheet = +S.sheet;
@@ -1586,6 +1641,7 @@ if (document.fonts) document.fonts.load("900 20px Overpass").then(() => { sprite
 
 load();
 daySettings();
+goToDay(openOn);
 V.level = surface(); V.flow = +S.flow; V.sheet = +S.sheet;
 chart();
 theme();
