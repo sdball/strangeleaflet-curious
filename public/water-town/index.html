@@ -815,15 +815,16 @@ function moveTall(ease, dt) {
 
 // ---------- Hills ----------
 
-// each town is a line of ground seen from the side, 800 feet across: points along it, the tower, and the houses
+// each town is a line of ground seen from the side, 800 feet across: points along it, the tower, and the houses.
+// works is the tower heights where one pump and one valve can solve it, from trying every setting the sliders allow
 const TOWNS = {
-  slope: { land: [[0, 152], [150, 150], [280, 122], [430, 72], [580, 32], [700, 18], [800, 15]], at: 90, note: 800, tower: 130, pump: [620, 30], valve: [250, 60],
+  slope: { land: [[0, 152], [150, 150], [280, 122], [430, 72], [580, 32], [700, 18], [800, 15]], at: 90, note: 800, tower: 130, works: [60, 160], pump: [620, 30], valve: [250, 60],
     houses: [[172, 2], [236, 1], [300, 2], [364, 2], [428, 1], [492, 2], [556, 1], [620, 2], [684, 2], [748, 1]],
     where: "The tower stands at the top of a long slope", tip: "A lower tower helps the bottom and hurts the top. Try a valve partway down." },
-  hilltop: { land: [[0, 22], [260, 16], [400, 24], [500, 62], [600, 124], [680, 148], [800, 150]], at: 110, note: 484, tower: 130, pump: [300, 30], valve: [380, 60],
+  hilltop: { land: [[0, 22], [260, 16], [400, 24], [500, 62], [600, 124], [680, 148], [800, 150]], at: 110, note: 484, tower: 130, works: [110, 190], pump: [300, 30], valve: [380, 60],
     houses: [[36, 1], [184, 2], [244, 2], [304, 1], [364, 2], [424, 1], [560, 2], [624, 1], [688, 2], [748, 2]],
     where: "The tower stands in a valley, beside a hill about as high as its water", tip: "A taller tower helps the hill and gives the valley too much. Try a pump partway up." },
-  two: { land: [[0, 96], [140, 100], [230, 84], [340, 14], [440, 2], [520, 14], [620, 128], [690, 166], [800, 170]], at: 80, note: 278, tower: 135, pump: [470, 30], valve: [420, 75],
+  two: { land: [[0, 96], [140, 100], [230, 84], [340, 14], [440, 2], [520, 14], [620, 128], [690, 166], [800, 170]], at: 80, note: 278, tower: 135, works: [110, 200], pump: [470, 30], valve: [420, 75],
     houses: [[144, 2], [206, 1], [346, 2], [404, 1], [462, 2], [524, 2], [636, 2], [696, 1], [756, 2]],
     where: "One tower, a valley, and a hill higher than the tower's own", tip: "Try a valve on the way down and a pump on the way up." },
 };
@@ -2383,7 +2384,10 @@ function hillWords() {
   if (low) says.push(`${some(low)} ${low === 1 ? "is" : "are"} too high up to get 40 psi`);
   if (high) says.push(`${low ? high : some(high)} ${high === 1 ? "is so low it gets" : "are so low they get"} over 80${low ? "" : " psi"}`);
   const k = knobs(), idle = valve.on && groundAt(valve.x) + valve.psi * FT_PER_PSI >= headAt(valve.x, k, "valve") - 0.5;
-  return [a, `${says.join(", and ")}. ${idle ? "The valve is set higher than the water reaches there, so it does nothing. Turn it down." : any ? "Drag a piece along the pipe, or its handle on the line up and down." : T.tip}`];
+  // some heights can't be fixed with what's here, so don't send anyone looking
+  const [least, most] = T.works, stuck = HILL.tower > most ? (HILL.town === "slope" ? "The tower is so tall that one valve can't fix the whole slope. A real town would add a second. Here, lower the tower." : "The tower is too tall for one pump and one valve to fix this. Lower it.")
+    : HILL.tower < least ? "The tower is too short for one pump and one valve to fix this. Raise it." : "";
+  return [a, `${says.join(", and ")}. ${stuck ? stuck : idle ? "The valve is set higher than the water reaches there, so it does nothing. Turn it down." : any ? "Drag a piece along the pipe, or its handle on the line up and down." : HILL.town === "slope" && low ? "Raise the tower until the top has enough, then try a valve partway down." : T.tip}`];
 }
 function paintHills() {
   if (land().houses.every((b) => grade(housePsi(b)) === "good")) HILL.done.add(HILL.town);
