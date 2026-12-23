@@ -1,48 +1,45 @@
 <!-- #intro -->
-Climb a water tower and you'll find a big tank of water and not much else. No motor pushes the water out of it. The tank only has to sit high, and gravity pushes the water down to every tap in town, all day. Here you'll raise the water and see why its height is the only thing that matters, run a town through a day of showers and dishes, find out why towers are shaped like a golf ball on a tee, keep a hilly town's pressure in range, and follow the water up a building taller than the tower. {.lede}
-
-Pick a station from the row along the top, or press <kbd>N</kbd> and <kbd>B</kbd> to step through them. The <b>i</b> button beside each station's name, or <kbd>I</kbd>, explains what you're looking at. Drag any round handle, or Tab to it and use the arrow keys (<kbd>Shift</kbd> moves further). The units switch changes every reading between feet and psi and meters and kilopascals. {.howto}
+**Pressure at a tap depends only on how far the water's surface is above it.** Every <span class="q" data-q="step">2.31 feet adds 1 pound per square inch, or psi</span>. A shower feels weak below about <span class="q" data-q="p:40">40 psi</span>.
 
 <!-- #station-1 -->
-Three containers stand on the same ground, joined by a pipe underneath, so the water finds the same level in all three. One is a thin pipe, one is a funnel, and one is a bowl on a tall stand. Drag the water up and down. **The pressure at the bottom is the same in all three**, even when one holds a hundred times as much water as another. Pressure depends only on how far the water's surface sits above you: every 2.31 feet of water adds 1 pound per square inch, or psi. In meters, every 10.2 m adds 100 kilopascals (kPa), about the pressure of the air around you.
-
-The dashed orange line, level with the water's surface, is the **hydraulic grade line**. Engineers draw it over every plan of a water system, and it's on every board on this page. The pressure anywhere along a pipe is the gap between the line and the pipe.
-
-Station 2 puts a town under the tank, and the tank starts to drain. {.next}
+Three tanks hold the same <span class="q" data-q="gallons:500000">500,000 gallons</span>. What differs is how high the water sits. Drain them and watch the showers and sprinklers. The dashed line on the chart marks <span class="q" data-q="p:40">40 psi</span>.
 
 <!-- #station-2 -->
-A town doesn't use water evenly. Hardly anyone runs a tap at 3 in the morning, everyone showers around 7, and there's a second rush at dinner. Pumps, though, work best at a steady rate. **The tower sits between the two.** It fills while the town sleeps and drains while the town is busy. This town uses <span class="q" data-q="gal:1000000">1,000,000 gallons</span> on an average day, about <span class="q" data-q="gpm:700">700 gallons a minute</span>. Set how fast the pumps run and how much the tank holds, then drag across the chart or press Play to run through the day.
+Pumps work best at a steady rate, and a town never uses water at a steady rate. **The tower sits between the two.** When the pumps send more than the town uses, the extra climbs the central pipe into the tank. In the morning rush the water turns around and comes back down.
 
-The chart shows the seventh day after starting with a full tank, once the tank has settled into its daily rhythm. Station 3 asks what shape that tank should be. {.next}
+Set how hard the pumps run and how much the tank holds, then play the day. If the tank runs out, the pumps still push, but the pressure sags until the taps draw only what the pumps send, and the highest taps lose theirs first. The chart marks those hours in red.
+
+Day 1 starts at midnight with a full tank, and changing the pumps or the tank starts over. If the pumps fall short of a day's water, a big tank can hide it for a while. **Skip a day** to see how long it lasts.
 
 <!-- #station-3 -->
-These two tanks hold the same <span class="q" data-q="gal:500000">500,000 gallons</span>. On the left is a **standpipe**, a tall cylinder standing on the ground. On the right is an **elevated tank**, a wide bowl on a stand. Both stand on the same ground as the houses they serve. Drain them together and watch the pressure at a house. Once the standpipe's level falls below <span class="q" data-q="ft:92.3">92 feet</span>, the house gets less than <span class="q" data-q="psi:40">40 psi</span>. The water below that line mostly holds up the water above it. **The bowl keeps all its water high**, so the pressure barely moves as it drains.
+Water loses pressure to friction as it moves through a pipe, and **doubling the flow costs nearly four times as much**. With the hydrant shut the level sheet lies almost flat. Open it, and the sheet tilts down toward the fire. A town tries to keep at least <span class="q" data-q="p:20">20 psi</span> in its mains even then.
 
-Station 4 spreads the houses up and down a hill. {.next}
+Wider mains lose far less. Joining the dead ends lets water reach the hydrant from more than one side.
 
 <!-- #station-4 -->
-A real town isn't flat. Every house gets the pressure of the gap between it and the grade line, so **houses on a hill get less and houses in a valley get more**. This page calls <span class="q" data-q="psin:40">40</span> to <span class="q" data-q="psi:80">80 psi</span> good. Below that a shower turns weak, and above it the plumbing code wants a valve at the house to bring it down. That's a band only <span class="q" data-q="ft:92.3">92 feet</span> tall, so a town spread over more height than that can't be served by one tower alone. Engineers split it into **pressure zones**. A **booster pump** lifts the line for the houses past it, and a **pressure-reducing valve** lowers it.
+Water from the street climbs only as high as the water in the town's tower. Above that, **a building needs its own tower**: a pump lifts water to a tank on the roof, and gravity feeds the floors below. Now the floors just under the tank are too close to it, and the lowest floors are too far below.
 
-Water flows out from the tower, so a pump or valve works on every house farther from the tower than it is. Drag a pump or valve sideways to move it, and up or down to set how far it lifts or lowers the line. Work through the five puzzles, or pick Free play to build your own. The heights on the board are stretched several times over, so the hills show. The link in your address bar keeps your units and this station's town, so you can share it.
-
-Station 5 asks what to do about a building taller than the tower. {.next}
+A small pump helps the top floors. A valve holds the pressure down for the low ones, and plumbing codes call for one where pressure is over <span class="q" data-q="p:80">80 psi</span>. Tap a floor to look inside it. Many real buildings let the street serve their lowest floors and pump only for the rest.
 
 <!-- #station-5 -->
-The pressure in a city main can lift water only so high. Add floors to the building and watch the top ones go dry. In New York, most buildings taller than six stories carry their own answer on the roof: **a pump lifts the water to a wooden tank, and gravity feeds the floors below**. Add the tank and the floors the main can't reach get a grade line of their own.
+Here the town is seen from the side. **The blue line is how high the tower's water reaches**, and a house's pressure is the gap from its shower up to the line. Engineers call it the hydraulic grade line. The green ribbon hangs <span class="q" data-q="range:40,80">40 to 80 psi</span> below it, so a house standing in the ribbon is fine. A house on a hill can stand above it, and a house in a valley can sit below it.
 
-How does water get up to a tank the main can't reach? The main only has to bring it to the basement. **A pump there pushes it the rest of the way**, up a pipe called the riser. The board labels that pump with how much it adds to what the main gives. The pump doesn't run every time someone opens a tap. A float in the tank switches it on when the water drops to a set level and off again when the tank is full. In between, gravity feeds every tap, so the pressure stays steady, and the building keeps a tank's worth of water if the pump stops.
+Raising or lowering the tower moves the line for everyone. A pump lifts it for every house beyond, and a valve holds it down for every house beyond. Drag them along the pipe, or drag the round handles on the line up and down. You can drag the tank too.
 
-A tank brings its own problem. Every floor down from it adds about <span class="q" data-q="psi:4.8">4.8 psi</span>, so in a tall building the floors far below the tank get more pressure than their plumbing should take. **Tall buildings split into zones.** A **pressure-reducing valve** at the top of each lower zone brings the line back down, or each zone gets a tank of its own. Try both, and change how many floors each zone holds. The floors just under a tank get the least, so **Boost the top floors** gives each zone a small pump of its own for them.
+<!-- #controls -->
+**Look around.** Drag to move, and scroll or pinch to zoom, or press <kbd>+</kbd>, <kbd>-</kbd>, and <kbd>0</kbd> for the whole town. Tap a building to look inside it. <kbd>N</kbd> and <kbd>B</kbd> step through the stations, and <kbd>U</kbd> switches between psi and metric. The link in the address bar keeps your station and its settings.
 
-Each floor is 11 feet, with its taps a few feet above the floor. A floor's color shows its pressure: good, weak under <span class="q" data-q="psi:20">20 psi</span>, dry, or over <span class="q" data-q="psi:80">80 psi</span>. {.next}
+**Flow** shows the pipes under the ground. **Level** spreads a sheet over the town at the height of the water's surface, with a post from each building's highest tap up to the sheet. A longer post means more pressure. {.town-only}
+
+**The drops are warnings.** A drop is partly full for weak pressure, nearly empty for very weak, struck through for dry, and purple for too strong.
 
 <!-- #notes -->
-- **The shape of a tank doesn't change the pressure.** Only the height of the water does. A pipe 6 feet across and a bowl 70 feet across, filled to the same level, press equally hard on the bottom. It surprises people often enough to have a name: the hydrostatic paradox.
+- **The shape of a tank doesn't change the pressure.** Only the height of the water does. In Height, the tower and the column start at the same pressure because they're filled to the same level. It surprises people often enough to have a name: the hydrostatic paradox.
+- **The legs are what you pay for.** Most of the water in a tall column only holds up the water above it. A tank on legs keeps all of its water high enough to use, so the pressure barely changes as it drains.
 - **A tower is mostly a timer.** It lets the pumps run at the town's average rate while the town draws at its peak. With a big enough tank, the pumps can do their work at night, when electricity often costs less.
-- **The pressure floor is for firefighters.** Most states set <span class="q" data-q="psi:20">20 psi</span> as the least a main may hold, so a fire engine hooked to a hydrant still gets water. Station 4's fire puzzle holds the whole town to it with a hydrant wide open.
-- **Friction only shows up when water moves.** With the town at rest, the grade line from a tower is flat. Open a hydrant and the line tilts, and doubling the flow tilts it nearly four times as much. A wider pipe flattens it again.
+- **The pressure floor is for firefighters.** Most states set <span class="q" data-q="p:20">20 psi</span> as the least a main may hold, so a fire engine hooked to a hydrant still gets water.
 - **A full tank isn't the goal.** Water that sits too long uses up its chlorine, and microbes can start to grow. The EPA's advice for keeping water fresh includes sizing tanks to their towns and managing how they fill and drain.
-- **Pressure piles up under a tank.** Every floor down adds about <span class="q" data-q="psi:4.8">4.8 psi</span>, so twenty floors below a roof tank the taps get over <span class="q" data-q="psi:100">100 psi</span>. Zones let the pressure start over partway down, the same way Station 4's valves step a town's grade line down a hill.
+- **Good pressure fits in <span class="q" data-q="feet:92">92 feet</span> of height.** That's all the room there is between <span class="q" data-q="range:40,80">40 and 80 psi</span>. A tall building or a steep town covers more than that, so it has to be split into zones, each with a pump, a valve, or a tank of its own.
 - **A hill is a tower you don't have to build.** A reservoir on high ground works the same way. Towers go up where the land is flat.
 - **Roof tanks are made of wood.** A new tank leaks until it's filled, then the wood swells and seals itself. The wood is left unpainted and untreated so it can't taint the water.
 
@@ -50,6 +47,7 @@ Each floor is 11 feet, with its taps a few feet above the floor. A floor's color
 - US Environmental Protection Agency, [*Protecting Water Quality Through Distribution System Pressure Management*](https://www.epa.gov/system/files/documents/2021-12/ds-toolbox-fact-sheets_pressure-management.pdf), EPA 815-F-21-005 (October 2021). The 20 psi floor most states set, and why.
 - US Environmental Protection Agency, [*Protecting Water Quality Through Water Age Management*](https://www.epa.gov/system/files/documents/2022-04/ds-toolbox-fact-sheets_water-age-mgt_final-508_revised.pdf), EPA 815-F-22-002 (April 2022). Chlorine lost to stale water, and right-sizing and cycling tanks.
 - International Code Council, *International Plumbing Code*, section 604.8, [“Water pressure-reducing valve or regulator”](https://up.codes/s/water-pressure-reducing-valve-or-regulator): a valve is required where the static pressure supplied exceeds 80 psi.
-- Sean Joseph, [“Water towers: NYC's misunderstood icons”](https://www.amny.com/real-estate/city-living/water-towers-nyc-s-misunderstood-icons-1.6982696), *amNY* (April 7, 2009). Buildings over six stories, wood that swells watertight and is left untreated, and the size of a typical tank.
-- Thomas M. Walski and others, *Advanced Water Distribution Modeling and Management* (Haestad Press, 2003). The Hazen-Williams formula Station 4 uses for friction in the main, with a roughness coefficient of 120.
-- The towns, their tanks, and the shape of their day are made up for this page, sized to look like an ordinary small American town.
+- Sean Joseph, [“Water towers: NYC's misunderstood icons”](https://www.amny.com/real-estate/city-living/water-towers-nyc-s-misunderstood-icons-1.6982696), *amNY* (April 7, 2009). Roof tanks on buildings over six stories, and wood that swells watertight and is left untreated.
+- Thomas M. Walski and others, *Advanced Water Distribution Modeling and Management* (Haestad Press, 2003). The Hazen-Williams formula Fire uses for friction in the mains, with a roughness coefficient of 120.
+
+**What's made up.** The town, the shape of its day, the water each fire needs, and the settings of the pumps and valves are made up for this page. The <span class="q" data-q="p:40">40 psi</span> line for a weak shower is a rule of thumb. Heights are to scale, but the streets are shorter than real ones, and the pumps in A day serve a town of <span class="q" data-q="gallons:1000000">1,000,000 gallons</span> a day, far more houses than fit here. Only Fire counts friction. There, each foot of street stands for 10 feet of pipe, and the buildings you see use <span class="q" data-q="rate:300">300 gallons a minute</span>.
