@@ -9,7 +9,7 @@ All of that settles in one place: mile 2.71828…, or <i class="e">e</i>. **<i c
 Drive a second hour and you start from <i class="e">e</i> instead of 1. You're <i class="e">e</i> times as far out and going <i class="e">e</i> times as fast, so everything about the first hour happens again, <i class="e">e</i> times bigger. Each hour multiplies your mile by <i class="e">e</i>. After <i>t</i> hours you're at mile <i class="e">e</i><sup><i>t</i></sup>.
 
 <!-- #signs -->
-Nobody can watch every sign. So look only now and then: read the limit, and hold that speed until the next look. The blue car watches every sign and reaches mile <i class="e">e</i>. You're in the red one.
+Nobody can watch every sign. So look only now and then: read the limit, and hold that speed until the next look. The blue car updates its speed continuously and reaches mile <i class="e">e</i>. You're in the red one.
 
 Look once and you do 1 mph all hour, to mile 2. Look twice and the second half hour starts from mile 1.5, at 1.5 mph, so you reach 2.25. Each time, you cover a bit more, because each stretch starts farther out than the last.
 

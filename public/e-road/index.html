@@ -324,7 +324,7 @@ dialog kbd { margin: 0 .1em; }
   </section>
   <section data-s="signs" aria-labelledby="i-signs"><h3 id="i-signs">The signs</h3>
   <!-- md: text.md#signs -->
-  <p>Nobody can watch every sign. So look only now and then: read the limit, and hold that speed until the next look. The blue car watches every sign and reaches mile <i class="e">e</i>. You're in the red one.</p>
+  <p>Nobody can watch every sign. So look only now and then: read the limit, and hold that speed until the next look. The blue car updates its speed continuously and reaches mile <i class="e">e</i>. You're in the red one.</p>
   <p>Look once and you do 1 mph all hour, to mile 2. Look twice and the second half hour starts from mile 1.5, at 1.5 mph, so you reach 2.25. Each time, you cover a bit more, because each stretch starts farther out than the last.</p>
   <p>With <i>n</i> looks, each one lasts 1/<i>n</i> of an hour, so it carries you 1/<i>n</i> as far again as you've already come. That multiplies your mile by 1 + 1/<i>n</i>. Do it <i>n</i> times and you're at mile (1 + 1/<i>n</i>)<sup><i>n</i></sup>.</p>
   <p>More looks get you farther, but by less each time, and they never get you past <i class="e">e</i>. You're always a little behind the limit, and the blue car never is. <b><i class="e">e</i> is where you end up as you look more and more often.</b></p>
@@ -674,6 +674,10 @@ function drawGlances() {
     arrow(sx(1), ay, sx(me.x), ay, C.fast);
     if (sx(me.x) - sx(1) > 130) words(`${big(Math.min(n, me.k + (t < 1)))} looks`, (sx(1) + sx(me.x)) / 2, ay + 21, { size, color: C.fast });
   }
+  // each car's name rides behind it, in its own lane
+  const back = small() ? 23 : 31, tag = { size: small() ? 14 : 17, align: "right" };
+  words(small() ? "continuous" : "updates continuously", sx(Math.exp(t)) - back, y - lane + 1, { ...tag, color: C.far });
+  words("you", sx(me.x) - back, y + lane + 1, { ...tag, color: C.fast });
   drawCar(sx(Math.exp(t)), y - lane, 0, "#2F6FB5");
   drawCar(sx(me.x), y + lane, 0);
 }
@@ -893,7 +897,7 @@ const RECIPE = (n) => `(1 + 1/${big(n)})<sup>${big(n)}</sup>`;
 function saySigns() {
   const { t, n } = S.signs, me = glance(t, n);
   if (S.play) return n === 1 ? "You read 1 mph and you're holding it. The signs keep going up, and the blue car with them." : `You look ${every(n)}. Between looks the signs go up and your speed doesn't, so you fall behind the blue car. Each look fixes your speed, but you never get that ground back.`;
-  if (t === 0) return n === 1 ? `Why 2.718, and not some other number? Suppose you don't watch every sign. You <b>look once an hour</b>, read the speed limit, and hold that speed until the next look. The blue car watches every sign, so it will reach ${EE}. How far will you get?` : `Now you look <b>${every(n)}</b>, and hold that speed until the next look. The blue car still watches every sign. Will you get closer to ${EE} this time?`;
+  if (t === 0) return n === 1 ? `Why 2.718, and not some other number? Say you're in the red car and don't watch every sign. You <b>look once an hour</b>, read the limit, and hold that speed until the next look. The blue car updates its speed continuously, so it will reach ${EE}. How far will you get?` : `Now, in the red car, you look <b>${every(n)}</b> and hold that speed until the next look. The blue car still updates continuously. Will you get closer to ${EE} this time?`;
   if (t >= 1) {
     if (n === 1) return "You read 1 mph at mile 1 and held it for the hour, so you're at mile 2. The limit went up the whole way, and you never looked at another sign to find out. Look more often and see if you get farther.";
     if (n === 2) return "Half an hour at 1 mph got you to mile 1.5. There you read 1.5 mph, and half an hour of that got you to mile 2.25. Each look multiplies your mile by 1 + 1/2, and you looked twice: (1 + 1/2)<sup>2</sup>.";
