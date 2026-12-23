@@ -59,7 +59,7 @@ kbd { font: 500 .74em var(--text); border: 1px solid currentColor; border-radius
 .e { font: italic 600 1.06em/1 var(--slab); }
 sup { line-height: 0; font-size: .72em; }
 
-.app { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.app { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 .bar {
   display: flex; align-items: center; gap: .3rem 1rem; background: var(--bar); border-bottom: 1px solid var(--bar-edge);
   padding: calc(.35rem + env(safe-area-inset-top, 0px)) calc(.9rem + env(safe-area-inset-right, 0px)) .35rem calc(.9rem + env(safe-area-inset-left, 0px));
@@ -91,7 +91,7 @@ h1 { margin: 0; font: 700 1.3rem/1 var(--slab); white-space: nowrap; }
 }
 .say { grid-column: 1 / -1; margin: 0; max-width: 118ch; font-size: 1.12rem; line-height: 1.4; min-height: 2.8em; }
 .gauges { display: flex; align-items: center; gap: .5rem; }
-.gauges .eq { font: 700 1.6rem/1 var(--slab); color: var(--lit); }
+.gauges .eq { width: 1.05em; text-align: center; font: 700 1.6rem/1 var(--slab); color: var(--lit); }
 .gauge { width: 116px; text-align: center; }
 .gauge svg { display: block; width: 100%; }
 .gauge .face { fill: var(--dial); stroke: var(--lit); stroke-width: 3; }
@@ -133,6 +133,12 @@ input[type=range] { width: 100%; height: 40px; margin: 0; accent-color: var(--li
 .time .top { display: flex; justify-content: space-between; gap: 1rem; }
 .time svg { display: block; width: calc(100% - 16px); height: 52px; margin: .2rem 8px 0; overflow: visible; }
 .time svg * { vector-effect: non-scaling-stroke; fill: none; }
+.time #ends { height: 50px; margin: 0; width: 100%; }
+#ends .rail { stroke: var(--dash-edge); stroke-width: 2; } #ends .goal { stroke: var(--lit); stroke-width: 2; stroke-dasharray: 3 3; }
+.time #ends circle { fill: var(--dash-muted); } .time #ends circle.on { fill: var(--lit); }
+.time #ends text { fill: var(--dash-muted); font: 500 13px var(--text); } .time #ends text.on { fill: var(--dash-ink); font-weight: 600; } .time #ends text.name { fill: var(--lit); font: italic 600 16px var(--slab); }
+.ctl.locked .seg { opacity: .45; } .ctl.locked button { cursor: not-allowed; }
+#c-signs .seg { display: grid; grid-template-columns: repeat(3, 1fr); }
 .time .curve { stroke: var(--lit); stroke-width: 3; } .time .base { stroke: var(--dash-edge); stroke-width: 1.5; } .time .now { stroke: var(--dash-ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .acts { display: grid; gap: .4rem; }
 
@@ -152,18 +158,29 @@ dialog kbd { margin: 0 .1em; }
   .dash { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem 1.2rem; }
   .time { grid-column: 1 / -1; grid-row: 3; }
 }
+@media (max-width: 900px) {
+  .bar { column-gap: .6rem; }
+  .tabs button { padding: 3px .55rem 0; }
+}
+@media (max-width: 770px) {
+  .bar kbd { display: none; }
+  .tabs button { padding: 3px .3rem 0; }
+}
 @media (max-width: 700px) {
+  /* no room for both sliders and marks, and the drive is short enough to just watch */
+  .dash[data-at="signs"] .time > :not(#ends) { display: none; }
   .bar { flex-wrap: wrap; gap: 0 .5rem; padding-left: .7rem; padding-right: .7rem; }
   .back .long { display: none; } .back .short { display: inline; font-size: 1.3rem; min-width: 32px; }
   h1 { font-size: 1.1rem; }
   .tabs { order: 5; flex-basis: 100%; }
   .bar .gap + .tabs + .gap { display: none; }
-  .tabs button { flex: 1; padding: 3px .2rem 0; min-height: 40px; }
+  .tabs button { flex: 1 1 auto; padding: 3px .1rem 0; min-height: 40px; font-size: .95rem; }
   kbd { display: none; } dialog kbd { display: inline-block; }
   .dash { grid-template-columns: minmax(0, 1fr); gap: .35rem; padding: .5rem .8rem calc(.6rem + env(safe-area-inset-bottom, 0px)); }
   .say { font-size: 1rem; line-height: 1.35; min-height: 8.1em; align-self: start; }
   .time { grid-row: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: center; }
-  .time svg, #chartL { display: none; }
+  #chart, #chartL { display: none; } .time #ends { grid-column: 1 / -1; }
+  #c-signs .seg { grid-template-columns: repeat(5, 1fr) 1.35fr; }
   .gauges { justify-content: center; gap: .9rem; }
   .gauge { width: auto; display: flex; align-items: baseline; gap: .4rem; white-space: nowrap; }
   .gauge svg { display: none; } .gauge .n { display: inline; }
@@ -178,16 +195,20 @@ dialog kbd { margin: 0 .1em; }
   .clock { left: .5rem; top: .4rem; padding: .15rem .6rem; display: flex; align-items: baseline; gap: .6rem; } .clock b { font-size: 1.1rem; min-width: 0; } .clock span { font-size: .9rem; }
   input[type=range] { height: 34px; }
 }
+@media (max-width: 365px) {
+  .tabs button { font-size: .84rem; }
+  .gauges { gap: .4rem; } .gauge .k { font-size: .84rem; }
+}
 @media (max-height: 520px) and (min-width: 701px) {
   /* a phone on its side: the dashboard stands beside the map */
   .app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 19rem; }
   .bar { grid-column: 1 / -1; padding-top: env(safe-area-inset-top, 0px); padding-bottom: 0; }
   .dash { grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; border-top: 0; border-left: 4px solid var(--lit); gap: .4rem; padding: .5rem .7rem; }
   .say { font-size: .98rem; min-height: 0; }
-  .time { grid-row: auto; } .time svg { height: 26px; }
+  .time { grid-row: auto; } .time #chart { height: 26px; }
   .back .long { display: none; } .back .short { display: inline; font-size: 1.3rem; min-width: 32px; }
   .gauges { justify-content: center; } .gauge { width: auto; white-space: nowrap; font-size: .95rem; } .gauge svg { display: none; } .gauge .n { display: inline; }
-  .time { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: center; } .time svg, #chartL { display: none; }
+  .time { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: center; } #chart, #chartL { display: none; } .time #ends { grid-column: 1 / -1; }
   .clock { left: .5rem; top: .4rem; padding: .15rem .6rem; display: flex; align-items: baseline; gap: .6rem; } .clock b { font-size: 1.1rem; min-width: 0; } .clock span { font-size: .9rem; }
   .ctl .seg { flex-wrap: nowrap; } .steer .seg { display: grid; grid-template-columns: 1fr 1fr; } .steer .seg button { padding: .2rem .4rem; }
   .acts { grid-template-columns: 1fr 1fr; } .btn.go { min-width: 0; }
@@ -229,8 +250,9 @@ dialog kbd { margin: 0 .1em; }
     <span class="gap"></span>
     <div class="tabs" id="tabs" role="tablist" aria-label="Stations">
       <button type="button" role="tab" id="tab-road" data-s="road" aria-controls="dash">1. The road</button>
-      <button type="button" role="tab" id="tab-pond" data-s="pond" aria-controls="dash">2. The pond</button>
-      <button type="button" role="tab" id="tab-robot" data-s="robot" aria-controls="dash">3. The robot</button>
+      <button type="button" role="tab" id="tab-signs" data-s="signs" aria-controls="dash">2. The signs</button>
+      <button type="button" role="tab" id="tab-pond" data-s="pond" aria-controls="dash">3. The pond</button>
+      <button type="button" role="tab" id="tab-robot" data-s="robot" aria-controls="dash">4. The robot</button>
     </div>
     <span class="gap"></span>
     <button class="plain" id="about" type="button" aria-keyshortcuts="A">About<kbd>A</kbd></button>
@@ -245,12 +267,18 @@ dialog kbd { margin: 0 .1em; }
     <p class="say" id="say" aria-live="polite"></p>
     <div class="gauges">
       <div class="gauge"><svg id="g-far" viewBox="0 0 100 92" aria-hidden="true"></svg><b class="n" id="n-far" aria-hidden="true"></b><span class="k" id="k-far"></span></div>
-      <span class="eq" aria-label="equals">=</span>
+      <span class="eq" id="eq" role="img" aria-label="equals">=</span>
       <div class="gauge"><svg id="g-fast" viewBox="0 0 100 92" aria-hidden="true"></svg><b class="n" id="n-fast" aria-hidden="true"></b><span class="k" id="k-fast"></span></div>
     </div>
     <div class="ctl" id="c-road">
       <label class="k" for="guess">My guess: mile <b id="guessOut"></b></label>
       <input id="guess" type="range" min="1" max="4" step="0.05" value="2">
+    </div>
+    <div class="ctl" id="c-signs" hidden>
+      <span class="k" id="looks-l">Looks at the signs, each hour</span>
+      <div class="seg" id="looks" role="group" aria-labelledby="looks-l">
+        <button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="4">4</button><button type="button" data-n="12">12</button><button type="button" data-n="60">60</button><button type="button" data-n="3600">3,600</button>
+      </div>
     </div>
     <div class="ctl" id="c-pond" hidden>
       <span class="k" id="start-l">Plants to start with</span>
@@ -273,6 +301,7 @@ dialog kbd { margin: 0 .1em; }
       <div class="top"><label for="time" id="timeL"></label><span id="chartL"></span></div>
       <svg id="chart" viewBox="0 0 100 52" preserveAspectRatio="none" aria-hidden="true"></svg>
       <input id="time" type="range" min="0" max="1" step="any" value="0">
+      <svg id="ends" role="img" aria-label="" hidden></svg>
     </div>
     <div class="acts">
       <button class="btn go" id="go" type="button"></button>
@@ -291,6 +320,14 @@ dialog kbd { margin: 0 .1em; }
   <p>You might guess mile 2, since you set off at 1 mph and drive for an hour. But by the time you've gone a little way the limit has gone up, so you're already going faster than 1 mph. The faster you go, the sooner the limit goes up again.</p>
   <p>All of that settles in one place: mile 2.71828…, or <i class="e">e</i>. <b><i class="e">e</i> is how far you get in one hour when your speed always matches your distance.</b></p>
   <p>Drive a second hour and you start from <i class="e">e</i> instead of 1. You're <i class="e">e</i> times as far out and going <i class="e">e</i> times as fast, so everything about the first hour happens again, <i class="e">e</i> times bigger. Each hour multiplies your mile by <i class="e">e</i>. After <i>t</i> hours you're at mile <i class="e">e</i><sup><i>t</i></sup>.</p>
+  <!-- /md -->
+  </section>
+  <section data-s="signs" aria-labelledby="i-signs"><h3 id="i-signs">The signs</h3>
+  <!-- md: text.md#signs -->
+  <p>Nobody can watch every sign. So look only now and then: read the limit, and hold that speed until the next look. The blue car watches every sign and reaches mile <i class="e">e</i>. You're in the red one.</p>
+  <p>Look once and you do 1 mph all hour, to mile 2. Look twice and the second half hour starts from mile 1.5, at 1.5 mph, so you reach 2.25. Each time, you cover a bit more, because each stretch starts farther out than the last.</p>
+  <p>With <i>n</i> looks, each one lasts 1/<i>n</i> of an hour, so it carries you 1/<i>n</i> as far again as you've already come. That multiplies your mile by 1 + 1/<i>n</i>. Do it <i>n</i> times and you're at mile (1 + 1/<i>n</i>)<sup><i>n</i></sup>.</p>
+  <p>More looks get you farther, but by less each time, and they never get you past <i class="e">e</i>. You're always a little behind the limit, and the blue car never is. <b><i class="e">e</i> is where you end up as you look more and more often.</b></p>
   <!-- /md -->
   </section>
   <section data-s="pond" aria-labelledby="i-pond"><h3 id="i-pond">The pond</h3>
@@ -319,6 +356,7 @@ dialog kbd { margin: 0 .1em; }
   <ul>
     <li><b>The units don't matter.</b> Start at kilometer 1, read the signs in kilometers an hour, and after an hour you're at kilometer <i class="e">e</i>. All that matters is that speed and distance are the same number.</li>
     <li><b>Doubling takes 0.693 hours, from anywhere.</b> Mile 1 to mile 2 takes as long as mile 10 to mile 20, because at mile 10 you're going ten times as fast. That 0.693 is the natural logarithm of 2: how long the road takes to reach mile 2. <a href="../logarithms/">Logarithms</a> has more.</li>
+    <li><b>A bank asked this first.</b> Put in $1 at 100% interest a year. Paid once, it's $2 at the end of the year. Paid in two halves it's $2.25, because the first half's interest earns interest too. Those are the first two drives past the signs. Jacob Bernoulli worked on what happens when it's paid every instant, and showed in 1690 that the total stays between 2 and 3.</li>
     <li><b>Point home and you never get there.</b> The closer you are, the slower you go. Every 0.693 hours halves what's left. A cup of tea cools toward room temperature the same way.</li>
     <li><b>This pond is in a hurry.</b> At this rate the duckweed doubles in 0.693 days, about 17 hours. The fastest duckweeds measured in a lab took a little over a day. Real ponds also run out of room, and then the growth slows down.</li>
   </ul>
@@ -327,6 +365,7 @@ dialog kbd { margin: 0 .1em; }
   <section aria-labelledby="i-src"><h3 id="i-src">Sources</h3>
   <!-- md: text.md#sources -->
   <ul>
+    <li>Jacob Bernoulli, "Quaestiones nonnullae de usuris, cum solutione problematis de sorte alearum," <i>Acta Eruditorum</i> (May 1690), pp. 219–223.</li>
     <li>P. Ziegler, K. Adelmann, S. Zimmer, C. Schmidt, and K.-J. Appenroth, "Relative in vitro growth rates of duckweeds (Lemnaceae): the most rapidly growing higher plants," <i>Plant Biology</i> 17, supplement 1 (2015), pp. 33–41.</li>
   </ul>
   <!-- /md -->
@@ -350,16 +389,25 @@ function place(t, deg) {
   return { x: r * Math.cos(th), y: r * Math.sin(th), r, th };
 }
 
+// a driver who only looks at the signs n times an hour, evenly, and holds that speed in between.
+// each look starts a stretch 1 + 1/n times as far out as the last
+function glance(t, n) {
+  const k = Math.floor(t * n + 1e-7), from = Math.pow(1 + 1 / n, k);
+  return { x: from * (1 + t - k / n), mph: from, from, to: from * (1 + 1 / n), k };
+}
+const LOOKS = [1, 2, 4, 12, 60, 3600];
+
 const S = {
   at: "road",
+  signs: { t: 0, far: 0, to: 1, n: 1, ends: new Set() },
   road: { t: 0, far: 0, to: 1 },
   pond: { t: 0, far: 0, to: 1, n: 100 },
   robot: { t: 0, far: 0, to: 0, a: 0 },
   guess: 2,
   play: false,
 };
-const PACE = { road: 7, pond: 6, robot: 2.4 }; // seconds of watching to each hour or day
-const ORDER = ["road", "pond", "robot"];
+const PACE = { road: 7, signs: 7, pond: 6, robot: 2.4 }; // seconds of watching to each hour or day
+const ORDER = ["road", "signs", "pond", "robot"];
 const now = () => S[S.at];
 const angle = () => (S.at === "robot" ? S.robot.a : 0);
 
@@ -371,12 +419,13 @@ function tripMax() {
 // where the drive stops next
 function nextStop() {
   const s = now();
+  if (S.at === "signs") return 1;
   if (S.at !== "robot") return Math.min(3, Math.floor(s.t + 1.0001));
   const max = tripMax();
   if (Math.abs(S.robot.a) === 90 && s.t < Math.PI - 1e-6) return Math.PI;
   return max;
 }
-const finished = () => now().t >= (S.at === "robot" ? tripMax() : 3) - 1e-6;
+const finished = () => now().t >= (S.at === "robot" ? tripMax() : S.at === "signs" ? 1 : 3) - 1e-6;
 const horizon = () => (S.at === "robot" ? tripMax() : Math.max(1, Math.ceil(Math.max(now().far, now().to) - 1e-6)));
 
 // ---------- Colors ----------
@@ -401,8 +450,8 @@ const POND_R = Math.exp(1.5) * 1.06;
 function aim() {
   // on a phone the clock is a strip across the top, so the map centers itself below it
   const t = now().t, pad = small() || H < 400 ? 38 : 0, high = H - pad;
-  if (S.at === "road") {
-    const right = Math.max(4.3, Math.exp(t) * 1.25), left = -0.09 * right, ppm = W / (right - left);
+  if (S.at === "road" || S.at === "signs") {
+    const right = S.at === "signs" ? 3.35 : Math.max(4.3, Math.exp(t) * 1.25), left = -0.09 * right, ppm = W / (right - left);
     return { x: (left + right) / 2, y: (H * 0.13) / ppm, ppm };
   }
   if (S.at === "pond") {
@@ -483,8 +532,11 @@ function arrow(x0, y0, x1, y1, color, width = 5) {
 // ---------- On the road ----------
 
 const small = () => W < 600;
+// the signs station has two cars, so its road has two lanes
+const roadWide = () => (S.at === "signs" ? (small() ? 46 : 60) : small() ? 24 : 32);
+const verge = () => roadWide() / 2 + 4;
 function drawRoad(from) {
-  const y = sy(0), x0 = Math.max(-20, from), wide = small() ? 24 : 32;
+  const y = sy(0), x0 = Math.max(-20, from), wide = roadWide();
   g.fillStyle = C.casing; g.fillRect(x0, y - wide / 2 - 4, W + 20 - x0, wide + 8);
   g.fillStyle = C.road; g.fillRect(x0, y - wide / 2, W + 20 - x0, wide);
   g.strokeStyle = C.line; g.lineWidth = 2; g.setLineDash([12, 12]); g.lineCap = "butt";
@@ -497,7 +549,7 @@ const fmt = (v) => String(+v.toFixed(2)).replace("-", "−");
 // how many miles apart the signs stand, so they never crowd
 const signStep = (gap) => [0.5, 1, 2, 5, 10, 20, 50].find((s) => s * cam.ppm >= gap) || 100;
 function drawSigns(limits) {
-  const gap = small() ? 58 : 84, st = Math.max(limits ? 0.5 : 1, signStep(limits ? gap : 70)), y = sy(0) - (small() ? 16 : 20);
+  const gap = small() ? 58 : 84, st = Math.max(limits ? 0.5 : 1, signStep(limits ? gap : 70)), y = sy(0) - verge();
   const i0 = Math.ceil((cam.x - W / 2 / cam.ppm) / st) - 1, i1 = Math.ceil((cam.x + W / 2 / cam.ppm) / st) + 1;
   for (let i = i0; i <= i1; i++) {
     const m = i * st; if (m === 0 || (limits && m < 0)) continue;
@@ -524,7 +576,7 @@ function drawHome(x, y) {
   g.fillStyle = +C.night ? "#FFD56B" : "#9CC3CB"; g.fillRect(-15, -4, 7, 7); g.fillRect(8, -4, 7, 7);
   g.restore();
 }
-function drawCar(x, y, dir) {
+function drawCar(x, y, dir, color = C.car) {
   const s = small() ? 0.8 : 1;
   g.save(); g.translate(x, y); g.rotate(-dir); g.scale(s, s);
   if (+C.night) {
@@ -534,7 +586,7 @@ function drawCar(x, y, dir) {
   }
   g.fillStyle = C.shade; g.beginPath(); g.roundRect(-20, -9, 44, 24, 8); g.fill();
   g.fillStyle = "#22282A"; for (const [a, b] of [[-15, -13], [8, -13], [-15, 9], [8, 9]]) g.fillRect(a, b, 9, 4);
-  g.fillStyle = C.car; g.beginPath(); g.roundRect(-22, -11, 44, 22, 8); g.fill();
+  g.fillStyle = color; g.beginPath(); g.roundRect(-22, -11, 44, 22, 8); g.fill();
   g.fillStyle = "#FFF7E2"; g.beginPath(); g.roundRect(-11, -8, 19, 16, 4); g.fill();
   g.fillStyle = "#33505A"; g.beginPath(); g.roundRect(4, -8, 6, 16, 2); g.fill(); g.fillRect(-13, -7, 4, 14);
   g.fillStyle = "#FFE9A0"; g.fillRect(19, -9, 3, 5); g.fillRect(19, 4, 3, 5);
@@ -567,7 +619,7 @@ function drawRobot(x, y, dir, home) {
   g.restore();
 }
 function post(x, height, text, fill, ink, { italic = false, pennant = false } = {}) {
-  const y = sy(0) - (small() ? 16 : 20), size = small() ? 15 : 18;
+  const y = sy(0) - verge(), size = small() ? 15 : 18;
   g.fillStyle = C["map-ink"]; g.fillRect(x - 1.5, y - height, 3, height);
   g.font = `${italic ? "italic 600" : "600"} ${size}px ${italic ? "Bitter, serif" : "Jost, sans-serif"}`;
   const w = g.measureText(text).width + 22;
@@ -596,6 +648,48 @@ function drawDrive() {
   const mid = (sx(x) + Math.min(W, sx(2 * x))) / 2;
   if (W - sx(x) > 120) words(small() ? "an hour at this speed" : `an hour at ${x.toFixed(2)} mph`, mid, ay + (small() ? 39 : 21), { size, color: C.fast });
   drawCar(sx(x), y, 0);
+}
+
+// ---------- Checking the signs ----------
+
+function drawGlances() {
+  const { t, n } = S.signs, me = glance(t, n), y = sy(0), lane = roadWide() / 4, size = small() ? 14 : 16;
+  drawLand((px, py) => (py > y - 140 && py < y + 125 ? Math.max(0, Math.abs(py - y) - 105) : 40));
+  drawRoad(sx(0));
+  if (S.road.far >= 1 || S.signs.ends.size) post(sx(E), 112, "e", C.teal, +C.night ? "#10302E" : "#FFFFFF", { italic: true });
+  drawSigns(true);
+  drawHome(sx(0), y);
+  // one arrow for each look, as long as the stretch it covers. later ones are longer
+  const ay = y + verge() + (small() ? 14 : 20);
+  if (n <= 12) {
+    for (let k = 0; k <= Math.min(me.k, n - 1); k++) {
+      const a = Math.pow(1 + 1 / n, k), b = a * (1 + 1 / n), now = k === me.k, wide = sx(b) - sx(a);
+      g.globalAlpha = now || t >= 1 ? 1 : 0.6;
+      arrow(sx(a), ay, sx(b), ay, C.fast);
+      g.globalAlpha = 1;
+      g.fillStyle = C["map-ink"]; g.beginPath(); g.arc(sx(a), ay, 4.5, 0, TAU); g.fill();
+      if (wide > (small() ? 62 : 78)) words(`${fmt(a)} mph`, (sx(a) + sx(b)) / 2, ay + 21, { size, color: C.fast });
+    }
+  } else {
+    arrow(sx(1), ay, sx(me.x), ay, C.fast);
+    if (sx(me.x) - sx(1) > 130) words(`${big(Math.min(n, me.k + (t < 1)))} looks`, (sx(1) + sx(me.x)) / 2, ay + 21, { size, color: C.fast });
+  }
+  drawCar(sx(Math.exp(t)), y - lane, 0, "#2F6FB5");
+  drawCar(sx(me.x), y + lane, 0);
+}
+
+// where each drive ended, zoomed in on the last stretch of road
+function paintEnds() {
+  const el = $("ends"), wide = el.clientWidth; if (!wide) return;
+  const at = (v) => 12 + (wide - 70) * (v - 2) / (E - 2), parts = [svgEl("path", { class: "rail", d: `M4 26H${wide - 4}` }), svgEl("path", { class: "goal", d: `M${at(E)} 12V40` }), svgEl("text", { class: "name", x: at(E) + 6, y: 16 }, "e")];
+  const done = LOOKS.filter((n) => S.signs.ends.has(n));
+  for (const n of done) {
+    const on = n === S.signs.n && S.signs.t >= 1, x = at(glance(1, n).x), last = n === 3600;
+    parts.push(svgEl("circle", { class: on ? "on" : "", cx: x, cy: 26, r: on ? 6 : 4.5 }), svgEl("text", { class: on ? "on" : "", x: last ? x + 6 : x, y: 46, "text-anchor": last ? "start" : "middle" }, big(n)));
+  }
+  if (!done.length) parts.push(svgEl("text", { x: 12, y: 46 }, "each drive leaves a mark here"));
+  el.replaceChildren(...parts);
+  el.setAttribute("aria-label", done.length ? `Where each drive ended: ${done.map((n) => `${big(n)} looks, mile ${glance(1, n).x.toFixed(3)}`).join("; ")}. All short of e, 2.718.` : "No drives finished yet.");
 }
 
 // ---------- The pond ----------
@@ -716,18 +810,22 @@ for (const id of ["g-far", "g-fast"]) {
 }
 const big = (n) => Math.round(n).toLocaleString("en-US");
 function paintDash() {
-  const s = now(), t = s.t, pond = S.at === "pond", v = pond ? count() : place(t, angle()).r;
+  const s = now(), t = s.t, pond = S.at === "pond", signs = S.at === "signs", me = signs && glance(t, S.signs.n), v = pond ? count() : signs ? me.x : place(t, angle()).r;
   const rel = pond ? v / S.pond.n : v, top = [4, 10, 25, 60.1].find((m) => rel <= m) || 60.1;
-  for (const id of ["g-far", "g-fast"]) {
-    const el = $(id);
-    el.querySelector(".hand").setAttribute("transform", `rotate(${(-SWEEP / 2 + SWEEP * rel / top).toFixed(1)} 50 46)`);
-    el.querySelector(".num").textContent = $(id.replace("g-", "n-")).textContent = pond ? big(v) : v.toFixed(2);
-  }
+  const both = [v, signs ? me.mph : v].map((q) => (pond ? big(q) : q.toFixed(2)));
+  ["far", "fast"].forEach((id, k) => {
+    const el = $(`g-${id}`), share = signs && k ? me.mph : rel;
+    el.querySelector(".hand").setAttribute("transform", `rotate(${(-SWEEP / 2 + SWEEP * share / top).toFixed(1)} 50 46)`);
+    el.querySelector(".num").textContent = $(`n-${id}`).textContent = both[k];
+  });
+  // between looks the speed is out of date
+  const same = both[0] === both[1];
+  $("eq").textContent = same ? "=" : "≠"; $("eq").setAttribute("aria-label", same ? "equals" : "doesn't equal");
   const unit = pond ? "days" : "hours";
   $("clockOut").textContent = `${t.toFixed(2)} ${unit}`;
   const p = place(t, angle());
   const part = (n, pos, neg) => `${Math.abs(n).toFixed(2)} ${n < -0.005 ? neg : pos}`;
-  $("whereOut").textContent = pond ? `${big(v)} plants` : S.at === "road" ? `mile ${v.toFixed(3)}` : `${part(p.x, "east", "west")}, ${part(p.y, "north", "south")}`;
+  $("whereOut").textContent = pond ? `${big(v)} plants` : S.at === "road" || signs ? `mile ${v.toFixed(3)}` : `${part(p.x, "east", "west")}, ${part(p.y, "north", "south")}`;
 
   const hz = horizon(), slider = $("time");
   slider.max = hz; slider.value = t;
@@ -737,19 +835,25 @@ function paintDash() {
     if ($("timeL").textContent !== span) $("timeL").textContent = span;
   }
   slider.setAttribute("aria-valuetext", `${t.toFixed(2)} ${unit}, ${$("whereOut").textContent}`);
-  const chart = $("chart"); chart.toggleAttribute("hidden", S.at === "robot");
-  if (S.at !== "robot") {
+  const chart = $("chart"); chart.toggleAttribute("hidden", S.at === "robot" || signs);
+  $("ends").toggleAttribute("hidden", !signs);
+  if (signs) {
+    if (t >= 1) S.signs.ends.add(S.signs.n);
+    paintEnds();
+    $("c-signs").classList.toggle("locked", S.play);
+    for (const b of $("looks").children) { b.setAttribute("aria-pressed", +b.dataset.n === S.signs.n); b.setAttribute("aria-disabled", S.play); }
+  } else if (S.at !== "robot") {
     // drawn only as far as you've been, so it never gives the answer away
     const pts = [], yy = (u) => (52 - 50 * Math.exp(u) / Math.exp(hz)).toFixed(2);
     for (let k = 0; k <= 80; k++) { const u = s.far * k / 80; pts.push(`${(100 * u / hz).toFixed(2)},${yy(u)}`); }
     chart.replaceChildren(svgEl("path", { class: "base", d: "M0 0V52H100" }), svgEl("polyline", { class: "curve", points: pts.join(" ") }), svgEl("line", { class: "now", x1: 100 * t / hz, x2: 100 * t / hz, y1: 52, y2: yy(t) }));
   }
   const go = $("go"), done = finished();
-  const verb = pond ? ["Grow", "G"] : S.at === "road" ? ["Drive", "D"] : ["Go", "G"];
-  const label = S.play ? "Pause" : S.at === "robot" ? verb[0] : `${verb[0]} ${t > 0.001 && Math.abs(t - Math.round(t)) < 1e-6 ? "another" : pond ? "a" : "an"} ${pond ? "day" : "hour"}`;
+  const verb = pond ? ["Grow", "G"] : S.at === "road" || signs ? ["Drive", "D"] : ["Go", "G"];
+  const label = S.play ? "Pause" : signs && done && moreLooks() ? "Look more often" : S.at === "robot" ? verb[0] : `${verb[0]} ${!signs && t > 0.001 && Math.abs(t - Math.round(t)) < 1e-6 ? "another" : pond ? "a" : "an"} ${pond ? "day" : "hour"}`;
   const html = `${label}<kbd>${verb[1]}</kbd>`;
   if (go.innerHTML !== html) { go.innerHTML = html; go.setAttribute("aria-keyshortcuts", verb[1]); }
-  go.disabled = done;
+  go.disabled = done && !(signs && moreLooks());
   $("reset").disabled = t === 0 && !S.play;
 
   if (S.at === "robot") {
@@ -781,8 +885,24 @@ function sayRoad() {
     return `One hour, and you're at mile 2.71828…, ${how}. That spot has a name: <b>${EE}</b>.<br><b>${EE} is how far you get in one hour when your speed always matches your distance.</b>`;
   }
   if (near(t, 2)) return `You began this hour at mile ${EE}, already going ${EE} mph, so the first hour happened again, ${EE} times bigger. That's ${EE} × ${EE}, or ${EE}<sup>2</sup>: mile 7.389.`;
-  if (near(t, 3)) return `Times ${EE} again: ${EE}<sup>3</sup>, mile 20.086. Every hour on this road multiplies your mile by ${EE}, so after <i>t</i> hours you're at mile ${EE}<sup><i>t</i></sup>. Next, a pond that grows the way you drive.`;
+  if (near(t, 3)) return `Times ${EE} again: ${EE}<sup>3</sup>, mile 20.086. Every hour on this road multiplies your mile by ${EE}, so after <i>t</i> hours you're at mile ${EE}<sup><i>t</i></sup>. Next, what if you don't watch every sign?`;
   return `At mile ${x.toFixed(2)} you're doing ${x.toFixed(2)} mph. The red arrow shows where an hour at that speed would take you. You'll beat it, because the limit goes up as you go.`;
+}
+const every = (n) => ({ 1: "once an hour", 2: "every 30 minutes", 4: "every 15 minutes", 12: "every 5 minutes", 60: "every minute", 3600: "every second" })[n];
+const RECIPE = (n) => `(1 + 1/${big(n)})<sup>${big(n)}</sup>`;
+function saySigns() {
+  const { t, n } = S.signs, me = glance(t, n);
+  if (S.play) return n === 1 ? "You read 1 mph and you're holding it. The signs keep going up, and the blue car with them." : `You look ${every(n)}. Between looks the signs go up and your speed doesn't, so you fall behind the blue car. Each look fixes your speed, but you never get that ground back.`;
+  if (t === 0) return n === 1 ? `Why 2.718, and not some other number? Suppose you don't watch every sign. You <b>look once an hour</b>, read the speed limit, and hold that speed until the next look. The blue car watches every sign, so it will reach ${EE}. How far will you get?` : `Now you look <b>${every(n)}</b>, and hold that speed until the next look. The blue car still watches every sign. Will you get closer to ${EE} this time?`;
+  if (t >= 1) {
+    if (n === 1) return "You read 1 mph at mile 1 and held it for the hour, so you're at mile 2. The limit went up the whole way, and you never looked at another sign to find out. Look more often and see if you get farther.";
+    if (n === 2) return "Half an hour at 1 mph got you to mile 1.5. There you read 1.5 mph, and half an hour of that got you to mile 2.25. Each look multiplies your mile by 1 + 1/2, and you looked twice: (1 + 1/2)<sup>2</sup>.";
+    if (n === 4) return `Mile 2.441. Each stretch is longer than the last, because you're farther out each time you look. Four looks multiply by 1 + 1/4 four times: ${RECIPE(4)}.`;
+    if (n === 12) return `Mile 2.613, or ${RECIPE(12)}. Three times as many looks as before got you only 0.17 miles farther. You're still short of ${EE}, and the gains are shrinking.`;
+    if (n === 60) return `Mile 2.696, or ${RECIPE(60)}. That's 118 feet short of ${EE}. Can you get past it by looking every second?`;
+    return `Mile 2.7179, just 2 feet short of ${EE}, and you still didn't pass it. <br><b>${EE} is where you end up as you look more and more often, until you never look away.</b>`;
+  }
+  return `You last looked at mile ${me.from.toFixed(2)}, so you're doing ${me.mph.toFixed(2)} mph. The limit here is already ${me.x.toFixed(2)}.`;
 }
 function sayPond() {
   const { t, n } = S.pond, c = count();
@@ -811,16 +931,18 @@ function sayRobot() {
 }
 const LABELS = {
   road: ["mile marker", "miles an hour", "Hours of driving", "your mile, hour by hour"],
+  signs: ["mile marker", "miles an hour", "1 hour of driving", "where each drive ended"],
   pond: ["plants", "new plants a day", "Days of growing", "plants, day by day"],
   robot: ["miles from home", "miles an hour", "Hours of driving", ""],
 };
 const ALT = {
   road: () => `A road running right from a house at mile 0. Each sign's speed limit is its mile. The car is at mile ${Math.exp(S.road.t).toFixed(2)}, and the flag is at mile ${S.guess.toFixed(2)}.`,
+  signs: () => `A two-lane road. The red car, which looks at the signs ${every(S.signs.n)}, is at mile ${glance(S.signs.t, S.signs.n).x.toFixed(2)}. The blue car, always at the limit, is at mile ${Math.exp(S.signs.t).toFixed(2)}.`,
   pond: () => `A pond from above with ${big(count())} duckweed plants in a round patch.`,
   robot: () => { const p = place(S.robot.t, S.robot.a); return `A map with a house in the middle. A robot is ${p.r.toFixed(2)} miles from it, heading ${heading(S.robot.a)}.`; },
 };
 function paintWords() {
-  const html = { road: sayRoad, pond: sayPond, robot: sayRobot }[S.at]();
+  const html = { road: sayRoad, signs: saySigns, pond: sayPond, robot: sayRobot }[S.at]();
   if ($("say").dataset.html !== html) { $("say").innerHTML = html; $("say").dataset.html = html; }
   if (!S.play) cv.setAttribute("aria-label", ALT[S.at]());
 }
@@ -841,7 +963,7 @@ function frame(ms) {
   const moving = follow(dt);
   if (W) {
     g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
-    ({ road: drawDrive, pond: drawPond, robot: drawRover })[S.at]();
+    ({ road: drawDrive, signs: drawGlances, pond: drawPond, robot: drawRover })[S.at]();
   }
   paintDash(); paintWords();
   last = S.play || moving ? ms : 0;
@@ -850,12 +972,17 @@ function frame(ms) {
 function go() {
   const s = now();
   if (S.play) { S.play = false; dirty(); return; }
+  // a finished drive goes straight on to the next one, looking more often
+  if (S.at === "signs" && finished() && moreLooks()) look(moreLooks());
   if (finished()) return;
   s.to = nextStop();
   // with motion turned down, skip to where the drive ends
   if (still.matches) { s.t = s.to; s.far = Math.max(s.far, s.t); } else S.play = true;
   dirty();
 }
+const moreLooks = () => LOOKS[LOOKS.indexOf(S.signs.n) + 1];
+// like the robot's angle, how often you look is settled before you set off
+function look(n) { if (S.play) return; Object.assign(S.signs, { n, t: 0, far: 0 }); save(); dirty(); }
 function reset() { const s = now(); S.play = false; s.t = 0; if (S.at === "robot") s.far = 0; dirty(); }
 function turn(a) {
   // one angle for the whole trip. a new one is a new trip, from mile 1
@@ -875,8 +1002,8 @@ function show(at) {
   for (const b of $("tabs").children) { const on = b.dataset.s === at; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; }
   for (const s of ORDER) $(`c-${s}`).hidden = s !== at;
   for (const el of $("info").querySelectorAll("section[data-s]")) el.hidden = el.dataset.s !== at;
-  $("dash").setAttribute("aria-labelledby", `tab-${at}`);
-  $("stage").classList.toggle("grab", at !== "pond");
+  $("dash").setAttribute("aria-labelledby", `tab-${at}`); $("dash").dataset.at = at;
+  $("stage").classList.toggle("grab", at === "road" || at === "robot");
   [$("k-far").textContent, $("k-fast").textContent, $("timeL").textContent, $("chartL").textContent] = LABELS[at];
   save(); dirty();
 }
@@ -884,6 +1011,7 @@ const step = (d) => ORDER[clamp(ORDER.indexOf(S.at) + d, 0, ORDER.length - 1)];
 function save() {
   const p = new URLSearchParams({ station: S.at });
   if (S.at === "robot" && S.robot.a) p.set("turn", Math.round(S.robot.a));
+  if (S.at === "signs" && S.signs.n > 1) p.set("looks", S.signs.n);
   history.replaceState(null, "", `#${p}`);
 }
 
@@ -907,6 +1035,7 @@ $("time").addEventListener("keydown", (e) => {
   S.play = false; s.t = clamp(next, 0, horizon()); s.far = Math.max(s.far, s.t); dirty();
 });
 $("start").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.play = false; Object.assign(S.pond, { n: +b.dataset.n, t: 0, far: 0, to: 1 }); dirty(); });
+$("looks").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) look(+b.dataset.n); });
 $("turns").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) turn(+b.dataset.a); });
 
 // the dial's arrow points wherever you drag it
@@ -928,7 +1057,7 @@ function reach(e) {
   else if (S.at === "robot" && Math.hypot(x - 1, y) > 0.05) turn(snap(Math.atan2(y, x - 1) * 180 / Math.PI));
 }
 cv.addEventListener("pointerdown", (e) => {
-  if (S.at === "pond" || e.button || (S.at === "robot" && S.play)) return;
+  if (S.at === "pond" || S.at === "signs" || e.button || (S.at === "robot" && S.play)) return;
   cv.setPointerCapture(e.pointerId); held = true;
   // a new heading starts from mile 1, so bring the view back there before reading the pointer
   if (S.at === "robot" && S.robot.t > 0) { reset(); held = false; return; }
@@ -954,7 +1083,7 @@ document.addEventListener("keydown", (e) => {
   if (k === "n") show(step(1));
   else if (k === "b") show(step(-1));
   else if (k === "r") reset();
-  else if (k === (S.at === "road" ? "d" : "g")) go();
+  else if (k === (S.at === "road" || S.at === "signs" ? "d" : "g")) go();
   else if (S.at === "robot" && "olsh".includes(k)) turn({ o: 0, l: 45, s: 90, h: 180 }[k]);
 });
 
@@ -970,6 +1099,7 @@ document.fonts?.ready.then(dirty);
 function fromHash() {
   const p = new URLSearchParams(location.hash.slice(1)), at = p.get("station"), a = +p.get("turn");
   if (Number.isFinite(a)) S.robot.a = clamp(a, -180, 180);
+  if (LOOKS.includes(+p.get("looks"))) S.signs.n = +p.get("looks");
   show(ORDER.includes(at) ? at : "road");
 }
 addEventListener("hashchange", fromHash);
