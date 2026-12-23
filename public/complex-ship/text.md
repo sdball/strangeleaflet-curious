@@ -16,6 +16,8 @@ Multiply <i>a</i> + <i>bi</i> by <i>i</i> and you get −<i>b</i> + <i>ai</i>. T
 <!-- #docking -->
 Any number <i>w</i> is an angle and a distance: how far round it is from 1, and how far out it is from 0. Multiplying by <i>w</i> turns the ship around 0 by that angle, and multiplies how far out it is by that distance. So **the angles add and the distances multiply**.
 
+The dock and the ship each show their angle and distance on the screen. The small arcs around 0 are the angles.
+
 **Grid** shows the whole plane multiplied by <i>w</i> once. Everything makes the same move, pinned at 0.
 
 When you multiply by the same <i>w</i> three times to reach a dock, you've found a cube root of the dock's number. There are always three, spread evenly around the circle.
@@ -28,7 +30,7 @@ Write out the multiplication and it's two lines of ordinary arithmetic. For a co
 **Ride along** keeps the ship pointing up and turns everything else. That multiplies the world by <i>c</i> − <i>si</i>, the same turn the other way.
 
 <!-- #controls -->
-Drag the round handle, or press anywhere on the screen to bring it there. With the keyboard, <kbd>Tab</kbd> to the handle and use the arrow keys, with <kbd>Shift</kbd> for bigger steps. To fly, use the left and right arrows to turn, the up arrow for the engine, and <kbd>Space</kbd> to fire, or hold the buttons. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.
+Drag the round handle, or press anywhere on the screen to bring it there. With the keyboard, <kbd>Tab</kbd> to the handle and use the arrow keys, with <kbd>Shift</kbd> for bigger steps. To fly, use the left and right arrows to turn, the up arrow for the engine, and <kbd>Space</kbd> to fire, or hold the buttons. <kbd>N</kbd> and <kbd>B</kbd> step through the stations, and <kbd>S</kbd> turns the sound off or on.
 
 <!-- #notes -->
 - **−1 has two square roots.** Two quarter turns to the right also take the ship from 1 to −1. That move is −<i>i</i>.

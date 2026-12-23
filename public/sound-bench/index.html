@@ -680,6 +680,60 @@ const DEPARTURES_SOUNDS = {
     { "kind": "tone", "wave": "triangle", "freq": 2094, "gain": 0.03, "attack": 0.004, "dur": 0.9, "at": 0.3 }
   ] }
 };
+
+// Complex Numbers' sounds, exactly as public/complex-ship/index.html has them
+const COMPLEX_SHIP_SOUNDS = {
+  "blip": { "name": "Move blip", "use": "Each multiply, when you let go of the handle", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 420, "to": 840, "gain": 0.05, "attack": 0.003, "dur": 0.11 },
+    { "kind": "tone", "wave": "triangle", "freq": 840, "to": 1680, "gain": 0.04, "attack": 0.003, "dur": 0.09 }
+  ] },
+  "tick": { "name": "Handle tick", "use": "Nudging the handle with an arrow key", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 660, "gain": 0.025, "attack": 0.002, "dur": 0.03, "vary": 0.04 }
+  ] },
+  "quarter": { "name": "Quarter turn", "use": "Multiplying by i: one step drawn, then the other", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 330, "to": 495, "gain": 0.04, "attack": 0.02, "hold": 0.2, "dur": 0.4 },
+    { "kind": "tone", "wave": "square", "freq": 495, "to": 660, "gain": 0.04, "attack": 0.02, "hold": 0.2, "dur": 0.42, "at": 0.45 },
+    { "kind": "tone", "wave": "triangle", "freq": 990, "gain": 0.12, "attack": 0.003, "dur": 0.3, "at": 0.88 }
+  ] },
+  "dock": { "name": "Docked", "use": "The ship reaching its dock", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 523, "gain": 0.045, "attack": 0.003, "dur": 0.12 },
+    { "kind": "tone", "wave": "square", "freq": 659, "gain": 0.045, "attack": 0.003, "dur": 0.12, "at": 0.08 },
+    { "kind": "tone", "wave": "square", "freq": 784, "gain": 0.045, "attack": 0.003, "dur": 0.12, "at": 0.16 },
+    { "kind": "tone", "wave": "square", "freq": 1047, "gain": 0.05, "attack": 0.003, "hold": 0.08, "dur": 0.45, "at": 0.24 },
+    { "kind": "tone", "wave": "triangle", "freq": 523, "gain": 0.12, "attack": 0.003, "dur": 0.5, "at": 0.24 }
+  ] },
+  "start": { "name": "Player one", "use": "Starting a flight, and turning sound on", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 392, "gain": 0.045, "attack": 0.003, "hold": 0.05, "dur": 0.1 },
+    { "kind": "tone", "wave": "square", "freq": 784, "gain": 0.045, "attack": 0.003, "hold": 0.08, "dur": 0.26, "at": 0.1 }
+  ] },
+  "fire": { "name": "Blaster", "use": "Each shot", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 1250, "to": 170, "gain": 0.05, "attack": 0.002, "dur": 0.14, "vary": 0.03 },
+    { "kind": "noise", "filter": "highpass", "freq": 2400, "q": 1, "gain": 0.04, "attack": 0.002, "dur": 0.03 }
+  ] },
+  "engine": { "name": "Engine", "use": "The engine, played over and over while it's held", "layers": [
+    { "kind": "noise", "filter": "lowpass", "freq": 420, "to": 260, "q": 1, "gain": 0.3, "attack": 0.05, "hold": 0.06, "dur": 0.26, "vary": 0.1 },
+    { "kind": "tone", "wave": "triangle", "freq": 62, "to": 55, "gain": 0.16, "attack": 0.05, "hold": 0.06, "dur": 0.26, "vary": 0.05 }
+  ] },
+  "rock": { "name": "Big rock", "use": "A big rock breaking in two", "layers": [
+    { "kind": "noise", "filter": "lowpass", "freq": 1100, "to": 110, "q": 1, "gain": 0.6, "attack": 0.003, "dur": 0.5, "vary": 0.1 },
+    { "kind": "tone", "wave": "square", "freq": 110, "to": 38, "gain": 0.09, "attack": 0.003, "dur": 0.32 }
+  ] },
+  "pebble": { "name": "Small rock", "use": "A small rock breaking up", "layers": [
+    { "kind": "noise", "filter": "bandpass", "freq": 1900, "to": 420, "q": 0.8, "gain": 0.5, "attack": 0.002, "dur": 0.24, "vary": 0.15 },
+    { "kind": "tone", "wave": "square", "freq": 230, "to": 80, "gain": 0.06, "attack": 0.002, "dur": 0.15 }
+  ] },
+  "crash": { "name": "Crash", "use": "The ship hitting a rock", "layers": [
+    { "kind": "tone", "wave": "sawtooth", "freq": 620, "to": 45, "gain": 0.12, "attack": 0.003, "dur": 0.75 },
+    { "kind": "noise", "filter": "lowpass", "freq": 2600, "to": 90, "q": 1, "gain": 0.7, "attack": 0.003, "dur": 0.9 }
+  ] },
+  "clear": { "name": "All clear", "use": "The last rock gone", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 523, "gain": 0.045, "attack": 0.003, "hold": 0.05, "dur": 0.13, "at": 0.3 },
+    { "kind": "tone", "wave": "square", "freq": 523, "gain": 0.045, "attack": 0.003, "hold": 0.05, "dur": 0.13, "at": 0.44 },
+    { "kind": "tone", "wave": "square", "freq": 784, "gain": 0.045, "attack": 0.003, "hold": 0.05, "dur": 0.13, "at": 0.58 },
+    { "kind": "tone", "wave": "square", "freq": 1047, "gain": 0.05, "attack": 0.003, "hold": 0.2, "dur": 0.8, "at": 0.72 },
+    { "kind": "tone", "wave": "triangle", "freq": 262, "gain": 0.14, "attack": 0.003, "hold": 0.2, "dur": 0.8, "at": 0.72 }
+  ] }
+};
 const GROUPS = [
   { id: "hardpoint", name: "Hardpoint", href: "../hardpoint/", sounds: HARDPOINT_SOUNDS },
   { id: "cozy-submarine", name: "Cozy Submarine", href: "../cozy-submarine/", sounds: COZY_SUBMARINE_SOUNDS },
@@ -687,6 +741,7 @@ const GROUPS = [
   { id: "chyron-wire", name: "Chyron Wire", href: "../chyron-wire/", sounds: CHYRON_WIRE_SOUNDS },
   { id: "air-to-ground", name: "Air to Ground", href: "../air-to-ground/", sounds: AIR_TO_GROUND_SOUNDS },
   { id: "departures", name: "Departures", href: "../departures/", sounds: DEPARTURES_SOUNDS },
+  { id: "complex-ship", name: "Complex Numbers", href: "../complex-ship/", sounds: COMPLEX_SHIP_SOUNDS },
   // sounds of your own, for no game in particular: it ships empty, so every sound in it lives in edits
   { id: "mine", name: "My own sounds", href: null, sounds: {} },
 ];

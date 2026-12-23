@@ -82,7 +82,7 @@ h1 { margin: 0; font: 700 1.4rem/1 var(--display); white-space: nowrap; }
 .btn:hover { border-color: var(--cab-ink); }
 .btn.go { background: var(--go); border-color: var(--go); color: var(--on-go); font-weight: 600; }
 .btn[aria-pressed="true"] { border-color: var(--cab-ink); box-shadow: inset 0 0 0 1px var(--cab-ink); }
-.btn.did { border-color: var(--done); }
+#sound[aria-pressed="false"] { color: var(--cab-muted); text-decoration: line-through; }
 .btn:disabled { opacity: .45; cursor: default; }
 .pads { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; width: 100%; }
 .pads .btn { min-height: 58px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -113,7 +113,7 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
   .app { gap: 0; padding-left: .6rem; padding-right: .6rem; }
   .bar { flex-wrap: wrap; gap: 0 .5rem; padding-top: .2rem; margin-bottom: .6rem; } h1 { font-size: 1.15rem; }
   .tabs { order: 5; flex-basis: 100%; } .tabs button { flex: 1; padding: 0 .2rem; font-size: .84rem; }
-  .bar .gap + .tabs + .gap { display: none; }
+  .bar .gap + .tabs + .gap { display: none; } .bar { column-gap: .3rem; } .bar .btn { padding: .2rem .5rem; font-size: .88rem; }
   .panel { grid-template-columns: minmax(0, 1fr); gap: .45rem; padding: 4px 0 0; } .card { padding: .55rem .75rem; }
   .say { min-height: 7.6em; font-size: .93rem; line-height: 1.42; } .read .v, .read .work { font-size: .98rem; line-height: 1.35; }
   .btn { min-height: 44px; padding: .2rem .7rem; font-size: .94rem; } .pads { grid-template-columns: repeat(4, 1fr); } .pads .btn { min-height: 50px; padding: .2rem; }
@@ -156,6 +156,7 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
       <button type="button" role="tab" id="tab-flying" data-s="flying" aria-controls="panel">4. Flying</button>
     </div>
     <span class="gap"></span>
+    <button class="btn" id="sound" type="button" aria-pressed="true" aria-keyshortcuts="S">Sound<kbd>S</kbd></button>
     <button class="btn" id="about" type="button" aria-keyshortcuts="A">About<kbd>A</kbd></button>
   </header>
 
@@ -211,6 +212,7 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
   <section data-s="docking" aria-labelledby="i-docking"><h3 id="i-docking">Docking</h3>
   <!-- md: text.md#docking -->
   <p>Any number <i>w</i> is an angle and a distance: how far round it is from 1, and how far out it is from 0. Multiplying by <i>w</i> turns the ship around 0 by that angle, and multiplies how far out it is by that distance. So <b>the angles add and the distances multiply</b>.</p>
+  <p>The dock and the ship each show their angle and distance on the screen. The small arcs around 0 are the angles.</p>
   <p><b>Grid</b> shows the whole plane multiplied by <i>w</i> once. Everything makes the same move, pinned at 0.</p>
   <p>When you multiply by the same <i>w</i> three times to reach a dock, you've found a cube root of the dock's number. There are always three, spread evenly around the circle.</p>
   <!-- /md -->
@@ -224,7 +226,7 @@ dialog kbd { margin: 0 .1em; } dialog code { font-size: .92em; overflow-wrap: an
   </section>
   <section aria-labelledby="i-controls"><h3 id="i-controls">Controls</h3>
   <!-- md: text.md#controls -->
-  <p>Drag the round handle, or press anywhere on the screen to bring it there. With the keyboard, <kbd>Tab</kbd> to the handle and use the arrow keys, with <kbd>Shift</kbd> for bigger steps. To fly, use the left and right arrows to turn, the up arrow for the engine, and <kbd>Space</kbd> to fire, or hold the buttons. <kbd>N</kbd> and <kbd>B</kbd> step through the stations.</p>
+  <p>Drag the round handle, or press anywhere on the screen to bring it there. With the keyboard, <kbd>Tab</kbd> to the handle and use the arrow keys, with <kbd>Shift</kbd> for bigger steps. To fly, use the left and right arrows to turn, the up arrow for the engine, and <kbd>Space</kbd> to fire, or hold the buttons. <kbd>N</kbd> and <kbd>B</kbd> step through the stations, and <kbd>S</kbd> turns the sound off or on.</p>
   <!-- /md -->
   </section>
   <section aria-labelledby="i-notes"><h3 id="i-notes">Things to notice</h3>
@@ -384,11 +386,13 @@ function drawTwice() {
   if (gap(two, s.m) * U > 50) label("m × m", two, 0, two[1] < -0.05 ? 42 : -42, INK.green, { math: true, size: 16 });
 }
 // the round handle, opened out into a ring when the ship is sitting in it
-function handle(z, name, at) {
-  const [x, y] = px(z), shared = gap(z, at) * U < 24;
+function handle(z, name, vessel) {
+  const [x, y] = px(z), shared = gap(z, vessel) * U < 24;
   g.strokeStyle = INK.pink; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, shared ? 30 : 15, 0, TAU); g.stroke();
   if (!shared) dot(z, 7, INK.pink);
-  label(name, z, shared ? 38 : 26, shared ? -30 : -22, INK.pink, { math: true, size: 19 });
+  // sharing with the ship, its name goes on the near side, clear of the ship's own label
+  const [c, s] = at(46, deg(z) + 125);
+  label(name, z, shared ? c : 26, shared ? -s : -22, INK.pink, { math: true, size: 19 });
 }
 function setM(z, keyed) {
   const s = S.twice, lim = 2.3;
@@ -487,7 +491,7 @@ function readAlgebra() {
   return line(`${I} × (${cx(from)})`) + line(`= ${ai}${sign}${B} × ${I} × ${I}`, "multiply out") + line(`= ${ai}${sign}${B} × (−1)`, `${I} × ${I} is −1`) + line(end);
 }
 function timesI() {
-  const s = S.algebra; s.n = s.n >= 4 ? 1 : s.n + 1;
+  const s = S.algebra; s.n = s.n >= 4 ? 1 : s.n + 1; play(still.matches ? "blip" : "quarter");
   anim = still.matches ? null : { from: performance.now(), ms: 900 };
   dirty();
 }
@@ -512,7 +516,22 @@ function drawDocking() {
   dot([0, 0], 4, INK.glow);
   if (gap(ships[0], s.w) * U > 40) label("start", ships[0], 0, 24, INK.glow, { size: 14 });
   handle(s.w, "w", end);
+  // where the dock and the ship are, on opposite sides so they stay apart as the ship closes in
+  if (!s.done) { bearing(d.goal, 34, INK.amber); place(d.goal, 45, 46, INK.amber); }
+  bearing(end, 24, INK.green); if (len(end) > 0.2) place(end, -45, s.done ? 46 : 36, INK.green, total());
   ship(end, INK.green, { width: 2.8 });
+}
+// the angle from the line to z, as an arc round 0
+function bearing(z, radius, color) {
+  const d = wrap(deg(z)), n = Math.ceil(Math.abs(d) / 5); if (Math.abs(d) < 1) return;
+  beam(Array.from({ length: n + 1 }, (_, k) => px(at(radius / U, d * k / n))), color, { width: 2, alpha: 0.9 });
+}
+// z's angle and distance, written beside it, swung round from straight out by turn degrees
+function place(z, turn, away, color, angle = Math.round(deg(z))) {
+  const text = `${degs(wrap(angle))}, ${num(len(z))} out`, [x, y] = px(z), [c, s] = at(1, deg(z) + turn);
+  g.font = "600 16px Oxanium, sans-serif";
+  const half = g.measureText(text).width / 2;
+  label(text, z, clamp(x + c * (away + half * 0.9), half + 12, W - half - 12) - x, clamp(y - s * away, 16, H - 16) - y, color, { size: 16 });
 }
 // a key press never snaps back to the answer it just left
 function setW(z, keyed) {
@@ -539,11 +558,13 @@ function sayDocking() {
 }
 // an angle from 0 to 360, going left
 const full = (z) => (Math.round(deg(z)) + 360) % 360;
+// the ship's angle, added up from whole degrees so the screen and the sum agree
+function total() { const d = DOCKS[S.docking.k], w = S.docking.w; return d.n > 1 ? d.n * full(w) : Math.round(deg(d.z)) + Math.round(deg(w)); }
 function readDocking() {
   const s = S.docking, d = DOCKS[s.k], end = chain()[d.n], X = d.n > 1 ? Array(d.n).fill(num(len(s.w))).join(" × ") : `${num(len(d.z))} × ${num(len(s.w))}`;
   const round = (z) => Math.round(wrap(deg(z))), A = d.n > 1 ? `${d.n} × ${degs(full(s.w))}` : `${degs(round(d.z))} ${round(s.w) < 0 ? "−" : "+"} ${Math.abs(round(s.w))}°`;
-  const total = d.n > 1 ? d.n * full(s.w) : round(d.z) + round(s.w), over = Math.round(total) - 360 * Math.floor(Math.round(total) / 360);
-  return row('<i>w</i>', cx(s.w), "m") + row("angle", `${A} = <span class="g">${degs(total)}</span>${d.n > 1 && total >= 359.5 ? `, facing ${degs(over)}` : ""}`) + row("distance", `${X} = <span class="g">${num(len(end))}</span>`) + row("the dock", `${degs(deg(d.goal))}, ${num(len(d.goal))} out`, "d");
+  const sum = total(), over = sum - 360 * Math.floor(sum / 360);
+  return row('<i>w</i>', cx(s.w), "m") + row("angle", `${A} = <span class="g">${degs(sum)}</span>${d.n > 1 && sum >= 360 ? `, facing ${degs(over)}` : ""}`) + row("distance", `${X} = <span class="g">${num(len(end))}</span>`) + row("the dock", `${degs(deg(d.goal))}, ${num(len(d.goal))} out`, "d");
 }
 function nextDock() { const s = S.docking; s.k = (s.k + 1) % DOCKS.length; s.w = [1, 0]; s.done = false; save(); dirty(); }
 
@@ -551,7 +572,7 @@ function nextDock() { const s = S.docking; s.k = (s.k + 1) % DOCKS.length; s.w =
 
 const LEFT = at(1, 3), RIGHT = flip(LEFT);
 const keys = { left: false, right: false, push: false, fire: false };
-const F = { on: false, begun: false, ride: false, h: [1, 0], p: [0, 0], v: [0, 0], rocks: [], shots: [], bits: [], turns: 0, cool: 0, safe: 0, won: false, hit: 0 };
+const F = { on: false, begun: false, ride: false, h: [1, 0], p: [0, 0], v: [0, 0], rocks: [], shots: [], bits: [], turns: 0, cool: 0, rumble: 0, safe: 0, won: false, hit: 0 };
 // how far the edges are from the middle, in ship lengths
 const edge = () => { const u = Math.min(W, H) / 17; return [W / u / 2, H / u / 2, u]; };
 const loop = (z) => { const [ex, ey] = edge(); return [((z[0] + ex) % (2 * ex) + 2 * ex) % (2 * ex) - ex, ((z[1] + ey) % (2 * ey) + 2 * ey) % (2 * ey) - ey]; };
@@ -570,20 +591,22 @@ function tick() {
     F.h = mul(F.h, keys.left ? LEFT : RIGHT); F.turns++;
     F.h = mul(F.h, [1 / len(F.h), 0]); // tiny rounding errors would slowly stretch it
   }
+  if (keys.push && F.rumble-- <= 0) { play("engine"); F.rumble = 8; }
+  if (!keys.push) F.rumble = 0;
   if (keys.push) { F.v = add(F.v, mul(F.h, [0.0042, 0])); if (len(F.v) > 0.2) F.v = mul(F.v, [0.2 / len(F.v), 0]); }
   F.p = loop(add(F.p, F.v)); F.cool--; if (F.safe > 0) F.safe--;
-  if (keys.fire && F.cool <= 0) { F.shots.push({ p: add(F.p, F.h), v: add(F.v, mul(F.h, [0.27, 0])), life: 48 }); F.cool = 13; }
+  if (keys.fire && F.cool <= 0) { F.shots.push({ p: add(F.p, F.h), v: add(F.v, mul(F.h, [0.27, 0])), life: 48 }); F.cool = 13; play("fire"); }
   for (const s of F.shots) { s.p = loop(add(s.p, s.v)); s.life--; }
   for (const b of F.bits) { b.p = add(b.p, b.v); b.life--; }
   for (const r of F.rocks) { r.p = loop(add(r.p, r.v)); r.h = mul(r.h, r.spin); }
   const born = [];
   for (const s of F.shots) for (const r of F.rocks) if (!r.gone && s.life > 0 && gap(s.p, r.p) < r.r) {
-    s.life = 0; r.gone = true; burst(r.p, 9);
+    s.life = 0; r.gone = true; burst(r.p, 9); play(r.r > 1 ? "rock" : "pebble");
     if (r.r > 1) born.push(rock(r.p, 0.8), rock(r.p, 0.8));
   }
-  for (const r of F.rocks) if (!r.gone && !F.safe && gap(F.p, r.p) < r.r + 0.45) { burst(F.p, 16); F.p = [0, 0]; F.v = [0, 0]; F.safe = 150; F.hit++; }
+  for (const r of F.rocks) if (!r.gone && !F.safe && gap(F.p, r.p) < r.r + 0.45) { burst(F.p, 16); play("crash"); F.p = [0, 0]; F.v = [0, 0]; F.safe = 150; F.hit++; }
   F.rocks = F.rocks.filter((r) => !r.gone).concat(born); F.shots = F.shots.filter((s) => s.life > 0); F.bits = F.bits.filter((b) => b.life > 0);
-  if (!F.rocks.length) { F.won = true; F.on = false; }
+  if (!F.rocks.length) { F.won = true; F.on = false; play("clear"); }
 }
 function burst(p, n) { for (let k = 0; k < n; k++) F.bits.push({ p, v: at(0.03 + 0.07 * Math.random(), 360 * Math.random()), life: 18 + 20 * Math.random() }); }
 const STARS = Array.from({ length: 70 }, (_, k) => [((k * 0.7549) % 1) * 2 - 1, ((k * 0.5698) % 1) * 2 - 1, (k * 0.618) % 1]);
@@ -627,6 +650,177 @@ const h3 = ([a, b]) => `${f3(a)} ${b < -0.0005 ? "−" : "+"} ${Math.abs(b).toFi
 function readFlying() {
   const dir = keys.left === keys.right ? null : keys.left ? LEFT : RIGHT;
   return row("heading <i>h</i>", h3(F.h), "m") + row("each turn", dir ? `× (${h3(dir)})` : "not turning") + row("nose", `1 × <i>h</i>`, "g") + row("rocks left", F.rocks.length);
+}
+
+// ---------- Sound ----------
+// every sound is built on the spot from oscillators and filtered noise, so there are no audio files
+let audio = null, master = null, noiseBuf = null, stale = false, tried = 0;
+function ac() {
+  // iOS can leave a context stuck after calls, app switches, and other apps' sound: "interrupted",
+  // suspended however often it's resumed, or running without a sound. reloading the page fixed it
+  // because it makes a new one, so after the page is hidden, or a resume that didn't take, the
+  // next tap makes a new one here instead
+  if (audio && (stale || audio.state === "interrupted" || audio.state === "closed"
+      || (audio.state !== "running" && tried && performance.now() - tried > 1000))) {
+    if (audio.close) audio.close().catch(() => {});
+    audio = null;
+    tried = 0;
+  }
+  stale = false;
+  if (!audio) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audio = new AC();
+    // playback, so the arcade is heard even with the iPhone's silent switch on. the Sound button mutes it
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    // a limiter that only steps in when sounds pile up, so a lone boom keeps its punch
+    const comp = audio.createDynamicsCompressor();
+    comp.threshold.value = -4;
+    comp.knee.value = 0;
+    comp.ratio.value = 20;
+    comp.attack.value = 0.001;
+    comp.release.value = 0.1;
+    master = audio.createGain();
+    master.gain.value = 0.8;
+    master.connect(comp).connect(audio.destination);
+    noiseBuf = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const ch = noiseBuf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  }
+  if (audio.state === "running") tried = 0;
+  else {
+    if (!tried) tried = performance.now();
+    audio.resume().catch(() => { stale = true; });
+  }
+  return audio;
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && audio) stale = true; });
+// a touch pointerdown doesn't count as a gesture, so start and resume audio from the ones that do
+["pointerup", "touchend", "keydown"].forEach((t) =>
+  document.addEventListener(t, () => { if (prefs.sound) ac(); }, { capture: true, passive: true }));
+const live = () => (prefs.sound && audio && audio.state === "running" ? audio : null);
+
+const prefs = { sound: true };
+try { prefs.sound = localStorage.getItem("complex-ship:sound") !== "off"; } catch {}
+function setSound(on) {
+  prefs.sound = on;
+  try { localStorage.setItem("complex-ship:sound", on ? "on" : "off"); } catch {}
+  $("sound").setAttribute("aria-pressed", on);
+  if (on && ac()) audio.resume().then(() => play("start"));
+}
+
+// a gain that jumps up over attack seconds, stays up for hold, then dies away by dur
+function env(a, t, peak, attack, dur, hold = 0) {
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + attack);
+  if (hold > 0) g.gain.setValueAtTime(peak, t + attack + hold);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.connect(master);
+  return g;
+}
+
+// ---------- Sound data ----------
+// each sound is layers of tones and noise, laid out as Hardpoint's are. the Sound Bench
+// (../sound-bench/) has an identical copy to play and edit, so a change here goes there too.
+const SOUNDS = {
+  "blip": { "name": "Move blip", "use": "Each multiply, when you let go of the handle", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 420, "to": 840, "gain": 0.05, "attack": 0.003, "dur": 0.11 },
+    { "kind": "tone", "wave": "triangle", "freq": 840, "to": 1680, "gain": 0.04, "attack": 0.003, "dur": 0.09 }
+  ] },
+  "tick": { "name": "Handle tick", "use": "Nudging the handle with an arrow key", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 660, "gain": 0.025, "attack": 0.002, "dur": 0.03, "vary": 0.04 }
+  ] },
+  "quarter": { "name": "Quarter turn", "use": "Multiplying by i: one step drawn, then the other", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 330, "to": 495, "gain": 0.04, "attack": 0.02, "hold": 0.2, "dur": 0.4 },
+    { "kind": "tone", "wave": "square", "freq": 495, "to": 660, "gain": 0.04, "attack": 0.02, "hold": 0.2, "dur": 0.42, "at": 0.45 },
+    { "kind": "tone", "wave": "triangle", "freq": 990, "gain": 0.12, "attack": 0.003, "dur": 0.3, "at": 0.88 }
+  ] },
+  "dock": { "name": "Docked", "use": "The ship reaching its dock", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 523, "gain": 0.045, "attack": 0.003, "dur": 0.12 },
+    { "kind": "tone", "wave": "square", "freq": 659, "gain": 0.045, "attack": 0.003, "dur": 0.12, "at": 0.08 },
+    { "kind": "tone", "wave": "square", "freq": 784, "gain": 0.045, "attack": 0.003, "dur": 0.12, "at": 0.16 },
+    { "kind": "tone", "wave": "square", "freq": 1047, "gain": 0.05, "attack": 0.003, "hold": 0.08, "dur": 0.45, "at": 0.24 },
+    { "kind": "tone", "wave": "triangle", "freq": 523, "gain": 0.12, "attack": 0.003, "dur": 0.5, "at": 0.24 }
+  ] },
+  "start": { "name": "Player one", "use": "Starting a flight, and turning sound on", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 392, "gain": 0.045, "attack": 0.003, "hold": 0.05, "dur": 0.1 },
+    { "kind": "tone", "wave": "square", "freq": 784, "gain": 0.045, "attack": 0.003, "hold": 0.08, "dur": 0.26, "at": 0.1 }
+  ] },
+  "fire": { "name": "Blaster", "use": "Each shot", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 1250, "to": 170, "gain": 0.05, "attack": 0.002, "dur": 0.14, "vary": 0.03 },
+    { "kind": "noise", "filter": "highpass", "freq": 2400, "q": 1, "gain": 0.04, "attack": 0.002, "dur": 0.03 }
+  ] },
+  "engine": { "name": "Engine", "use": "The engine, played over and over while it's held", "layers": [
+    { "kind": "noise", "filter": "lowpass", "freq": 420, "to": 260, "q": 1, "gain": 0.3, "attack": 0.05, "hold": 0.06, "dur": 0.26, "vary": 0.1 },
+    { "kind": "tone", "wave": "triangle", "freq": 62, "to": 55, "gain": 0.16, "attack": 0.05, "hold": 0.06, "dur": 0.26, "vary": 0.05 }
+  ] },
+  "rock": { "name": "Big rock", "use": "A big rock breaking in two", "layers": [
+    { "kind": "noise", "filter": "lowpass", "freq": 1100, "to": 110, "q": 1, "gain": 0.6, "attack": 0.003, "dur": 0.5, "vary": 0.1 },
+    { "kind": "tone", "wave": "square", "freq": 110, "to": 38, "gain": 0.09, "attack": 0.003, "dur": 0.32 }
+  ] },
+  "pebble": { "name": "Small rock", "use": "A small rock breaking up", "layers": [
+    { "kind": "noise", "filter": "bandpass", "freq": 1900, "to": 420, "q": 0.8, "gain": 0.5, "attack": 0.002, "dur": 0.24, "vary": 0.15 },
+    { "kind": "tone", "wave": "square", "freq": 230, "to": 80, "gain": 0.06, "attack": 0.002, "dur": 0.15 }
+  ] },
+  "crash": { "name": "Crash", "use": "The ship hitting a rock", "layers": [
+    { "kind": "tone", "wave": "sawtooth", "freq": 620, "to": 45, "gain": 0.12, "attack": 0.003, "dur": 0.75 },
+    { "kind": "noise", "filter": "lowpass", "freq": 2600, "to": 90, "q": 1, "gain": 0.7, "attack": 0.003, "dur": 0.9 }
+  ] },
+  "clear": { "name": "All clear", "use": "The last rock gone", "layers": [
+    { "kind": "tone", "wave": "square", "freq": 523, "gain": 0.045, "attack": 0.003, "hold": 0.05, "dur": 0.13, "at": 0.3 },
+    { "kind": "tone", "wave": "square", "freq": 523, "gain": 0.045, "attack": 0.003, "hold": 0.05, "dur": 0.13, "at": 0.44 },
+    { "kind": "tone", "wave": "square", "freq": 784, "gain": 0.045, "attack": 0.003, "hold": 0.05, "dur": 0.13, "at": 0.58 },
+    { "kind": "tone", "wave": "square", "freq": 1047, "gain": 0.05, "attack": 0.003, "hold": 0.2, "dur": 0.8, "at": 0.72 },
+    { "kind": "tone", "wave": "triangle", "freq": 262, "gain": 0.14, "attack": 0.003, "hold": 0.2, "dur": 0.8, "at": 0.72 }
+  ] }
+};
+const soundLength = (s) => Math.max(...s.layers.map((L) => (L.at || 0) + (L.spread || 0) + L.dur));
+// play a sound at seconds from now; len stretches it to last that long
+function play(id, at = 0, len) {
+  const a = live(), s = SOUNDS[id];
+  if (!a && prefs.sound && audio && audio.state === "suspended") {
+    // the first gesture is still waking the audio up, so play it once it's awake, unless that takes a while
+    const asked = performance.now();
+    audio.resume().then(() => { if (performance.now() - asked < 400 && live()) play(id, at, len); }).catch(() => {});
+  }
+  if (!a || !s) return;
+  const k = len ? len / soundLength(s) : 1;
+  for (const L of s.layers) {
+    for (let n = 0; n < (L.repeat || 1); n++) {
+      const v = L.vary ? 1 + (Math.random() * 2 - 1) * L.vary : 1;
+      const late = (L.at || 0) + (L.repeat ? Math.random() * (L.spread || 0) : 0);
+      voice(a, L, a.currentTime + at + late * k, L.dur * k, (L.attack || 0.003) * k, (L.hold || 0) * k, v);
+    }
+  }
+}
+function voice(a, L, t, dur, attack, hold, v) {
+  const tone = L.kind === "tone";
+  const src = tone ? a.createOscillator() : a.createBufferSource();
+  let out = src, glide;
+  if (tone) {
+    src.type = L.wave || "sine";
+    glide = src.frequency;
+  } else {
+    src.buffer = noiseBuf;
+    src.loop = true;
+    out = a.createBiquadFilter();
+    out.type = L.filter || "bandpass";
+    out.Q.value = L.q ?? 1;
+    src.connect(out);
+    glide = out.frequency;
+  }
+  glide.setValueAtTime(L.freq * v, t);
+  if (L.to) glide.exponentialRampToValueAtTime(L.to * v, t + dur);
+  attack = Math.min(attack, dur * 0.95);
+  out.connect(env(a, t, L.gain, attack, dur, Math.min(hold, dur * 0.95 - attack)));
+  if (tone) src.start(t); else src.start(t, Math.random() * 0.8);
+  src.stop(t + dur + 0.05);
+}
+// one blip for each multiply, or the chime if they end in the dock
+function moved(n, done) {
+  if (done) { play("dock"); return; }
+  for (let k = 0; k < n; k++) play("blip", k * 0.13);
 }
 
 // ---------- Painting ----------
@@ -696,9 +890,9 @@ function save() {
 }
 const step = (d) => ORDER[clamp(ORDER.indexOf(S.at) + d, 0, ORDER.length - 1)];
 function let_go() { for (const k in keys) keys[k] = false; }
-function play() {
+function fly() {
   if (F.on) F.on = false;
-  else { if (F.won) newGame(); F.on = F.begun = true; owed = 0; cv.focus({ preventScroll: true }); }
+  else { if (F.won) newGame(); if (!F.begun) play("start"); F.on = F.begun = true; owed = 0; cv.focus({ preventScroll: true }); }
   let_go(); dirty();
 }
 function ride() { F.ride = !F.ride; dirty(); }
@@ -720,8 +914,10 @@ $("redo").addEventListener("click", reset);
 $("next").addEventListener("click", timesI);
 $("dock").addEventListener("click", nextDock);
 $("grid").addEventListener("click", () => { S.docking.grid = !S.docking.grid; dirty(); });
-$("play").addEventListener("click", play);
+$("play").addEventListener("click", fly);
 $("ride").addEventListener("click", ride);
+$("sound").addEventListener("click", () => setSound(!prefs.sound));
+$("sound").setAttribute("aria-pressed", prefs.sound);
 
 // drag the handle, or press anywhere to bring it there
 const move = (z, keyed) => ({ twice: setM, algebra: setZ, docking: setW })[S.at](z, keyed);
@@ -732,7 +928,10 @@ for (const el of [cv, $("grip")]) {
     el.setPointerCapture(e.pointerId); S.held = true; if (el === cv) move(spot(e));
   });
   el.addEventListener("pointermove", (e) => { if (S.held) move(spot(e)); });
-  for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, () => { S.held = false; });
+  for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, () => {
+    if (S.held) { if (S.at === "twice") moved(2, S.twice.done); else if (S.at === "docking") moved(DOCKS[S.docking.k].n, S.docking.done); else play("tick"); }
+    S.held = false;
+  });
 }
 $("grip").addEventListener("keydown", (e) => {
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return;
@@ -741,6 +940,7 @@ $("grip").addEventListener("keydown", (e) => {
   const z = alg ? S.algebra.z : S.at === "twice" ? S.twice.m : S.docking.w;
   // land on the grid of steps, so a snapped answer can be stepped away from
   move([Math.round((z[0] + d[0] * by) * 20) / 20, Math.round((z[1] + d[1] * by) * 20) / 20], true);
+  play((S.at === "twice" && S.twice.done) || (S.at === "docking" && S.docking.done) ? "dock" : "tick");
 });
 for (const b of $("pads").children) {
   const k = b.dataset.k;
@@ -762,6 +962,7 @@ document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k === "a") { about(); return; }
+  if (k === "s" && !e.repeat) { setSound(!prefs.sound); return; }
   if ($("info").open) return;
   // the arrows fly the ship from anywhere, since nothing here scrolls. Space still presses a focused button
   if (S.at === "flying" && FLY[e.key] && F.on && !(e.key === " " && e.target.closest("button"))) { keys[FLY[e.key]] = true; e.preventDefault(); return; }
@@ -773,7 +974,7 @@ document.addEventListener("keydown", (e) => {
   else if (S.at === "algebra" && k === "i") timesI();
   else if (S.at === "docking" && k === "d") nextDock();
   else if (S.at === "docking" && k === "g") $("grid").click();
-  else if (S.at === "flying" && k === "p") play();
+  else if (S.at === "flying" && k === "p") fly();
   else if (S.at === "flying" && k === "v") ride();
 });
 document.addEventListener("keyup", (e) => { if (FLY[e.key]) { keys[FLY[e.key]] = false; dirty(); } });
